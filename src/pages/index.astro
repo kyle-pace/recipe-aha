@@ -163,7 +163,7 @@ const FILTERS = [
             autocapitalize="none"
             spellcheck="false"
             enterkeyhint="search"
-            placeholder="A dish, ingredient, cuisine or creator"
+            placeholder="A dish, ingredient or cook"
             role="combobox"
             aria-autocomplete="list"
             aria-expanded="false"
@@ -757,6 +757,12 @@ const FILTERS = [
   }
 
   @container (max-width: 30rem) {
+    /* The placeholder ("A dish, ingredient or cook") has to fit beside the die and the button on a
+       phone, so the text is one step smaller there (Kyle, 2026-12-06: it was cut off). */
+    .box input {
+      font-size: var(--step-0);
+    }
+
     .dice {
       justify-content: center;
       padding: 0;
