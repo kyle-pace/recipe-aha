@@ -131,7 +131,7 @@ A few of their recipes
 Search all 1,372 of their recipes
 ```
 
-**The list** (`/creators/`): a filter box, then creators grouped under their main cuisine (the one half or more of their recipes are), biggest groups first and "Many cuisines" last. Each is a ruled line, not a card: their name, what Findish has from them, and a short hint like "Patreon and 2 cookbooks". Columns on wide screens.
+**The list** (`/creators/`): a filter box, a line of regions with counts between two tomato rules (the page's way around), then creators grouped by region in a fixed order around the world (East Asia, Southeast Asia, South Asia, the Middle East and Central Asia, Africa, Europe, the Americas, Oceania) and "Cooking all over" last; inside a region, by cuisine, and each row says its cuisine (or "Mostly Indian and Thai" for someone who cooks all over). Regions since 2026-12-06: by cuisine it was 38 headings, 26 holding one creator. Each is a ruled line, not a card: their name, what Findish has from them, and a short hint like "Patreon and 2 cookbooks". Columns on wide screens.
 
 Checked against the defaults: no cards, pills, eyebrows or dots; group names are real headings; the only color is the tomato shelf and links.
 

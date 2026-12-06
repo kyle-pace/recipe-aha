@@ -6,6 +6,8 @@
 // Imported, not read from disk: the Cloudflare adapter prerenders inside its own runtime.
 import indexJson from '../../public/index.json';
 import sourcesJson from '../../vendor/kitchen-catalog/sources.json';
+import worldCuisinesJson from '../../vendor/explore/data/cuisines.json';
+import { regionOf, REGIONS, ELSEWHERE } from './regions.mjs';
 import { timeWords } from './page-state.mjs';
 
 const index: any = indexJson;
@@ -151,14 +153,36 @@ function build(): Creator[] {
 
 export const CREATORS = build();
 
-/** Creators grouped by their main cuisine: the biggest groups first, those who cook all over last. */
-export function byCuisine(): [string, Creator[]][] {
+// Where in the world each cuisine is, from the explorer's own data (World cuisine, synced into
+// vendor/explore/): its Wikipedia region chain, read by regionOf() in src/lib/regions.mjs.
+const worldRegions = new Map<string, string[]>();
+for (const c of (worldCuisinesJson as any).cuisines) if (c?.name && Array.isArray(c.region)) worldRegions.set(String(c.name).toLowerCase(), c.region);
+const PARENT_OF: Record<string, string> = index.cuisineParents ?? {};
+
+/** The region a creator goes under on /creators/: where their main cuisine is, or "Cooking all over". */
+export function regionFor(c: Creator): string {
+  if (!c.cuisine) return REGIONS.at(-1)!.name;
+  return regionOf(c.cuisine, worldRegions, PARENT_OF);
+}
+
+/**
+ * Creators by region (added 2026-12-06, Kyle: the list by cuisine was "one long list", 38
+ * headings, 26 of them holding one creator). Regions go in REGIONS' order, those who cook all
+ * over last; inside a region, by cuisine and then name, so the same cuisine sits together.
+ */
+export function byRegion(): { name: string; id: string; creators: Creator[] }[] {
   const groups = new Map<string, Creator[]>();
   for (const c of CREATORS) {
-    const k = c.cuisine || MANY;
-    (groups.get(k) || groups.set(k, []).get(k)!).push(c);
+    const r = regionFor(c);
+    if (r === ELSEWHERE.name) console.warn(`creators: no region for ${c.name}'s cuisine "${c.cuisine}"; add it to HAND in src/lib/regions.mjs`);
+    (groups.get(r) || groups.set(r, []).get(r)!).push(c);
   }
-  return [...groups].sort(([a, x], [b, y]) => Number(a === MANY) - Number(b === MANY) || y.length - x.length || a.localeCompare(b));
+  return [...REGIONS.slice(0, -1), ELSEWHERE, REGIONS.at(-1)!]
+    .filter((r) => groups.has(r.name))
+    .map((r) => ({
+      ...r,
+      creators: groups.get(r.name)!.slice().sort((a, b) => a.cuisine.localeCompare(b.cuisine) || a.name.localeCompare(b.name, 'en', { sensitivity: 'base' })),
+    }));
 }
 
 /** "Patreon and 2 cookbooks": the short hint of how to back someone, for the list. */

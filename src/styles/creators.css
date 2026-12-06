@@ -1,5 +1,5 @@
 /*
-  The creator pages: /creators/ (everyone, grouped by cuisine) and /creators/<id>/ (one
+  The creator pages: /creators/ (everyone, grouped by region) and /creators/<id>/ (one
   creator: who, how to back them, a few recipes). Added 2026-11-16; the plan is in
   design/PLAN.md under "Creator pages". The bold thing is the bookshelf; the rest is quiet.
 */
@@ -453,8 +453,64 @@
   font-size: var(--step--1);
 }
 
+/* The regions, as a line of links under the filter: words with their counts, wrapping, no
+   boxes. A tomato rule above and below sets it off as the page's way around. */
+.regions {
+  margin: var(--space-6) 0 0;
+  padding-block: var(--space-3);
+  border-block: 2px solid var(--accent);
+}
+
+.regions ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.regions li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+}
+
+.regions li[hidden] {
+  display: none;
+}
+
+.regions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration-color: var(--field-rule);
+}
+
+.regions a:hover {
+  text-decoration-color: var(--accent);
+}
+
+.creators-page .count {
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.group {
+  scroll-margin-top: var(--space-4);
+}
+
 .group h2 {
   margin-top: var(--space-8);
+}
+
+.list .cooks {
+  font-size: var(--step--1);
+  line-height: 1.45;
 }
 
 .list {

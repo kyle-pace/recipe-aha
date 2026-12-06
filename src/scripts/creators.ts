@@ -3,6 +3,7 @@
 //   Opened Support Link   source, link_kind (join, book, shop, follow, site), opened_from: creator
 //   Opened Recipe         source, position, opened_from: creator, recipe_key (counts toward popularity)
 //   Opened Browse Page    browse_kind: cuisine, browse_page (korean), opened_from: creator (a cuisine under "What they cook")
+//   Opened Creator Region region (east-asia, africa, all-over…), from the line of regions on /creators/
 //   Filtered Creators     result_count (never what was typed), once the filter box loses focus
 //   Searched Creator      source, has_words (whether anything was typed; never the words), from the search box on a creator's page
 //   Opened Recipe         also opened_from: creator_new for a recipe under "New from them this week"
@@ -22,7 +23,8 @@ document.addEventListener('click', (e) => {
   const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a');
   if (!a) return;
   const d = a.dataset;
-  if (d.creatorPage) track('Opened Creator Page', { source: d.creatorPage, opened_from: 'creators' });
+  if (d.region) track('Opened Creator Region', { region: d.region });
+  else if (d.creatorPage) track('Opened Creator Page', { source: d.creatorPage, opened_from: 'creators' });
   else if (d.support) track('Opened Support Link', { source: d.support, link_kind: d.kind || 'link', opened_from: 'creator' });
   else if (d.browseKind && d.browsePage) track('Opened Browse Page', { browse_kind: d.browseKind, browse_page: d.browsePage, opened_from: 'creator' });
   else if (d.srcId) {
@@ -59,7 +61,16 @@ if (input) {
       li.hidden = !hit;
       if (hit) shown++;
     }
-    for (const g of groups) g.hidden = !g.querySelector('li[data-name]:not([hidden])');
+    for (const g of groups) {
+      g.hidden = !g.querySelector('li[data-name]:not([hidden])');
+      // The region's link at the top follows its group, with the count of who's left in it.
+      const link = document.querySelector<HTMLAnchorElement>(`a[data-region="${g.id}"]`);
+      if (link) {
+        link.parentElement!.hidden = g.hidden;
+        const count = link.parentElement!.querySelector('.count');
+        if (count) count.textContent = String(g.querySelectorAll('li[data-name]:not([hidden])').length);
+      }
+    }
     found.textContent = words.length ? (shown ? `${shown} ${shown === 1 ? 'creator matches' : 'creators match'}.` : 'No creator matches that.') : '';
   };
   input.addEventListener('input', apply);

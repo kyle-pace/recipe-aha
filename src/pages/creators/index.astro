@@ -1,17 +1,25 @@
 ---
-// Every creator in Recipe Aha, grouped by the cuisine most of their recipes are, with a filter
-// box. Each links to their own page (/creators/<id>/). Added 2026-11-16, when the About
-// page's list of creators was heading toward a hundred; see design/PLAN.md, "Creator pages".
+// Every creator in Recipe Aha, grouped by the part of the world their main cuisine is from, with
+// links to each region at the top and a filter box. Each links to their own page
+// (/creators/<id>/). Added 2026-11-16; grouped by region since 2026-12-06 (it was 38 cuisine
+// headings, most holding one creator). See design/PLAN.md, "Creator pages".
 import LabLayout from 'kp-design/layouts/LabLayout.astro';
 import { jsonForScript } from '../../lib/json-script.mjs';
 import { SITE } from '../../lib/site';
 import SiteHead from '../../components/SiteHead.astro';
-import { CREATORS, byCuisine, linkOnly, n, andList, pagePath, supportHint, totals } from '../../lib/creators';
+import { CREATORS, byRegion, linkOnly, n, andList, pagePath, supportHint, totals } from '../../lib/creators';
 import '../../styles/theme.css';
 import '../../styles/creators.css';
 
-const groups = byCuisine();
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const regions = byRegion();
+// What a row says the creator cooks: their cuisine, or for someone who cooks all over, their
+// top two when they have recipes here.
+const cooks = (c: (typeof CREATORS)[number]) =>
+  c.cuisine
+    ? c.cuisine.replace(/^Cuisine of /, '')
+    : c.cuisines.length > 1
+      ? `Mostly ${andList(c.cuisines.slice(0, 2).map((x) => x.name))}`
+      : '';
 ---
 
 <LabLayout
@@ -54,19 +62,38 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
       <p id="found" class="found" aria-live="polite"></p>
     </div>
 
+    <nav class="regions" aria-label="Regions">
+      <ul>
+        {
+          regions.map((r) => (
+            <li>
+              <a href={`#${r.id}`} data-region={r.id}>
+                {r.name}
+              </a>{' '}
+              <span class="count">{r.creators.length}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
     {
-      groups.map(([cuisine, list]) => (
-        <section class="group" aria-labelledby={`g-${slug(cuisine)}`} data-group>
-          <h2 id={`g-${slug(cuisine)}`}>{cuisine}</h2>
+      regions.map((r) => (
+        <section class="group" id={r.id} aria-labelledby={`g-${r.id}`} data-group>
+          <h2 id={`g-${r.id}`}>
+            {r.name} <span class="count">{n(r.creators.length, 'creator')}</span>
+          </h2>
           <ul class="list">
-            {list.map((c) => {
+            {r.creators.map((c) => {
               const has = [c.recipes ? n(c.recipes, 'recipe') : '', c.videos ? n(c.videos, 'video') : ''].filter(Boolean);
               const hint = supportHint(c);
+              const what = cooks(c);
               return (
-                <li data-name={`${c.name} ${c.host} ${cuisine}`.toLowerCase()}>
+                <li data-name={`${c.name} ${c.host} ${c.cuisine} ${r.name}`.toLowerCase()}>
                   <a href={pagePath(c.id)} data-creator-page={c.id}>
                     {c.name}
                   </a>
+                  {what && <span class="cooks">{what}</span>}
                   <span class="has">
                     {has.length ? andList(has) : c.paused === 'new' ? 'Recipes arrive with the next weekly update' : 'Recipes on hold'}
                   </span>
