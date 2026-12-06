@@ -86,6 +86,18 @@ export function exploreRef(b: Browse): string | undefined {
 /** Every dish the explorer has a page for. */
 export const EXPLORE_DISHES: { ref: string; name: string }[] = [...items.values()].filter((i) => i.t === 'dish').map((i) => ({ ref: i.r, name: i.n }));
 
+/**
+ * Cuisine browse pages by the explorer's cuisine page ("cuisine/korean-cuisine" to "/cuisine/korean/"),
+ * for the cooking reference, whose cuisine pages share the explorer's slugs and link here for
+ * recipes (2026-12-06, Kyle: "relink recipes to cuisines").
+ */
+export const CUISINE_PAGES: Record<string, { name: string; page: string; count: number }> = Object.fromEntries(
+  CUISINES.flatMap((b) => {
+    const ref = cuisineRef(b);
+    return ref ? [[ref, { name: b.name, page: b.path, count: b.count }]] : [];
+  }),
+);
+
 /** Ingredient browse pages that carry the explorer's page as their About section, by catalog id. */
 export const INGREDIENT_ABOUT: Record<string, { name: string; page: string }> = Object.fromEntries(
   INGREDIENTS.flatMap((b) => (exploreRef(b) ? [[b.slug, { name: b.name, page: `${b.path}#about` }]] : [])),
