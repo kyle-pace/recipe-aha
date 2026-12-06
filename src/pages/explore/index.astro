@@ -4,7 +4,9 @@
 // not the most effective way to find something"): the week's recipe shelves
 // (src/components/DiscoverShelves.astro, once the Discover page), then cuisines, ingredients
 // and courses with their counts. The globe lives on the cooking reference
-// (cooking.kylepace.net/globe/) since 2026-12-06, linked from this page's first lines.
+// (cooking.kylepace.net/globe/) since 2026-12-06. Since the same day the week's shelves come
+// straight after the title, with no lead line, jump links or globe button above them (Kyle:
+// this week's recipes should be more prominent, and the Explore links should go for now).
 // Listed while EXPLORE_LISTED in src/lib/site.ts is on.
 import LabLayout from 'kp-design/layouts/LabLayout.astro';
 import { SITE, EXPLORE_LISTED } from '../../lib/site';
@@ -15,17 +17,11 @@ import { newest } from '../../lib/watch';
 import '../../styles/watch.css';
 import { n, CREATORS } from '../../lib/creators';
 import { CUISINES, COURSES, INGREDIENTS, nested, type Browse } from '../../lib/browse';
-import cuisineData from '../../../vendor/explore/data/cuisines.json';
-import foodData from '../../../vendor/explore/data/food.json';
 import '../../styles/theme.css';
 import '../../styles/creators.css';
 import '../../styles/browse.css';
 import '../../styles/explore.css';
 
-const cuisines: { kind: string; iso3: string }[] = (cuisineData as any).cuisines ?? [];
-const dishCount: number = ((foodData as any).dishes ?? []).length;
-const countries = new Set(cuisines.filter((c) => c.kind === 'national').map((c) => c.iso3)).size;
-const round = (n: number) => Math.floor(n / 10) * 10;
 
 // A different dozen each visit (Kyle, 2026-11-30: "not the same thing on screen each time"):
 // the page carries the POOL most cooked of each, shows the TOP most cooked without
@@ -62,7 +58,7 @@ const groups: { id: string; name: string; kind: string; items: Item[]; turns: bo
   lab={{ name: 'the search', href: '/' }}
   about="/about/"
   title="Browse this week’s recipes, cuisines and ingredients: Recipe Aha"
-  description={`Recipes picked for this week, ${CUISINES.length} cuisines and ${INGREDIENTS.length} ingredients, and a globe of more than ${round(cuisines.length)} of the world’s cuisines. Every recipe opens on its creator’s own site.`}
+  description={`Recipes picked for this week, then ${CUISINES.length} cuisines and ${INGREDIENTS.length} ingredients to browse. Every recipe opens on its creator’s own site.`}
   image="/explore/share.png"
   imageAlt="A dark globe with countries colored by continent and thin routes arcing between them."
   themeColor={{ light: '#fbf5ec', dark: '#1d1714' }}
@@ -74,15 +70,6 @@ const groups: { id: string; name: string; kind: string; items: Item[]; turns: bo
   <article class="explore-page" data-page="explore">
     <header>
       <h1>Browse</h1>
-      <p class="lede">Recipes picked for this week, every cuisine, ingredient and course, and the globe.</p>
-      <nav class="jump" aria-label="On this page">
-        <a href="#shelves">This week’s recipes</a>
-        <a href="#browse">Cuisines and ingredients</a>
-        <a class="globe-open" href="https://cooking.kylepace.net/globe/" data-globe>
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5" /><ellipse cx="12" cy="12" rx="4" ry="9.5" /><path d="M2.5 12h19" /></svg>
-          The globe
-        </a>
-      </nav>
     </header>
 
     <DiscoverShelves />
@@ -146,8 +133,7 @@ const groups: { id: string; name: string; kind: string; items: Item[]; turns: bo
   document.addEventListener('click', (e) => {
     const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a');
     if (!a) return;
-    if ('globe' in a.dataset) track('Opened Explore Page', { explore_kind: 'globe', opened_from: 'explore' });
-    else if (a.dataset.browseKind && a.dataset.browsePage && a.closest('#browse'))
+    if (a.dataset.browseKind && a.dataset.browsePage && a.closest('#browse'))
       track('Opened Browse Page', { browse_kind: a.dataset.browseKind, browse_page: a.dataset.browsePage, opened_from: 'explore' });
   });
 </script>
