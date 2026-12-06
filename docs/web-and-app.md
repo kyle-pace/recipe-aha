@@ -88,6 +88,13 @@ it rather than adding a contradicting one below it.
 - **App:** Browse nests each kind under its parent. Each launch it draws a different eight cuisines (half from the most cooked), eight popular ingredients, eight of the week's new recipes ("New this week", at most two from a creator) and a different three shelves; it holds still while the app is open.
 - **Same or different:** same idea on both. The app draws once a launch and adds "New this week"; the website draws on every visit and its shelves change weekly.
 
+### 2026-12-06: The globe moves to the cooking reference
+
+- **Decision (Kyle):** the world cuisine globe is more reference than recipe search, so it moves to cooking.kylepace.net/globe/, with no redirect from `/explore/globe/` ("so few people use that, it can just move over").
+- **Web:** `/explore/globe/` is gone; Browse's "The globe", About, Every ingredient and every "Show on the globe" link go to the cooking reference. The explorer's copy, `/explore/app/` and its data, Explore's item pages and the About sections stay here.
+- **App:** nothing changes: it left the globe out on 2026-11-30, and the data files older builds read stay at `/explore/app/`.
+- **Same or different:** same. Neither has the globe now; both link out to it at most.
+
 ### 2026-11-30: The app's Explore tab becomes Browse; the globe stays on the web
 
 - **Decision (Kyle):** "this is meant to be a recipe search app at its core". The app's second tab is Browse: recipes by cuisine, ingredient and course and the week's shelves, listing only what has recipes. The globe, Wander, today's dish and the Wikipedia pages come out of the app and stay on the website. He weighed moving them to the Cooking reference and set that aside until he knows where that site is going.
@@ -265,7 +272,7 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Pages for each cuisine, course and ingredient (`/browse/` lists them) | Yes | Browse tab (2026-11-30): cuisines with 5 or more recipes and the popular ingredients have a page of recipes; a course opens Search | See the decision log, 2026-11-30 |
 | Surprise me (a random recipe) | Yes: a die in the home page's box, and in the count line | Yes (findish-app#7, 2026-11-27): a die in the ask box on the home screen | See the decision log, 2026-11-27. The app has no die over results yet |
 | The week's shelves (collections) | Yes, on `/explore/#shelves` since 2026-11-26 (`/discover/` forwards there) | Yes (findish-app#7, 2026-11-27): "Recipes for this week" in Explore's Cuisines, three shelves and "All" | Built from `/discover.json`, which the app reads as is. The app has no "See all" for one shelf yet; "See all" is the search held to a shelf (`collection=`, keys in `/discover/keys.json`); same shelf ids and event names |
-| Explore: the globe, a page for every cuisine, dish and ingredient, Every ingredient | Yes (`/explore/`, 2026-11-26; moved in from World cuisine) | No, on purpose since 2026-11-30: the app has Browse instead, and a Browse page links to the website | See the decision log, 2026-11-30 |
+| Explore: a page for every cuisine, dish and ingredient, Every ingredient | Yes (`/explore/`, 2026-11-26; moved in from World cuisine). The globe itself moved to cooking.kylepace.net/globe/ on 2026-12-06 | No, on purpose since 2026-11-30: the app has Browse instead, and a Browse page links to the website | See the decision log, 2026-11-30 |
 | Today's dish on Explore | No (the site still publishes the list, `/explore/app/data/web/daily.json`, for app builds from before 2026-11-30) | No since 2026-11-30 (it went with Explore) | See the decision log, 2026-11-30 |
 | About sections on cuisine and ingredient pages | Yes (2026-11-26) | Not yet | The app has no browse pages |
 | "Goes well with" on ingredient pages | Yes (2026-11-29; moved from the Cooking reference) | Not yet | See the decision log, 2026-11-29 |
