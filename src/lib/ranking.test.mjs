@@ -37,7 +37,8 @@ const DISHES = [
   ['curry', /curry/i],
   ['pizza', /pizza/i],
   // "Best Lasagne" is lasagna too: lasagne is the same word, and "best" is filler to the search.
-  ['lasagna', /lasagn/i, /^(homemade |classic |best )?lasagn[ae]$/i],
+  // "A classic lasagne recipe" (Drizzle and Dip, 2026-12-06) is the plain dish too.
+  ['lasagna', /lasagn/i, /^(a )?(homemade |classic |best )?lasagn[ae]( recipe)?$/i],
   ['kimchi', /kimchi/i],
   ['banana bread', /banana bread/i, /^banana bread$/i],
   ['miso soup', /miso soup/i],
