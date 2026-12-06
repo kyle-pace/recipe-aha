@@ -314,6 +314,12 @@
   margin: 0 0 var(--space-4);
 }
 
+/* "Previous" and "Next Short" are for Shorts only: the script hides them for a full-length
+   video, and display: flex above would otherwise win over [hidden]. */
+.player .steps[hidden] {
+  display: none;
+}
+
 .player .steps button {
   flex: 1;
   min-block-size: 3rem;
