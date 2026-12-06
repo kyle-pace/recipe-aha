@@ -1,15 +1,16 @@
 ---
 // The wordmark at the top of every page but the search itself, linking back to it, and the
-// site's two places to go: Browse and Watch (added 2026-12-03, Kyle's call, when Watch came in
-// and the globe moved off the top level into Browse). Recipe Aha has no top bar of buttons
+// site's places to go: Browse and Watch (added 2026-12-03, Kyle's call, when Watch came in
+// and the globe moved off the top level into Browse), and Creators (2026-12-06, Kyle: make the
+// creators page easier to find; it was only in the footer). Recipe Aha has no top bar of buttons
 // (Kyle, 2026-11-16); this and the footer are the way around.
-// Clicks send "Opened Explore" or "Opened Watch" with opened_from: header.
+// Clicks send "Opened Explore", "Opened Watch" or "Opened Creators" with opened_from: header.
 import Wordmark from './Wordmark.astro';
 import { EXPLORE_LISTED } from '../lib/site';
 
 // `wide` lines it up with the wider creator pages (src/styles/creators.css) instead of the reading column.
 // `current` marks the place this page belongs to.
-const { wide = false, current } = Astro.props as { wide?: boolean; current?: 'browse' | 'watch' };
+const { wide = false, current } = Astro.props as { wide?: boolean; current?: 'browse' | 'watch' | 'creators' };
 ---
 
 <div class:list={['site-head', { wide }]}>
@@ -17,13 +18,14 @@ const { wide = false, current } = Astro.props as { wide?: boolean; current?: 'br
   <nav aria-label="Site">
     <a href={EXPLORE_LISTED ? '/explore/' : '/browse/'} data-head="browse" aria-current={current === 'browse' ? 'page' : undefined}>Browse</a>
     <a href="/watch/" data-head="watch" aria-current={current === 'watch' ? 'page' : undefined}>Watch</a>
+    <a href="/creators/" data-head="creators" aria-current={current === 'creators' ? 'page' : undefined}>Creators</a>
   </nav>
 </div>
 
 <script>
   import { track } from 'kp-design/analytics';
   for (const a of document.querySelectorAll<HTMLAnchorElement>('.site-head [data-head]'))
-    a.addEventListener('click', () => track(a.dataset.head === 'watch' ? 'Opened Watch' : 'Opened Explore', { opened_from: 'header' }));
+    a.addEventListener('click', () => track(a.dataset.head === 'watch' ? 'Opened Watch' : a.dataset.head === 'creators' ? 'Opened Creators' : 'Opened Explore', { opened_from: 'header' }));
 </script>
 
 <style>
@@ -54,7 +56,8 @@ const { wide = false, current } = Astro.props as { wide?: boolean; current?: 'br
 
   .site-head nav {
     display: flex;
-    gap: var(--space-6);
+    flex-wrap: wrap;
+    gap: 0 var(--space-6);
   }
 
   .site-head nav a {

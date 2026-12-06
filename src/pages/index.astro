@@ -34,8 +34,9 @@ const fromLine = 'Find a dish from recipe sites worth trusting.';
 // Creator names by id, for the tags a link to a search shows before the index has loaded.
 const shelfNames = JSON.stringify(Object.fromEntries(DISCOVER.shelves.map((x) => [x.id, x.title[0].toLowerCase() + x.title.slice(1)])));
 const creatorNames = JSON.stringify(Object.fromEntries(creators.map((c: { id: string; name: string }) => [c.id, c.name])));
+// "Show: recipes and videos" was a filter until 2026-12-06; it is the Recipes and Videos tabs
+// above the count now (Kyle: make videos easier to reach).
 const FILTERS = [
-  ['show', 'Show'],
   ['course', 'Course'],
   ['cuisine', 'Cuisine'],
   ['site', 'Creators'],
@@ -96,6 +97,13 @@ const FILTERS = [
       <header class="top">
         <h1><a href="/" id="home-link"><Wordmark /></a></h1>
         <p class="from" id="from">{fromLine}</p>
+        <!-- After a search, the same three places as every other page's header (SiteHead.astro).
+             On the home page they are the links under the box instead. -->
+        <nav class="top-nav" aria-label="Site">
+          <a href={EXPLORE_LISTED ? '/explore/' : '/browse/'} data-head="browse">Browse</a>
+          <a href="/watch/" data-head="watch">Watch</a>
+          <a href="/creators/" data-head="creators">Creators</a>
+        </nav>
       </header>
 
       <form class="search" id="search-form" role="search" action="/" method="get" aria-label="Recipes">
@@ -198,6 +206,7 @@ const FILTERS = [
         <p class="home-actions">
           {EXPLORE_LISTED && <a class="lucky" href="/explore/" data-explore="home">Browse</a>}
           <a class="lucky" href="/watch/" data-watch="home">Watch</a>
+          <a class="lucky" href="/creators/" data-creators="home">Creators</a>
         </p>
       </form>
 
@@ -207,7 +216,6 @@ const FILTERS = [
       <div class="filter-zone">
         <div class="filters" role="group" aria-label="Narrow it down">
           <button class="filter filter-all" type="button" id="filters-open" aria-haspopup="dialog"><span id="filters-label">Filters</span></button>
-          <button class="filter" type="button" popovertarget="f-show" id="f-show-btn">Show: <span id="f-show-value">recipes and videos</span></button>
           <button class="filter" type="button" popovertarget="f-course" id="f-course-btn">Course: <span id="f-course-value">any</span></button>
           <button class="filter" type="button" popovertarget="f-cuisine" id="f-cuisine-btn">Cuisine: <span id="f-cuisine-value">any</span></button>
           <button class="filter" type="button" popovertarget="f-site" id="f-site-btn">Creator: <span id="f-site-value">any</span></button>
@@ -221,7 +229,7 @@ const FILTERS = [
           // word says how many, before the recipes arrive, so nothing under it moves.
           (function () {
             var p = new URLSearchParams(location.search);
-            var n = ['show', 'course', 'cuisine', 'site', 'time', 'diet', 'sort'].filter(function (k) { return p.get(k); }).length;
+            var n = ['course', 'cuisine', 'site', 'time', 'diet', 'sort'].filter(function (k) { return p.get(k); }).length;
             if (!n) return;
             document.getElementById('filters-label').textContent = 'Filters, ' + n + ' set';
             var line = document.getElementById('set-line');
@@ -252,6 +260,13 @@ const FILTERS = [
 
       <!-- The count, and at its far end the three things to do with a search. They wrap
            under the count together when there isn't room beside it. -->
+      <!-- Recipes and videos, each with its count (2026-12-06, in place of the Show filter).
+           Shown in results from the first paint, so nothing moves when the counts arrive. -->
+      <div class="kind-tabs" id="kind-tabs" role="group" aria-label="Show">
+        <button type="button" data-kind-tab="recipes" aria-pressed="true">Recipes <span class="n" id="tab-recipes-n"></span></button>
+        <button type="button" data-kind-tab="videos" aria-pressed="false">Videos <span class="n" id="tab-videos-n"></span></button>
+      </div>
+
       <div class="count-line">
         <p class="status" id="status" role="status" aria-live="polite" tabindex="-1" data-amp-mask>Loading the recipes…</p>
         <p class="acts">
@@ -607,8 +622,79 @@ const FILTERS = [
   [data-mode='home'] .note,
   [data-mode='home'] .status:empty,
   [data-mode='results'] .home-actions,
-  [data-mode='results'] .from {
+  [data-mode='results'] .from,
+  [data-mode='home'] .top-nav,
+  [data-mode='home'] .kind-tabs {
     display: none;
+  }
+
+  /* After a search: the wordmark on the left, Browse, Watch and Creators on the right, as
+     in every other page's header. */
+  [data-mode='results'] .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-4);
+    max-width: 64rem;
+  }
+
+  .top-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-6);
+  }
+
+  .top-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .top-nav a:hover {
+    text-decoration: underline;
+  }
+
+  /* Recipes and Videos: two words with a thick rule under the one showing, like the
+     current place in the header. Not pills. */
+  .kind-tabs {
+    display: flex;
+    gap: var(--space-6);
+    margin-top: var(--space-3);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .kind-tabs button {
+    min-height: 2.75rem;
+    margin-bottom: -1px;
+    padding: 0;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .kind-tabs button[aria-pressed='true'] {
+    border-bottom-color: var(--accent-ink);
+  }
+
+  .kind-tabs button[aria-pressed='false'] {
+    color: var(--ink-muted);
+  }
+
+  .kind-tabs button:hover {
+    color: var(--ink);
+  }
+
+  .kind-tabs .n {
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
   }
 
   /* ---------------------------------------------------------------------------------
@@ -1693,6 +1779,31 @@ const FILTERS = [
     .results {
       grid-template-columns: 1fr 1fr;
     }
+  }
+
+  /* The row of recipe videos among the recipes runs the full width, under the first four. */
+  .results :global(li.vrow-item) {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .results :global(.vrow) {
+    margin: 0;
+  }
+
+  .results :global(.vrow h3) {
+    font-size: var(--step-0);
+  }
+
+  .results :global(.vrow [data-all-videos]) {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent-ink);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
   }
 
   .results :global(.row),

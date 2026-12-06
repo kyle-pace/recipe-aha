@@ -218,7 +218,7 @@ check('Surprise me is a die in the box on the home page, named for screen reader
   await phone.context().close();
   const wide = await open('/', { width: 1280, height: 800 });
   assert.ok((await wide.locator('.dice-words').boundingBox()).width > 40);
-  assert.deepEqual(await wide.locator('.home-actions a').allTextContents(), ['Browse', 'Watch']);
+  assert.deepEqual(await wide.locator('.home-actions a').allTextContents(), ['Browse', 'Watch', 'Creators']);
   await wide.context().close();
 });
 
@@ -423,4 +423,42 @@ check('Watch: "More shelves" adds shelves, "Different shelves" draws again, and 
   assert.equal(again.dupes, 0);
   assert.equal(new Set(again.names).size, again.names.length, 'a shelf shows once');
   await page.context().close();
+});
+
+// 2026-12-06: Recipes and Videos are tabs over the count (the Show filter is gone); with
+// recipes, a row of recipe videos sits after the fourth; the header has Creators.
+check('search: Recipes and Videos tabs with counts, a row of recipe videos, and Creators in the header', async () => {
+  const page = await open('/?q=chicken+curry', { width: 1280, height: 900 });
+  const tabs = await page.evaluate(() => [...document.querySelectorAll('[data-kind-tab]')].map((b) => [b.textContent.replace(/\s+/g, ' ').trim(), b.getAttribute('aria-pressed')]));
+  assert.match(tabs[0][0], /^Recipes \d/);
+  assert.match(tabs[1][0], /^Videos \d/);
+  assert.deepEqual(tabs.map((t) => t[1]), ['true', 'false']);
+  assert.equal(await page.locator('#f-show-btn').count(), 0, 'the Show filter is gone');
+  // The row comes after the fourth recipe, and its cards open the player.
+  const after = await page.evaluate(() => [...document.querySelectorAll('#results > li')].findIndex((li) => li.classList.contains('vrow-item')));
+  assert.equal(after, 4);
+  assert.ok((await page.locator('.vrow .vcard').count()) > 0);
+  assert.equal(await page.locator('#videos').isVisible(), false);
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.top-nav a')].map((a) => a.textContent)), ['Browse', 'Watch', 'Creators']);
+  await page.click('[data-kind-tab="videos"]');
+  assert.match(await page.evaluate(() => location.search), /show=videos/);
+  assert.equal(await page.locator('#results > li').count(), 0);
+  assert.ok((await page.locator('#video-results li').count()) > 0);
+  await page.goBack();
+  await page.waitForFunction(() => !location.search.includes('show='));
+  assert.ok((await page.locator('.vrow').count()) === 1);
+  await page.context().close();
+});
+
+check('Browse has recipe video shelves among its recipe shelves, and Creators in the header', async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  await page.route((url) => url.hostname !== '127.0.0.1', (route) => route.abort());
+  await page.goto(origin + '/explore/');
+  const order = await page.evaluate(() => [...document.querySelectorAll('#shelves .shelf-of, #shelves .shelf-videos')].map((s) => s.id));
+  assert.ok(order.includes('v-new'), 'new recipe videos');
+  assert.equal(order[order.indexOf('new') + 1], 'v-new', 'right after the new recipes');
+  assert.ok(await page.locator('a[href="#v-new"]').count(), 'listed under "On the shelves"');
+  assert.equal(await page.locator('.site-head a[data-head="creators"]').count(), 1);
+  await context.close();
 });

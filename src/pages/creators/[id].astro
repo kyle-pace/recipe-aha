@@ -79,7 +79,7 @@ const ownShorts = watch.shorts.length >= MIN_SHELF ? watch.shorts : [];
       still follow the links out to their site and recipes. Not in the sitemap either. */}
   <meta slot="head" name="robots" content="noindex, follow" />
   <script slot="head" type="application/ld+json" set:html={jsonForScript(ld)} />
-  <SiteHead wide />
+  <SiteHead wide current="creators" />
 
   <article class="creator" data-page="creator" data-creator={c.id}>
     <header class="who">

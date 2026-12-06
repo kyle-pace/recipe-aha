@@ -172,10 +172,10 @@ test('the filters that are set read as words, in the row’s order, and count by
   assert.deepEqual(setFilters(none, say), []);
   assert.equal(filtersLabel([]), 'Filters');
   const set = setFilters({ show: 'recipes', course: 'side', cuisine: 'Chinese', sites: new Set(['woks', 'htk']), time: 30, diet: 'vegetarian', sort: 'quickest' }, say);
-  assert.deepEqual(set.map((f) => f.label), ['recipes only', 'sides', 'Chinese', 'from The Woks of Life', 'from Hot Thai Kitchen', '30 minutes or less', 'vegetarian', 'quickest first']);
+  assert.deepEqual(set.map((f) => f.label), ['sides', 'Chinese', 'from The Woks of Life', 'from Hot Thai Kitchen', '30 minutes or less', 'vegetarian', 'quickest first']);
   assert.deepEqual(set.find((f) => f.name === 'time'), { name: 'time', value: '30', label: '30 minutes or less' });
   // Two creators are one filter: the word says how many filters, not how many choices.
-  assert.equal(filtersLabel(set), 'Filters, 7 set');
+  assert.equal(filtersLabel(set), 'Filters, 6 set');
   assert.equal(filtersLabel(setFilters({ ...none, cuisine: 'Thai', time: 30 }, say)), 'Filters, 2 set');
   // A creator the index no longer has still shows, by its id, so it can be taken off.
   assert.equal(setFilters({ ...none, sites: ['gone'] }, say)[0].label, 'from gone');
@@ -203,8 +203,8 @@ test('a creator page’s search (/?site=woks&q=…) is read as a sentence too', 
 test('a phone lists under "Filters" only what the box does not already show, and counts the same', () => {
   const say = { creator: (id) => ({ woks: 'The Woks of Life' })[id], course: () => 'mains', time: (m) => `${m} minutes`, order: () => 'quickest first' };
   const all = setFilters({ show: 'recipes', course: 'main', cuisine: 'Chinese', sites: ['woks'], time: 30, diet: 'vegetarian', sort: 'quickest' }, say);
-  assert.deepEqual(underBox(all).map((f) => f.name), ['show', 'course', 'time', 'order']);
-  assert.equal(filtersLabel(underBox(all)), 'Filters, 4 set');
+  assert.deepEqual(underBox(all).map((f) => f.name), ['course', 'time', 'order']);
+  assert.equal(filtersLabel(underBox(all)), 'Filters, 3 set');
   // A cuisine, a creator and a diet are tags in the box: nothing is listed twice.
   const tagged = setFilters({ cuisine: 'Chinese', sites: ['woks'], diet: 'vegan' }, say);
   assert.deepEqual(underBox(tagged), []);

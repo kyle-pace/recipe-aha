@@ -75,7 +75,9 @@ type Index = {
 
 const PAGE = 24;
 /** How many videos sit under the recipes before "Show all". */
-const VIDEOS_UNDER = 6;
+/** The row of recipe videos comes after this many recipes, and holds up to ROW_VIDEOS. */
+const ROW_AFTER = 4;
+const ROW_VIDEOS = 12;
 const MOST_SHOWN = 20 * PAGE; // as far as Back will reopen "Show more"
 // The tab's title could name the search ("mapo tofu: Recipe Aha"), which helps tell tabs and
 // history apart. It stays off: Amplitude copies the page's title onto every page view and
@@ -414,7 +416,7 @@ let lastVideos = 0;
 
 const isBlank = () =>
   !state.q && !state.with.length && !state.without.length && !state.notWords.length && !state.diet && !state.sites.size && !state.time && !state.cuisine && !state.course && !state.fresh && !state.keep;
-const filterCount = () => Number(!!state.sites.size) + Number(!!state.time) + Number(!!state.cuisine) + Number(!!state.course) + Number(!!state.show);
+const filterCount = () => Number(!!state.sites.size) + Number(!!state.time) + Number(!!state.cuisine) + Number(!!state.course);
 
 // ---------------------------------------------------------------------------------------
 // Rendering
@@ -547,6 +549,7 @@ function render() {
   lastHits = hits;
   const videos = state.show === 'recipes' ? [] : searchVideos();
   lastVideos = videos.length;
+  renderTabs(state.show === 'videos' ? search().length : hits.length, state.show === 'recipes' ? searchVideos().length : videos.length);
   // Only videos could match, and they're still on their way: say so instead of "nothing matches".
   if (videosPending && !hits.length && state.show !== 'recipes') {
     resultsEl.innerHTML = '';
@@ -570,9 +573,12 @@ function render() {
         head = `<li class="group"><h3>${coverLabel(group, state.with.length)} <span>${plural(inIt, 'recipe')}</span></h3></li>`;
       }
       // Under a group's heading a recipe's name is one level down, so headings stay in order.
-      return `${head}<li>${row(h, n + 1, understood.terms, state.sidesFor ? 'sides' : 'results', first ? supportLine(h.r.src.id) : '', grouped ? 4 : 3)}</li>`;
+      const item = `${head}<li>${row(h, n + 1, understood.terms, state.sidesFor ? 'sides' : 'results', first ? supportLine(h.r.src.id) : '', grouped ? 4 : 3)}</li>`;
+      // A row of recipe videos after the fourth recipe (or the last, when there are fewer).
+      return n === Math.min(ROW_AFTER, shown.length) - 1 ? item + videoRow(videos) : item;
     })
     .join('');
+  fitRow();
   moreBtn.hidden = hits.length <= state.shown;
   moreBtn.textContent = `Show ${Math.min(PAGE, hits.length - shown.length)} more of ${(hits.length - shown.length).toLocaleString()}`;
 
@@ -617,17 +623,15 @@ function render() {
   renderNarrow(hits, loose);
   renderRelated(hits, q);
   if (!hits.length && !videos.length && state.show !== 'videos') renderEmpty();
-  // Six videos under the recipes; a page at a time when there are only videos (a
-  // YouTube-only creator like Kenji, or "videos only"). Under the recipes, the button
-  // turns on "videos only", so every video for the search is a tap away.
-  const only = !hits.length;
-  renderVideos(videos.slice(0, only ? state.shown : VIDEOS_UNDER), q, only);
+  // With recipes, the videos are a row among them (videoRow, above). Without (the Videos tab,
+  // or a YouTube-only creator like Kenji), they are the list, a page at a time.
   const moreV = $<HTMLButtonElement>('more-videos');
-  moreV.hidden = only ? videos.length <= state.shown : videos.length <= VIDEOS_UNDER;
-  moreV.toggleAttribute('data-all', !only);
-  moreV.textContent = only
-    ? `Show ${Math.min(PAGE, videos.length - state.shown)} more of ${(videos.length - state.shown).toLocaleString()}`
-    : `Show all ${videos.length.toLocaleString()} videos`;
+  moreV.hidden = true;
+  if (!hits.length) {
+    renderVideos(videos.slice(0, state.shown), q, true);
+    moreV.hidden = videos.length <= state.shown;
+    moreV.textContent = `Show ${Math.min(PAGE, videos.length - state.shown)} more of ${(videos.length - state.shown).toLocaleString()}`;
+  }
   renderAlso();
 }
 
@@ -828,6 +832,80 @@ function renderEmpty() {
   $('start').hidden = false;
 }
 let emptyFixes: (() => void)[] = [];
+
+// ---------------------------------------------------------------------------------------
+// Recipes and Videos (2026-12-06, Kyle: make videos easier to reach; they replaced the Show
+// filter). Two tabs over the count, each with its count; Recipes shows recipes with a row of
+// recipe videos among them, Videos every video for the search. The old show=recipes still
+// works from a link: the Recipes tab, with no row.
+
+function renderTabs(recipes: number, videos: number) {
+  // The saved view and shared lists never had videos.
+  $('kind-tabs').hidden = !!state.keep;
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-kind-tab]'))
+    b.setAttribute('aria-pressed', String((b.dataset.kindTab === 'videos') === (state.show === 'videos')));
+  $('tab-recipes-n').textContent = recipes.toLocaleString();
+  $('tab-videos-n').textContent = videosPending ? '' : videos.toLocaleString();
+}
+
+function showKind(tab: 'recipes' | 'videos', from: string) {
+  const want = tab === 'videos' ? 'videos' : state.show === 'recipes' ? 'recipes' : '';
+  if (want === state.show) return;
+  state.show = want;
+  state.shown = PAGE;
+  commitBox();
+  render();
+  writeUrl(true);
+  remember();
+  track('Changed Results Tab', { tab, opened_from: from, result_count: lastHits.length, video_count: lastVideos });
+}
+
+for (const b of document.querySelectorAll<HTMLButtonElement>('[data-kind-tab]')) b.addEventListener('click', () => data && showKind(b.dataset.kindTab as 'recipes' | 'videos', 'tabs'));
+
+/** A sideways row of recipe videos among the recipes, the same cards as Watch's shelves. */
+function videoRow(videos: VideoRow[]) {
+  if (!videos.length) return '';
+  const chans = data.videos.sources;
+  const cards = videos.slice(0, ROW_VIDEOS).map((v, k) => {
+    const ch = chans[v[0]];
+    const source = String(ch.site || ch.id);
+    return `<li><a class="vcard" href="https://www.youtube.com/watch?v=${esc(v[2])}" data-src-id="youtube" data-from="video_row" data-pos="${k + 1}" data-video="${esc(v[2])}" data-kind="video" data-source="${esc(source)}" data-creator-name="${esc(ch.name)}" data-page="/creators/${esc(source.replace(/-yt$/, ''))}/">
+      <img src="https://i.ytimg.com/vi/${esc(v[2])}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+      <span class="vt">${esc(v[1])}</span>
+      <span class="vm">${esc(ch.name)}</span>
+    </a></li>`;
+  });
+  const all = videos.length > ROW_VIDEOS ? `<button type="button" data-all-videos>All ${plural(videos.length, 'video')}</button>` : '';
+  return `<li class="vrow-item"><section class="vshelf vrow" aria-labelledby="vrow-h" data-shelf="results">
+    <div class="vshelf-head"><div><h3 id="vrow-h">Recipe videos</h3></div>
+      <div class="vshelf-ctl">${all}
+        <button type="button" class="vnav" data-dir="-1" hidden><span class="visually-hidden">Scroll recipe videos back</span><span aria-hidden="true">‹</span></button>
+        <button type="button" class="vnav" data-dir="1" hidden><span class="visually-hidden">Scroll recipe videos forward</span><span aria-hidden="true">›</span></button>
+      </div></div>
+    <ol class="vtrack" role="list">${cards.join('')}</ol></section></li>`;
+}
+
+/** The row's Back and Forward buttons show only when it is wider than the screen. */
+function fitRow() {
+  const t = resultsEl.querySelector<HTMLElement>('.vrow .vtrack');
+  if (!t) return;
+  const over = t.scrollWidth > t.clientWidth + 4;
+  for (const b of resultsEl.querySelectorAll<HTMLButtonElement>('.vrow .vnav')) b.hidden = !over;
+}
+addEventListener('resize', fitRow, { passive: true });
+
+resultsEl.addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.vrow .vnav');
+  if (b) {
+    const t = resultsEl.querySelector<HTMLElement>('.vrow .vtrack')!;
+    t.scrollBy({ left: t.clientWidth * 0.85 * Number(b.dataset.dir), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    return;
+  }
+  if ((e.target as HTMLElement).closest('[data-all-videos]')) {
+    showKind('videos', 'row');
+    $('video-results').querySelector<HTMLAnchorElement>('.row h3 a')?.focus();
+  }
+});
 
 function renderVideos(hits: VideoRow[], q: string[], only: boolean) {
   if (!hits.length) return;
@@ -1071,15 +1149,6 @@ function buildFilters() {
         `<label><input type="checkbox" name="site" value="${esc(c.id)}"> ${esc(c.name)} <span class="count"></span></label>`,
     )
     .join('');
-  $('f-show-options').innerHTML = (
-    [
-      ['', 'Recipes and videos'],
-      ['recipes', 'Recipes'],
-      ['videos', 'Videos'],
-    ] as const
-  )
-    .map(([v, label]) => `<label><input type="radio" name="show" value="${v}"> ${label} <span class="count"></span></label>`)
-    .join('');
   $('f-time-options').innerHTML = [0, ...TIMES]
     .map(
       (t) => `<label><input type="radio" name="time" value="${t}"> ${t ? `${t} minutes or less` : 'Any time'} <span class="count"></span></label>`,
@@ -1155,7 +1224,6 @@ function filterChanged(el: HTMLInputElement) {
   if (el.name === 'time') state.time = Number(el.value);
   if (el.name === 'cuisine') state.cuisine = el.value;
   if (el.name === 'course') state.course = el.value;
-  if (el.name === 'show') state.show = el.value as typeof state.show;
   if (el.name === 'diet') state.diet = el.value as typeof state.diet;
   if (el.name === 'order') state.sort = el.value as typeof state.sort;
   filtersMoved(el.name, el.name === 'site' ? (el.checked ? el.value : '') : el.value);
@@ -1180,7 +1248,7 @@ function filtersMoved(name: string, value: string) {
 // page is that narrow is CSS's call (a container query in index.astro, so large text counts
 // as narrow too); the script asks whether the Filters button is showing.
 
-const FILTER_IDS = ['f-show', 'f-course', 'f-cuisine', 'f-site', 'f-time', 'f-diet', 'f-order'];
+const FILTER_IDS = ['f-course', 'f-cuisine', 'f-site', 'f-time', 'f-diet', 'f-order'];
 const sheet = $<HTMLDialogElement>('filter-sheet');
 /** Lists longer than this show their first six in the sheet, and a button for the rest. */
 const FOLD_OVER = 12;
@@ -1294,18 +1362,6 @@ addEventListener(
 function updateCounts(id: string) {
   // The options are found by id, not through the menu: on a narrow screen they sit in the sheet.
   const pop = $(`${id}-options`);
-  if (id === 'f-show') {
-    const was = state.show;
-    const n = (show: typeof state.show) => {
-      state.show = show;
-      const r = show === 'videos' ? 0 : search().length;
-      const v = show === 'recipes' ? 0 : searchVideos().length;
-      return (show === 'recipes' ? r : show === 'videos' ? v : r + v).toLocaleString(); // a number, like the other menus
-    };
-    for (const label of pop.querySelectorAll('label')) label.querySelector('.count')!.textContent = n(label.querySelector('input')!.value as typeof state.show);
-    state.show = was;
-    return;
-  }
   if (id === 'f-order') return; // an order changes no counts
   if (id === 'f-diet') {
     for (const label of pop.querySelectorAll('label'))
@@ -1352,8 +1408,6 @@ function renderFilterButtons() {
   set('f-time', state.time ? `${fmtTime(state.time)} or less` : '');
   set('f-cuisine', state.cuisine);
   set('f-course', (data.courses || []).find(([id]) => id === state.course)?.[1].toLowerCase() || '');
-  set('f-show', state.show === 'recipes' ? 'recipes only' : state.show === 'videos' ? 'videos only' : '');
-  $('f-show-value').textContent = state.show ? $('f-show-value').textContent : 'recipes and videos';
   set('f-diet', state.diet);
   set('f-order', state.sort ? ORDERS.find(([v]) => v === state.sort)![1] : '');
   $('f-order-value').textContent = state.sort ? $('f-order-value').textContent : 'best match';
@@ -1363,7 +1417,6 @@ function renderFilterButtons() {
     if (el.name === 'time') el.checked = Number(el.value) === state.time;
     if (el.name === 'cuisine') el.checked = el.value === state.cuisine;
     if (el.name === 'course') el.checked = el.value === state.course;
-    if (el.name === 'show') el.checked = el.value === state.show;
     if (el.name === 'diet') el.checked = el.value === state.diet;
     if (el.name === 'order') el.checked = el.value === state.sort;
   }
@@ -2346,6 +2399,12 @@ app.addEventListener('click', (e) => {
     writeUrl(true);
     remember();
     qInput.focus();
+  } else if (el.dataset.head) {
+    // Browse, Watch and Creators beside the wordmark after a search (2026-12-06).
+    const head = el.dataset.head;
+    track(head === 'watch' ? 'Opened Watch' : head === 'creators' ? 'Opened Creators' : 'Opened Explore', { opened_from: 'results' });
+  } else if (el.dataset.creators === 'home') {
+    track('Opened Creators', { opened_from: 'home' });
   } else if (el.dataset.explore === 'home') {
     // The home page's one line that isn't about searching: the way into Explore.
     track('Opened Explore', { opened_from: 'home' });
@@ -2414,13 +2473,6 @@ for (const id of ['lucky', 'lucky-results', 'lucky-again']) $(id).addEventListen
 
 for (const [btn, list] of [[moreBtn, resultsEl], [$('more-videos'), $('video-results')]] as const) {
   btn.addEventListener('click', () => {
-    // Under the recipes: switch to videos only, and land on the first video.
-    if (btn.hasAttribute('data-all')) {
-      state.show = 'videos';
-      filtersMoved('show', 'videos');
-      list.querySelector<HTMLAnchorElement>('.row :is(h3, h4) a')?.focus();
-      return;
-    }
     const first = state.shown;
     state.shown += PAGE;
     entryShown = state.shown;
@@ -2438,6 +2490,8 @@ app.addEventListener(
     const img = e.target as HTMLImageElement;
     if (img.tagName !== 'IMG') return;
     if (img.classList.contains('opt-thumb')) return void (img.style.visibility = 'hidden');
+    // A video's thumbnail that won't load: the video has gone since the crawl, so its card goes too, as on Watch.
+    if (img.closest('.vcard')) return void (img.closest('li')!.hidden = true);
     img.replaceWith(Object.assign(document.createElement('span'), { className: 'no-photo', ariaHidden: 'true' }));
   },
   true,
