@@ -439,7 +439,7 @@ const shared = (a, b) => {
  * fewest edits, then the longest shared start ("kimchee" is kimchi, not kitchen), then the
  * most common. A word only one recipe has is as likely a typo itself, so it isn't offered.
  */
-export function closeWords(ready, w, { min = 2, real = false } = {}) {
+export function closeWords(ready, w, { min = 2, real = false, take = 6 } = {}) {
   if (w.length < (real ? 3 : 4) || /\d/.test(w) || unspaced(w)) return [];
   const max = w.length >= 7 ? 2 : 1;
   const found = [];
@@ -448,7 +448,7 @@ export function closeWords(ready, w, { min = 2, real = false } = {}) {
     const d = distance(w, v, max);
     if (d <= max) found.push({ v, d, n, s: shared(w, v) });
   }
-  return found.sort((a, b) => a.d - b.d || Math.min(b.s, 3) - Math.min(a.s, 3) || b.s - a.s || b.n - a.n).slice(0, 6).map((x) => x.v);
+  return found.sort((a, b) => a.d - b.d || Math.min(b.s, 3) - Math.min(a.s, 3) || b.s - a.s || b.n - a.n).slice(0, take).map((x) => x.v);
 }
 
 /** How a query word is matched: as a whole word, or also as the start of one (still being typed). */
@@ -623,7 +623,11 @@ export function queryWords(ready, text, { exact = false, typing = false, lenient
         let bestN = 0;
         ws.forEach((w, n) => {
           if (prefixed.has(w)) return;
-          for (const v of closeWords(ready, w, { min: 5, real: true })) {
+          // Twelve, not six: a short word has many neighbours that share its first two letters
+          // ("tai": tail, tan, tau, tay, tam, tag…), and one more of them in a crawl pushed
+          // "thai" off a list of six (2026-12-06). Each is checked by what it finds, so the
+          // common word still wins.
+          for (const v of closeWords(ready, w, { min: 5, real: true, take: 12 })) {
             const next = ws.map((x, k) => (k === n ? v : x));
             const c = countAll(ready, next, true);
             if (c > bestN) [best, bestN] = [[w, v, next], c];

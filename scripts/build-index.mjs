@@ -11,6 +11,7 @@
 //   node scripts/build-index.mjs --report   # also lists the most common unmatched lines
 //   node scripts/build-index.mjs --allow-drop   # build even with far fewer recipes than the
 //                                               # last crawl counted (scripts/index-floor.mjs)
+import { withoutSiteName } from './site-name.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync, rmSync } from 'node:fs';
 import { brotliCompressSync, constants as zlib } from 'node:zlib';
@@ -126,7 +127,7 @@ for (const s of sources.recipes) {
     if (isNotRecipe(s.id, r.u) || strays.has(r.u)) { leftOut[s.id]++; continue; } // scripts/not-recipes.mjs
     const ids = new Set();
     const direct = new Set();
-    const name = decode(r.n);
+    const name = withoutSiteName(decode(r.n), s.name); // scripts/site-name.mjs
     // What's in it that some people leave out (scripts/diet.mjs): from its name, the lines
     // the catalog matched and the ones it didn't. No ingredient list at all means nothing
     // vouches for it, so it gets every flag and is never offered as vegetarian or "no nuts".

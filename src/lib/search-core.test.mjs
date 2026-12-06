@@ -153,6 +153,14 @@ test('a real word one letter off is fixed when the search would find almost noth
   assert.deepEqual(queryWords(ready, 'pad tai', { exact: true }).words, ['pad', 'tai'], '"search for exactly this" turns it off');
 });
 
+test('a short word one letter off still reaches a common word when many neighbours share its start', () => {
+  // A crawl that added a seventh "ta?" word pushed "thai" off a list of six, and "pad tai"
+  // stopped being fixed (2026-12-06).
+  const vocab = new Map([['tail', 40], ['tan', 30], ['tau', 20], ['tay', 15], ['tam', 12], ['tag', 9], ['thai', 900]]);
+  assert.ok(!closeWords({ vocab }, 'tai', { min: 5, real: true }).includes('thai'));
+  assert.ok(closeWords({ vocab }, 'tai', { min: 5, real: true, take: 12 }).includes('thai'));
+});
+
 test('a word nothing has is dropped when something else carries the search, and said', () => {
   const q = queryWords(ready, 'kimchi blorpzz');
   assert.deepEqual(q.words, ['kimchi']);
