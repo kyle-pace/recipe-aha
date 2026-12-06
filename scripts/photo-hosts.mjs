@@ -29,6 +29,16 @@ export function photoHost(img) {
   }
 }
 
+// A photo given over plain http on a host that's listed (Squarespace's static1, which My
+// Moroccan Food and Afghan Culture Unveiled write as http://) is asked for over https: the
+// listed hosts all serve it, and an http photo on an https page would be blocked anyway.
+// One that doesn't load shows the empty plate, as any broken photo does (2026-12-06).
+export function secure(img, allowed) {
+  if (!img || !img.startsWith('http://')) return img;
+  const upgraded = 'https://' + img.slice('http://'.length);
+  return allowed.has(photoHost(upgraded)) ? upgraded : img;
+}
+
 // Photos on hosts not in `allowed`, counted by host: { host: count }.
 export function heldBack(imgs, allowed) {
   const out = {};

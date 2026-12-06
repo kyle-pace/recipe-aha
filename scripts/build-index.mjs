@@ -28,7 +28,7 @@ import { pack } from '../src/lib/index-format.mjs';
 import { floorProblems } from './index-floor.mjs';
 import { KINDS, supportKind } from './support.mjs';
 import { dishPhrases } from './phrases.mjs';
-import { allowedHosts, heldBack, heldBackNote, photoHost } from './photo-hosts.mjs';
+import { allowedHosts, heldBack, heldBackNote, photoHost, secure } from './photo-hosts.mjs';
 import { buildWatch, buildCatalog, specialistCuisine } from './watch.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -169,7 +169,7 @@ for (const s of sources.recipes) {
     const url = r.u.startsWith(site) ? r.u.slice(site.length) : r.u;
     const kw = (r.kw || []).map(decode).filter((k) => k.toLowerCase() !== name.toLowerCase());
     // Smaller photos where the host can resize (WordPress.com's image CDN takes ?w=).
-    let img = s.photos === false ? '' : r.img || '';
+    let img = s.photos === false ? '' : secure(r.img || '', photoHosts);
     if (img.startsWith('https://i0.wp.com/')) img = img.replace(/\?.*$/, '') + '?w=480&quality=80&ssl=1';
     // Only from hosts the site may load from (scripts/photo-hosts.mjs); the rest are noted below.
     if (img && !photoHosts.has(photoHost(img))) { heldPhotos.push(img); img = ''; }

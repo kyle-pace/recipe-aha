@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { allowedHosts, heldBack, heldBackNote, photoHost } from './photo-hosts.mjs';
+import { allowedHosts, heldBack, heldBackNote, photoHost, secure } from './photo-hosts.mjs';
 
 test('photo hosts: the allowed list reads hosts and skips comments', () => {
   const hosts = allowedHosts();
@@ -35,4 +35,12 @@ test('photo hosts: every photo in the built index loads from an allowed host', a
   const allowed = allowedHosts();
   const off = index.recipes.filter((r) => r[7] && !allowed.has(photoHost(r[7])));
   assert.deepEqual(off.slice(0, 5).map((r) => r[7]), []);
+});
+
+test('an http photo on a listed host is asked for over https; others are left alone', () => {
+  const allowed = new Set(['static1.squarespace.com']);
+  assert.equal(secure('http://static1.squarespace.com/static/a/b.jpg?format=1500w', allowed), 'https://static1.squarespace.com/static/a/b.jpg?format=1500w');
+  assert.equal(secure('http://elsewhere.example/b.jpg', allowed), 'http://elsewhere.example/b.jpg');
+  assert.equal(secure('https://static1.squarespace.com/x.jpg', allowed), 'https://static1.squarespace.com/x.jpg');
+  assert.equal(secure('', allowed), '');
 });
