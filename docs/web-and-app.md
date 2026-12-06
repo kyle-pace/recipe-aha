@@ -95,6 +95,13 @@ it rather than adding a contradicting one below it.
 - **App:** later. Its Browse cuisine pages could carry the same link; not built yet.
 - **Same or different:** web only for now.
 
+### 2026-12-06: The rest of Explore moves to the cooking reference
+
+- **Decision (Kyle):** "move over the entire explore page and everything from aha and just keep aha focused on recipe search and video browsing, then link to cooking reference as needed". No redirects.
+- **Web:** Every ingredient, the explorer's cuisine, dish and ingredient pages and the browse pages' About sections are gone. Cuisine pages say "How to cook Korean food", ingredient pages "About tofu: where it's cooked and grown, and what goes with it", and a search that is exactly one dish or ingredient "About Bibimbap", all linking to the reference. `/explore/` (Browse) and the app's data under `/explore/app/` stay.
+- **App:** nothing changes: it has had no Explore since 2026-11-30, and the files older builds read stay.
+- **Same or different:** same. Neither has the explorer's pages now.
+
 ### 2026-12-06: The globe moves to the cooking reference
 
 - **Decision (Kyle):** the world cuisine globe is more reference than recipe search, so it moves to cooking.kylepace.net/globe/, with no redirect from `/explore/globe/` ("so few people use that, it can just move over").
@@ -279,7 +286,7 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Pages for each cuisine, course and ingredient (`/browse/` lists them) | Yes | Browse tab (2026-11-30): cuisines with 5 or more recipes and the popular ingredients have a page of recipes; a course opens Search | See the decision log, 2026-11-30 |
 | Surprise me (a random recipe) | Yes: a die in the home page's box, and in the count line | Yes (findish-app#7, 2026-11-27): a die in the ask box on the home screen | See the decision log, 2026-11-27. The app has no die over results yet |
 | The week's shelves (collections) | Yes, on `/explore/#shelves` since 2026-11-26 (`/discover/` forwards there) | Yes (findish-app#7, 2026-11-27): "Recipes for this week" in Explore's Cuisines, three shelves and "All" | Built from `/discover.json`, which the app reads as is. The app has no "See all" for one shelf yet; "See all" is the search held to a shelf (`collection=`, keys in `/discover/keys.json`); same shelf ids and event names |
-| Explore: a page for every cuisine, dish and ingredient, Every ingredient | Yes (`/explore/`, 2026-11-26; moved in from World cuisine). The globe itself moved to cooking.kylepace.net/globe/ on 2026-12-06 | No, on purpose since 2026-11-30: the app has Browse instead, and a Browse page links to the website | See the decision log, 2026-11-30 |
+| Explore: a page for every cuisine, dish and ingredient, Every ingredient | No since 2026-12-06: they moved to the cooking reference (cooking.kylepace.net), with the globe; browse pages and one-dish searches link there | No, on purpose since 2026-11-30: the app has Browse instead, and a Browse page links to the website | See the decision log, 2026-11-30 |
 | Today's dish on Explore | No (the site still publishes the list, `/explore/app/data/web/daily.json`, for app builds from before 2026-11-30) | No since 2026-11-30 (it went with Explore) | See the decision log, 2026-11-30 |
 | About sections on cuisine and ingredient pages | Yes (2026-11-26) | Not yet | The app has no browse pages |
 | "Goes well with" on ingredient pages | Yes (2026-11-29; moved from the Cooking reference) | Not yet | See the decision log, 2026-11-29 |

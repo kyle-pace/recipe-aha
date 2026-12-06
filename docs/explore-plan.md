@@ -95,3 +95,7 @@ a line to creators), with one ink button at the top, "The globe", which went to 
 cooking.kylepace.net/globe/ (Kyle's call; no redirect). Still to think through with Kyle: whether `/browse/` folds in
 fully, how creators show up here beyond one line, and whether the globe also wants a link
 from the home page or footer.
+
+## 2026-12-06: moved on
+
+The globe, Every ingredient, the item pages and the About sections moved to the cooking reference (kyle-pace/cooking-reference) at Kyle's call, with no redirects. Recipe Aha keeps Browse at `/explore/`, the explorer copy and `/explore/app/` for the app, the photo route and `/explore/links.json`. The rest of this plan is history.

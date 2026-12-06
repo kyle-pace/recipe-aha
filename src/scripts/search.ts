@@ -848,8 +848,8 @@ function renderVideos(hits: VideoRow[], q: string[], only: boolean) {
 }
 
 // ---------------------------------------------------------------------------------------
-// When a search is just one cuisine, one quiet line above the results links to that cuisine
-// in Explore (/explore/cuisine/<slug>/, which is its browse page's About section when it has one). Nothing for ingredients or broader searches.
+// When a search is just one cuisine, one quiet line above the results links to that cuisine's
+// page on the cooking reference (since 2026-12-06; before that /explore/cuisine/<slug>/ here).
 // Until 2026-11-16 it was a card with a Wikipedia sentence; Kyle dropped it as filler.
 // The links load (public/notes.json) only the first time the line is needed.
 
@@ -857,8 +857,9 @@ type Note = { name: string; page: string };
 let notes: { cuisines: Record<string, Note> } | null = null;
 let notesLoading = false;
 
-// The same line for a search that is exactly one dish Explore has a page for, or exactly one
-// ingredient whose page has an About section (2026-11-27): /explore/links.json, written at
+// The same line for a search that is exactly one dish the explorer has a page for, or exactly one
+// ingredient with a page on the cooking reference, where both live since 2026-12-06
+// (2026-11-27, then pages here): /explore/links.json, written at
 // build time. It is fetched once the recipes are in, while the browser is idle, and a search
 // drawn before it lands simply has no line: nothing is held open for it and nothing moves.
 type Links = { dishes: Map<string, Note>; ingredients: Record<string, Note> };
@@ -872,17 +873,17 @@ function loadLinks() {
       for (const [ref, d] of Object.entries(l.dishes as Record<string, { name?: unknown }>)) {
         if (typeof d?.name !== 'string' || !/^dish\/[a-z0-9-]+$/.test(ref)) continue;
         const key = words(d.name).join(' ');
-        if (key && !dishes.has(key)) dishes.set(key, { name: d.name, page: `/explore/${ref}/` });
+        if (key && !dishes.has(key)) dishes.set(key, { name: d.name, page: `https://cooking.kylepace.net/dishes/${ref.slice(5)}/` });
       }
       const ingredients: Record<string, Note> = {};
       for (const [id, n] of Object.entries(l.ingredients as Record<string, Partial<Note>>))
-        if (typeof n?.name === 'string' && typeof n.page === 'string' && /^\/with\/[a-z0-9-]+\/#about$/.test(n.page)) ingredients[id] = { name: n.name, page: n.page };
+        if (typeof n?.name === 'string' && typeof n.page === 'string' && /^https:\/\/cooking\.kylepace\.net\/globe\/ingredient\/[a-z0-9-]+\/$/.test(n.page)) ingredients[id] = { name: n.name, page: n.page };
       links = { dishes, ingredients };
     })
     .catch(() => {});
 }
 
-/** A dish or ingredient page in Explore for this search, when the search is exactly that one thing. */
+/** A dish or ingredient page on the cooking reference for this search, when the search is exactly that one thing. */
 function exploreNote(): string {
   if (!links || state.picked >= 0) return '';
   const others = state.sites.size || state.without.length || state.notWords.length || state.fresh || state.cuisine || state.course || state.diet || state.time || state.keep;
@@ -955,7 +956,7 @@ function renderNote() {
   box.removeAttribute('data-waiting');
   const note = notes.cuisines[cuisine];
   if (!note) return void (box.hidden = true);
-  box.innerHTML = `<a href="${esc(note.page)}" data-note="cuisine" data-note-id="${esc(cuisine)}" data-note-link="explore">Explore ${esc(note.name)}</a>`;
+  box.innerHTML = `<a href="${esc(note.page)}" data-note="cuisine" data-note-id="${esc(cuisine)}" data-note-link="reference">About ${esc(note.name)}</a>`;
   box.hidden = false;
 }
 
@@ -2352,7 +2353,7 @@ app.addEventListener('click', (e) => {
     // The globe has its own page and its own link on the home page (Kyle, 2026-11-26).
     track('Opened Explore Page', { explore_kind: 'globe', opened_from: 'home' });
   } else if (el.dataset.exploreNote) {
-    track('Opened Explore Page', { explore_kind: el.dataset.exploreNote, opened_from: 'results' });
+    track('Opened Cooking Reference', { opened_from: 'results', reference_kind: el.dataset.exploreNote });
   } else if (el.dataset.noteLink) {
     track('Opened World Cuisine', { note_kind: el.dataset.note, note_id: el.dataset.noteId, link: el.dataset.noteLink });
   } else if (el.dataset.watch === 'home') {

@@ -26,7 +26,7 @@ before(async () => {
   if (why) return;
   try {
     const { chromium, webkit } = await import('playwright');
-    browser = await (process.env.PAGE_BROWSER === 'webkit' ? webkit : chromium).launch().catch(() => webkit.launch());
+    browser = await (process.env.PAGE_BROWSER === 'webkit' ? webkit : chromium).launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}).catch(() => webkit.launch());
   } catch (e) {
     why = `no browser to run it in (${String(e.message).split('\n')[0]})`;
     return;
@@ -299,7 +299,7 @@ check('a shelf\'s "See all" link is laid out as results, with its tag, before th
   await context.close();
 });
 
-check('a search that is exactly one dish, or one ingredient, Explore has a page for gets one line to it', async () => {
+check('a search that is exactly one dish, or one ingredient, with a page on the cooking reference gets one line to it', async () => {
   const page = await open('/');
   // The links arrive after the recipes and videos, when the browser is idle
   const links = JSON.parse(readFileSync(join(dist, 'explore/links.json'), 'utf8'));
@@ -308,7 +308,7 @@ check('a search that is exactly one dish, or one ingredient, Explore has a page 
   await page.waitForTimeout(300);
   await searchFor(page, 'bibimbap');
   const note = page.locator('#note a[data-explore-note="dish"]');
-  assert.equal(await note.getAttribute('href'), '/explore/dish/bibimbap/');
+  assert.equal(await note.getAttribute('href'), 'https://cooking.kylepace.net/dishes/bibimbap/');
   assert.match(await note.innerText(), /^About Bibimbap$/);
   // One more word and it is no longer exactly that dish
   await searchFor(page, 'easy weeknight bibimbap bowls');
@@ -318,7 +318,7 @@ check('a search that is exactly one dish, or one ingredient, Explore has a page 
   await page.waitForSelector('#app[data-state="ready"]');
   await page.waitForTimeout(1200);
   assert.equal(await page.locator('#note:visible a[data-explore-note]').count(), 0);
-  // One ingredient tag whose page has an About section
+  // One ingredient tag with a page on the cooking reference
   const [id, ing] = Object.entries(links.ingredients)[0];
   await page.goto(`${origin}/?with=${id}`);
   await page.waitForSelector('#app[data-state="ready"]');

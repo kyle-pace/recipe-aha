@@ -11,7 +11,7 @@
 // every cuisine, dish and ingredient, moved here from kylepace.dev/world-cuisine/, plus the
 // week's recipe shelves (what was the unlisted Discover page). It is Recipe Aha's way to browse
 // when you don't know what to search for. Listed since 2026-11-26: the home page and the
-// footer link to it and /explore/ and /explore/ingredients/ are in the sitemap. Turning this
+// footer link to it and /explore/ is in the sitemap (Every ingredient, /explore/ingredients/, moved to the cooking reference on 2026-12-06). Turning this
 // off takes all of that away again and asks search engines not to index them.
 export const EXPLORE_LISTED = true;
 
