@@ -118,6 +118,21 @@ Kyle: "I asked for shrimp then something healthy then something with fish and it
 - **App:** what's typed over results now does one of three things (`Ask.turn`): a filter, "make it…", or a feeling on its own ("something healthy", "spicy") changes the search; "something with…" and "anything with…" add to it (Kyle, same day: "it should add"), and no change drops the dish or ingredients already there unless it says to ("without", "instead", "swap"); "what about…", "how about…", "maybe…" keep how it's being searched (mood, time, diet, cuisine, course, what's left out) and swap what it's for; a dish or an ingredient on its own still starts over. So shrimp, then "something healthy", then "something with fish" is healthy shrimp with fish. In [findish-app#11](https://github.com/kyle-pace/findish-app/pull/11) and [#12](https://github.com/kyle-pace/findish-app/pull/12).
 - **How they relate:** *one side only* for now, because only the app holds a conversation.
 
+### 2026-12-06: Creators grouped by region on the website (Kyle)
+
+Kyle: the creators list was "one long list... hard to navigate". By cuisine it had 38 headings,
+26 of them holding one creator. He picked regions with jump links.
+
+- **Web:** `/creators/` groups everyone by region (East Asia, Southeast Asia, South Asia, the
+  Middle East and Central Asia, Africa, Europe, the Americas, Oceania, then Cooking all over),
+  with a line of region links and counts at the top, each row naming its cuisine, and the
+  filter box. Clicking a region sends "Opened Creator Region" (`region`).
+- **App:** the Creators tab is being redone in its own piece of work (cuisine groups, a search
+  box, starred creators first, YouTube-only cooks included).
+- **How they relate:** *later*: the app can take the same regions (`regionOf()` in
+  `src/lib/regions.mjs`, or the same names) so both sides group alike; until then the app
+  groups by cuisine.
+
 ### 2026-11-28: Short searches skip Apple's model, a new search starts fresh, and Start over in the app
 
 Kyle, after searching "shrimp" in the app: it added "stir fry" and "30 minutes or less" filters he never typed. Also "a new search on the search page fails" and "there should be a way to reset the search".
