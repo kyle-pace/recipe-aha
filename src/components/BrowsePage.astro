@@ -11,7 +11,8 @@ import SiteHead from './SiteHead.astro';
 import { andList, fmtTime, n, pagePath } from '../lib/creators';
 import { cuisinesFor, pairingsFor, signatureIngredients, QUICK_MINUTES, type Browse } from '../lib/browse';
 import { kindsOf, parentOf } from '../lib/browse';
-import { aboutHtml } from '../lib/explore';
+import { aboutHtml, exploreRef } from '../lib/explore';
+import referenceJson from '../../vendor/cooking-reference/cuisines.json';
 import '../styles/explore.css';
 import '../styles/theme.css';
 import '../styles/creators.css';
@@ -21,6 +22,11 @@ import VideoShelf from './VideoShelf.astro';
 import { forCuisine } from '../lib/watch';
 
 const { b } = Astro.props as { b: Browse };
+// "How to cook it" on the cooking reference (Kyle, 2026-12-06, after the globe moved there):
+// both sites take cuisine slugs from the world cuisine explorer, so our explorer match is
+// the reference's slug. Only when the reference has that page (scripts/reference-cuisines.mjs).
+const referenceSlug = b.kind === 'cuisine' ? exploreRef(b)?.replace(/^cuisine\//, '') : undefined;
+const reference = referenceSlug && (referenceJson as { slugs: string[] }).slugs.includes(referenceSlug) ? referenceSlug : undefined;
 // A cuisine page's "Watch … cooking" row (Watch, 2026-12-03): videos from the cooks whose
 // main cuisine it is, under the recipes so they stay first. None when too few.
 const cuisineVideos = b.kind === 'cuisine' ? forCuisine(b.name) : [];
@@ -148,6 +154,13 @@ const ld = {
         about && (
           <p class="world">
             <a href="#about" data-explore="jump">About {about.name.replace(/^[A-Z]/, (c) => (b.kind === 'with' ? c.toLowerCase() : c))}: {b.kind === 'cuisine' ? 'its dishes and where it’s from' : 'where in the world it’s cooked with'}</a>
+          </p>
+        )
+      }
+      {
+        reference && (
+          <p class="world">
+            <a href={`https://cooking.kylepace.net/cuisines/${reference}/`} data-reference={reference}>How to cook {b.name} food, on the Cooking reference</a>
           </p>
         )
       }

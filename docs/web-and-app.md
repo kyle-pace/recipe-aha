@@ -88,6 +88,13 @@ it rather than adding a contradicting one below it.
 - **App:** Browse nests each kind under its parent. Each launch it draws a different eight cuisines (half from the most cooked), eight popular ingredients, eight of the week's new recipes ("New this week", at most two from a creator) and a different three shelves; it holds still while the app is open.
 - **Same or different:** same idea on both. The app draws once a launch and adds "New this week"; the website draws on every visit and its shelves change weekly.
 
+### 2026-12-06: Cuisine pages link to "how to cook it" on the cooking reference
+
+- **Decision (Kyle):** with the globe gone, a cuisine page points people who want to learn the cooking to the reference's page for that cuisine; recipes stay here and the reference only links back.
+- **Web:** a line under the About jump on cuisine browse pages, when the reference has the cuisine.
+- **App:** later. Its Browse cuisine pages could carry the same link; not built yet.
+- **Same or different:** web only for now.
+
 ### 2026-12-06: The globe moves to the cooking reference
 
 - **Decision (Kyle):** the world cuisine globe is more reference than recipe search, so it moves to cooking.kylepace.net/globe/, with no redirect from `/explore/globe/` ("so few people use that, it can just move over").
