@@ -112,7 +112,7 @@ function createServer(origin: string) {
         'Searches a small index of recipes and cooking videos from a hand-picked set of independent recipe sites and YouTube channels. ' +
         'Use search_recipes to find recipes by dish name, by ingredients to cook with, or both; use list_sources to see who is indexed and how to support them. ' +
         'What the index holds: names, links, ingredient names, total time, cuisine and course. What it does not hold: the method, amounts, servings, nutrition, ratings, spice level, equipment or difficulty, so it cannot filter on those; say so rather than guessing. ' +
-        'Labels are sparse: about a quarter of recipes have no cuisine, an eighth no course and a twelfth no time, and filtering on one leaves those recipes out. If a filtered search finds little, try it again without the cuisine, course or time. ' +
+        'Labels are sparse: about a third of recipes have no cuisine, an eighth no course and a twelfth no time, and filtering on one leaves those recipes out. If a filtered search finds little, try it again without the cuisine, course or time. ' +
         'Some creators (see list_sources: those with videos and no recipes) are YouTube channels only; their results are videos, which carry no ingredients, time or cuisine. ' +
         'Vegetarian, vegan and `without` (an ingredient by name, or a group: dairy, eggs, nuts, shellfish, pork, meat, seafood) are best guesses from recipe names and ingredient lists: for an allergy, tell the person to check the recipe. Gluten cannot be filtered. ' +
         'Plain phrases in `query` ("quick vegetarian pad thai") are turned into filters; `understood` in the answer says which. When nothing matches, `relaxed` says what each single loosening would find. ' +
