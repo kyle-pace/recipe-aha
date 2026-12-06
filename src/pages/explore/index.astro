@@ -3,8 +3,8 @@
 // each part gets someone to a recipe (Kyle, 2026-11-26: the globe "is a cool feature, but
 // not the most effective way to find something"): the week's recipe shelves
 // (src/components/DiscoverShelves.astro, once the Discover page), then cuisines, ingredients
-// and courses with their counts. The globe has its own page, /explore/globe/ (globe.astro),
-// linked from this page's first lines; an old #cuisine link here is sent on to it.
+// and courses with their counts. The globe lives on the cooking reference
+// (cooking.kylepace.net/globe/) since 2026-12-06, linked from this page's first lines.
 // Listed while EXPLORE_LISTED in src/lib/site.ts is on.
 import LabLayout from 'kp-design/layouts/LabLayout.astro';
 import { SITE, EXPLORE_LISTED } from '../../lib/site';
@@ -78,7 +78,7 @@ const groups: { id: string; name: string; kind: string; items: Item[]; turns: bo
       <nav class="jump" aria-label="On this page">
         <a href="#shelves">This week’s recipes</a>
         <a href="#browse">Cuisines and ingredients</a>
-        <a class="globe-open" href="/explore/globe/" data-globe>
+        <a class="globe-open" href="https://cooking.kylepace.net/globe/" data-globe>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5" /><ellipse cx="12" cy="12" rx="4" ry="9.5" /><path d="M2.5 12h19" /></svg>
           The globe
         </a>
@@ -143,10 +143,6 @@ const groups: { id: string; name: string; kind: string; items: Item[]; turns: bo
   import { track } from 'kp-design/analytics';
   import { initShelves } from '../../scripts/player';
   initShelves();
-  // A link made for the globe when it was framed here (recipeaha.com/explore/#thai-cuisine)
-  // goes on to the globe's own page. This page's own sections stay.
-  const hash = location.hash.slice(1);
-  if (hash && !document.getElementById(hash)) location.replace('/explore/globe/' + location.hash);
   document.addEventListener('click', (e) => {
     const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a');
     if (!a) return;
