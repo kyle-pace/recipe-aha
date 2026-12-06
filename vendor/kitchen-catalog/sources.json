@@ -6114,6 +6114,37 @@
       }
     },
     {
+      "id": "morganerecipes",
+      "name": "Morgane Recipes",
+      "url": "https://www.youtube.com/@MorganeRecipes",
+      "kind": "channel",
+      "vetted": true,
+      "cuisines": [
+        "Lao cuisine",
+        "Thai cuisine",
+        "Vietnamese cuisine",
+        "Chinese cuisine",
+        "Japanese cuisine",
+        "Korean cuisine"
+      ],
+      "note": "Morgane's English-language channel of home cooking from Laos, Thailand, Vietnam, China, Japan and Korea, with some French dishes.",
+      "collect": {
+        "status": "youtube-only",
+        "reason": "Videos only, Kyle's call (2026-12-02): her recipe site, cookingwithmorgane.com, is mostly in French, so it isn't crawled. Her channel is read through the YouTube Data API.",
+        "checked": "2026-12-02"
+      },
+      "search": "https://www.youtube.com/@MorganeRecipes/search?query={q}",
+      "search_label": "All of Morgane's videos",
+      "support": {
+        "links": [
+          {
+            "label": "YouTube",
+            "url": "https://www.youtube.com/@MorganeRecipes"
+          }
+        ]
+      }
+    },
+    {
       "id": "spanishsabores",
       "name": "Spanish Sabores",
       "url": "https://spanishsabores.com",
