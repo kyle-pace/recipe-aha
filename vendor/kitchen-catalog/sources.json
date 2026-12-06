@@ -6114,6 +6114,74 @@
       }
     },
     {
+      "id": "morganerecipes",
+      "name": "Morgane Recipes",
+      "url": "https://www.youtube.com/@MorganeRecipes",
+      "kind": "channel",
+      "vetted": true,
+      "cuisines": [
+        "Lao cuisine",
+        "Thai cuisine",
+        "Vietnamese cuisine",
+        "Chinese cuisine",
+        "Japanese cuisine",
+        "Korean cuisine"
+      ],
+      "note": "Morgane's English-language channel of home cooking from Laos, Thailand, Vietnam, China, Japan and Korea, with some French dishes.",
+      "collect": {
+        "status": "youtube-only",
+        "reason": "Videos only, Kyle's call (2026-12-02): her recipe site, cookingwithmorgane.com, is mostly in French, so it isn't crawled. Her channel is read through the YouTube Data API.",
+        "checked": "2026-12-02"
+      },
+      "search": "https://www.youtube.com/@MorganeRecipes/search?query={q}",
+      "search_label": "All of Morgane's videos",
+      "support": {
+        "links": [
+          {
+            "label": "YouTube",
+            "url": "https://www.youtube.com/@MorganeRecipes"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wendythefoodscientist",
+      "name": "Wendy the Food Scientist",
+      "url": "https://wendythefoodscientist.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [],
+      "note": "Food scientist Wendy's videos and guides on cooking with tofu, seitan and tempeh.",
+      "youtube": {
+        "id": "wendythefoodscientist-yt",
+        "url": "https://www.youtube.com/@wendythefoodscientist",
+        "note": "The channel wendythefoodscientist.com links to; the video Kyle shared (\"Stop Pressing Your Tofu\") is on channel UCjh6GxOGEk5vqGvZKzw-mCQ (checked 2026-12-02)"
+      },
+      "collect": {
+        "status": "youtube-only",
+        "reason": "Her robots.txt (checked 2026-12-02) lets unnamed crawlers in, but keeps /recipes/ away from AI crawlers and answer engines by name (ClaudeBot, GPTBot, PerplexityBot and others), noting her recipes should not turn up rewritten in a chatbot's answer; it also sets Content-Signal ai-train=no, use=reference. Recipe Aha's index feeds AI assistants (its MCP endpoint and Ask), so her 27 site recipes are left out and only her channel is read, through the YouTube Data API. Kyle added her on 2026-12-02.",
+        "checked": "2026-12-02"
+      },
+      "support": {
+        "links": [
+          {
+            "label": "Tofu Mastery Guide (digital cookbook)",
+            "url": "https://wendythefoodscientist.com/products/tofu-mastery-guide",
+            "kind": "buy"
+          },
+          {
+            "label": "Free recipes on her site",
+            "url": "https://wendythefoodscientist.com/recipes"
+          },
+          {
+            "label": "YouTube",
+            "url": "https://www.youtube.com/@wendythefoodscientist"
+          }
+        ],
+        "books": []
+      }
+    },
+    {
       "id": "spanishsabores",
       "name": "Spanish Sabores",
       "url": "https://spanishsabores.com",
