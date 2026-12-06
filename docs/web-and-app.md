@@ -74,6 +74,13 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
+### 2026-12-06: "American" is only for American dishes
+
+- **Decision (Kyle):** American was "a general catch all and not very accurate"; "Just fix it."
+- **Web:** a recipe labelled American no longer counts as American by the label alone (`cuisineOf` in `scripts/cuisine.mjs`). It takes its other label, the cuisine its name says, or the one its dish belongs to; else an American sub-cuisine its dish plainly is (Cajun, Tex-Mex, Hawaiian, Southern); else American when the dish plainly is (burgers, meatloaf, brownies); else no cuisine. On the day American went from 6,670 to 1,347 (still the sixth largest, now real American dishes), 4,758 recipes have no cuisine and 565 moved (Italian 99, Southern 70, Mexican 56, French 42, Cajun 35, Greek 35, Tex-Mex 29, Hawaiian 29 and others). `/cuisine/american/` stays.
+- **App:** the same, since the app reads the same index. American stays in the home screen's "Start with a cuisine" row, because what's left in it is American food; Southern, Tex-Mex, Cajun and Hawaiian nest under it in Browse.
+- **Same or different:** same.
+
 ### 2026-12-01: "Asian" and other broad labels aren't cuisines
 
 - **Decision (Kyle):** "Asian is not a cuisine."

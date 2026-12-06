@@ -96,7 +96,7 @@ export const NAMED = {
   spanish: 'Spanish', filipino: 'Filipino', malaysian: 'Malaysian', indonesian: 'Indonesian', taiwanese: 'Taiwanese',
   singaporean: 'Singaporean', burmese: 'Burmese', turkish: 'Turkish', lebanese: 'Lebanese', hawaiian: 'Hawaiian',
 };
-export const INGREDIENT_NEXT = /^(sausages?|broccoli|cabbage|greens|chives?|celery|eggplants?|bbq|barbecue|five|5|coffee|basil|chil[ie]s?|chilli|mustard|kale|spinach|leeks?|yams?|okra|pears?|radish|cucumbers?|mint|coriander|oregano|toast|fries|yogh?urt|seasoning|mayo|mayonnaise|sweet|pumpkin|donuts?|doughnuts?|long|soy|tea|peppers?|pepper-\w+)$/;
+export const INGREDIENT_NEXT = /^(sausages?|broccoli|cabbage|greens|chives?|celery|eggplants?|bbq|barbecue|five|5|coffee|basil|chil[ie]s?|chilli|mustard|kale|spinach|leeks?|yams?|okra|pears?|radish|cucumbers?|mint|coriander|oregano|toast|fries|fry|dip|yogh?urt|seasoning|mayo|mayonnaise|sweet|pumpkin|donuts?|doughnuts?|long|soy|tea|peppers?|pepper-\w+|chocolate|dressing|bread)$/;
 
 // Dishes that belong to one cuisine whoever cooks them. Checked only when a site's usual
 // cuisine is all the recipe has to go on.
@@ -109,7 +109,7 @@ export const DISHES = [
   [/\bbulgogi\b/, 'Korean'],
   [/\bbanh mi\b/, 'Vietnamese'],
   [/\brendang\b/, 'Indonesian'],
-  [/\bbutter chicken\b|\btikka masala\b|\bbiryani\b/, 'Indian'],
+  [/(?<!\b(lemon|garlic|honey|brown|herbe?d?|cajun|parmesan|ranch) )\bbutter chicken\b|\btikka masala\b|\bbiryani\b/, 'Indian'],
 ];
 
 // Dishes plainly from one place, read only for a recipe filed under a broad label (below). Not
@@ -148,9 +148,13 @@ export function cuisineInName(name) {
  */
 export function cuisineOf(label, usual, name) {
   // A recipe can give several labels ("Central Asian, Uzbek"): the first real cuisine wins.
-  const all = String(label || '').split(/\s*[,;|]\s*/).map(foldCuisine).filter(Boolean);
-  const folded = all.find((c) => !isBroad(c) && !/\bfusion\b/i.test(c)) || all[0] || '';
+  let all = String(label || '').split(/\s*[,;|]\s*/).map(foldCuisine).filter(Boolean);
   const fallback = foldCuisine(usual);
+  if (all.includes('American')) {
+    all = all.filter((c) => c !== 'American'); // never decides alone (above)
+    if (!all.length) return fromAmerican(name, fallback);
+  }
+  const folded = all.find((c) => !isBroad(c) && !/\bfusion\b/i.test(c)) || all[0] || '';
   if (BROAD[folded] !== undefined) return fromBroad(folded, fallback, name);
   if (/\bfusion\b/i.test(folded)) return fromBroad('Fusion', fallback, name); // "Italian-Japanese Fusion", "Fusion (Italian–Korean)"
   const own = folded;
@@ -199,6 +203,42 @@ function fromBroad(broad, usual, name) {
   const n = String(name || '').toLowerCase();
   for (const [re, c] of [...DISHES, ...BROAD_DISHES]) if (re.test(n)) return c;
   return BROAD[broad].includes(usual) ? usual : '';
+}
+
+// American (Kyle, 2026-12-06: "a general catch all and not very accurate"). Recipe plugins
+// file every recipe under "American" unless the writer changes it, so Half Baked Harvest's
+// Greek Chicken Bowls and Preppy Kitchen's Coq au Vin came in as American, and sites from
+// elsewhere use it for anything Western (Rasa Malaysia's Baked Sweet Potato). So the label
+// alone never decides. A recipe labelled American goes to its other label if it has one,
+// else to the cuisine its name says (anywhere in it) or its dish belongs to (Chicken Katsu is
+// Japanese), else to an American sub-cuisine its dish plainly is (gumbo is Cajun), else to
+// American when the dish plainly is (meatloaf), else to no cuisine rather than a guess.
+
+// Dishes that are plainly from the United States, and the sub-cuisine where one fits. Only
+// read for a recipe labelled American. BBQ isn't a sub-cuisine here (sites' "BBQ" labels
+// aren't cuisines, NOT_A_CUISINE), so smoked meats are American.
+export const AMERICAN_DISHES = [
+  [/\bcajun\b|\bgumbo\b|\bjambalaya\b|\b[eé]touff[eé]e\b|\bboudin\b|\bred beans (and|&) rice\b|\bdirty rice\b|\bbeignets?\b|\bpo'? ?boys?\b|\bmuffuletta\b|\bcrawfish\b|\bcreole\b/, 'Cajun'],
+  [/\btex[ -]?mex\b|\bfajitas?\b|\bchimichangas?\b|\bnachos\b|\bqueso\b|\bchili con carne\b|\btexas chili\b|\bfrito pie\b|\btaco (salad|casserole|bake|soup)\b|\b(7|seven)[ -]layer dip\b|\bwalking tacos?\b|\bcrunchwrap\b/, 'Tex-Mex'],
+  [/\bhawaiian\b|\bspam musubi\b|\bloco moco\b|\b(ahi|shoyu|tuna|salmon|spicy) poke\b|\bpoke bowls?\b|\bkalua\b|\bhuli[ -]huli\b|\bhaupia\b|\blomi[ -]lomi\b|\bmalasadas?\b/, 'Hawaiian'],
+  [/\bsouthern\b|\bbiscuits (and|&|n') gravy\b|\bbuttermilk biscuits?\b|\bgrits\b|\bcollard greens\b|\bhush ?pupp(y|ies)\b|\bchicken (and|&|n') (dumplings|waffles)\b|\bfried green tomatoes\b|\bpimento cheese\b|\bbanana pudding\b|\bsweet tea\b|\bpeach cobbler\b|\bpecan pie\b|\bsweet potato pie\b|\bchess pie\b|\bhoppin'? john\b|\bnashville\b|\bfried chicken\b|\bchicken[ -]fried steak\b|\bcountry[ -]fried steak\b|\bshrimp (and|&) grits\b|\bblack[ -]eyed peas\b/, 'Southern'],
+  [/\b(cheese)?burgers?\b|\bhamburgers?\b|\bhot ?dogs?\b|\bcorn ?dogs?\b|\bmummy dogs?\b|\bmac(aroni)? (and|&|n'?) cheese\b|\bmeatloaf\b|\bpot roast\b|\bsloppy joes?\b|\bsalisbury steak\b|\bgrilled cheese\b|\bcheesesteaks?\b|\breubens?\b|\bclub sandwich\b|\bblts?\b|\bbuffalo (wings?|chicken|cauliflower|sauce|dip)\b|\branch\b|\bchowder\b|\blobster rolls?\b|\bcrab cakes?\b|\bcobb salad\b|\bwaldorf salad\b|\bcole ?slaw\b|\bgreen bean casserole\b|\btater tots?\b|\bpot pies?\b|\bcornbread\b|\bbrownies?\b|\bblondies?\b|\bchocolate chip cookies?\b|\bsnickerdoodles?\b|\bwhoopie pies?\b|\bs'?mores\b|\brice krispies?\b|\bkey lime pie\b|\bpumpkin pie\b|\bapple pie\b|\bred velvet\b|\bnew york cheesecake\b|\bbanana bread\b|\bzucchini bread\b|\bpumpkin bread\b|\bcupcakes?\b|\bfunfetti\b|\bmonkey bread\b|\bcobblers?\b|\bbundt\b|\btexas sheet cake\b|\bdump cake\b|\bpoke cake\b|\bpuppy chow\b|\bpeanut butter (and|&) jelly\b|\bpb ?& ?j\b|\beggnog\b|\bcandied yams\b|\bsweet potato casserole\b|\bthanksgiving\b|\bstuffing\b|\bcranberry sauce\b|\bjell-?o\b|\b(7|seven)[ -]layer bars\b|\bmagic bars\b|\bpulled pork\b|\bbrisket\b|\bburnt ends\b|\bbaby back ribs\b|\b3-2-1\b|\bbaked beans\b|\bdeviled eggs\b|\bold fashioned\b|\bmint jul[ei]p\b|\bcosmopolitan\b|\bmanhattan\b|\bchicken nuggets?\b|\bwings\b|\bsliders?\b|\b(beef |pork |short |spare|smoked )?ribs\b|\bonion rings\b|\bcorn on the cob\b|\beggs benedict\b|\bpancakes?\b|\bwaffles?\b|\bpotato salad\b|\bchicken salad\b|\bmilkshakes?\b|\bsmoked (pork|beef|turkey|brisket|chicken)\b|\bpork butt\b|\bturkey\b/, 'American'],
+];
+
+/** The American dish a name plainly is, with its sub-cuisine where one fits; else ''. */
+export function americanDish(name) {
+  const n = String(name || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'");
+  for (const [re, c] of AMERICAN_DISHES) if (re.test(n)) return c;
+  return '';
+}
+
+/** Where a recipe labelled only American goes (above). */
+function fromAmerican(name, usual) {
+  const n = String(name || '').toLowerCase();
+  // A site's usual cuisine named in the dish still wins, as for any label (Pati Jinich's
+  // "Overloaded Double Baked Mexican Potatoes" stays Mexican).
+  if (usual && new RegExp(`\\b${usual.toLowerCase()}\\b`).test(n)) return usual;
+  return cuisineInTitle(name) || americanDish(name) || (/\bamerican\b/.test(n) ? 'American' : '');
 }
 
 // A cuisine that is a kind of another (Kyle, 2026-11-30: "ideally we are breaking down cuisine
