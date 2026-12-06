@@ -180,3 +180,16 @@ www.youtube-nocookie.com
 
 # Recipe photos from Day with Mei, on her own results, lazily and with no referrer. Added under the content-image rule, 2026-12-03.
 www.daywithmei.com
+
+# Recipe photos from the African sources Kyle kept on 2026-12-05, each on its own results, lazily
+# and with no referrer. Added under the content-image rule, 2026-12-05. My Moroccan Food's come from
+# images.squarespace-cdn.com (listed above); The Sudanese Kitchen's and The Saint Cooks' from Webflow's
+# cdn.prod.website-files.com.
+salimaskitchen.com
+drizzleanddip.com
+thecinnamonjar.com
+eatwithafia.com
+amiraspantry.com
+xawaash.com
+www.crumbsnatched.com
+cdn.prod.website-files.com

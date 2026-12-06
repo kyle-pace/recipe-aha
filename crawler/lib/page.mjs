@@ -27,6 +27,9 @@ const ENDS = [
   /<(?:div|section|ol)\b[^>]*\bclass=(["'])[^"']*\b(?:comments-area|comment-list|jp-relatedposts|related-posts)\b/i,
   /<(?:aside|footer)\b/i,
 ];
+// An <aside> is usually the sidebar, but Webflow recipe templates (The Sudanese Kitchen) put
+// the ingredient list in one, inside a card whose class says so. Such an aside is not an end.
+const INGREDIENT_BOX = /\bclass=(["'])[^"']*ingredient[^"']*\1[^>]*>\s*$/i;
 
 export function postText(html) {
   const s = String(html || '');
@@ -36,11 +39,15 @@ export function postText(html) {
     if (m) { start = m.index; break; }
   }
   let end = s.length;
+  const rest = s.slice(start + 1);
   for (const re of ENDS) {
-    re.lastIndex = 0;
-    const rest = s.slice(start + 1);
-    const m = re.exec(rest);
-    if (m && start + 1 + m.index < end) end = start + 1 + m.index;
+    const all = new RegExp(re.source, 'gi');
+    let m;
+    while ((m = all.exec(rest))) {
+      if (/^<aside/i.test(m[0]) && INGREDIENT_BOX.test(rest.slice(Math.max(0, m.index - 200), m.index))) continue;
+      if (start + 1 + m.index < end) end = start + 1 + m.index;
+      break;
+    }
   }
   return s.slice(start, end);
 }
@@ -113,7 +120,7 @@ export function recipeFromPage(html, pageUrl, { defaultCuisine } = {}) {
   // carries: that isn't the dish, so let the post's own heading name it instead.
   const masthead = /<h1\b[^>]*>([\s\S]*?)<\/h1>/i.exec(html);
   if (masthead && !h1 && clean(masthead[1].replace(/<[^>]+>/g, '')) === title) title = '';
-  if (site) title = title.replace(new RegExp(`\\s*[|:–-]\\s*${site.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'i'), '');
+  if (site) title = title.replace(new RegExp(`\\s*[|:–—-]\\s*${site.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'i'), '');
   // Squarespace adds the section: "Afghan Lamb Kebab — Blog".
   title = title.replace(/\s+[—|]\s+(?:blog|recipes?|home|journal|news)$/i, '');
   // A title in capitals ("TENDER AFGHAN LAMB KEBAB") reads as shouting in results.
