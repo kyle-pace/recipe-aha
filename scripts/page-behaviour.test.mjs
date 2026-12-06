@@ -339,12 +339,13 @@ check('Watch opens a video in the privacy-enhanced player, never autoplaying, an
   const page = await context.newPage();
   await page.route((url) => url.hostname !== '127.0.0.1', (route) => route.abort());
   await page.goto(origin + '/watch/');
-  await page.waitForSelector('[data-shelf="new"] .vcard');
+  await page.waitForSelector('[data-shelf="new"] li:not([data-dupe]) .vcard');
   const watch = JSON.parse(readFileSync(join(root, 'public/watch.json'), 'utf8'));
   const shortIds = new Set(watch.shorts.map((r) => r[2]));
   for (const card of await page.locator('.vshelf:not([data-shelf="shorts"]) .vcard[data-kind="video"]').all()) assert.ok(!shortIds.has(await card.getAttribute('data-video')));
   assert.ok((await page.locator('[data-shelf="shorts"] .vcard[data-kind="short"]').count()) > 0);
-  const first = page.locator('[data-shelf="new"] .vcard').first();
+  // The first card that shows (one the large video at the top already has is skipped).
+  const first = page.locator('[data-shelf="new"] li:not([data-dupe]) .vcard').first();
   const id = await first.getAttribute('data-video');
   await first.click();
   const frame = page.locator('dialog.player[open] iframe');
@@ -366,7 +367,7 @@ check('Watch search finds videos as you type, keeps typed words out of attribute
   const page = await context.newPage();
   await page.route((url) => url.hostname !== '127.0.0.1', (route) => route.abort());
   await page.goto(origin + '/watch/');
-  await page.waitForSelector('[data-shelf="new"] .vcard');
+  await page.waitForSelector('[data-shelf="new"] li:not([data-dupe]) .vcard');
   const typed = 'zqxdumplingzz';
   await page.fill('#w-q', 'dumplings');
   await page.press('#w-q', 'Enter');
@@ -387,5 +388,33 @@ check('Watch search finds videos as you type, keeps typed words out of attribute
   await page.goBack();
   await page.waitForTimeout(300);
   assert.equal(await page.evaluate(() => document.querySelector('[data-page="watch"]').dataset.mode), 'shelves');
+  await page.context().close();
+});
+
+// More shelves and a fresh draw (2026-12-04): More brings shelves in from the pool, Different
+// draws again, and no video shows twice among the shelves on screen.
+check('Watch: "More shelves" adds shelves, "Different shelves" draws again, and no video shows twice', async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  await page.route((url) => url.hostname !== '127.0.0.1', (route) => route.abort());
+  await page.goto(origin + '/watch/');
+  await page.waitForSelector('[data-shelf="new"] li:not([data-dupe]) .vcard');
+  const state = () =>
+    page.evaluate(() => {
+      const shelves = [...document.querySelectorAll('.w-shelves .vshelf')].filter((s) => !s.closest('.pool'));
+      const ids = [...document.querySelectorAll('.w-shelves .vshelf li:not([data-dupe]) .vcard')].filter((a) => !a.closest('.pool')).map((a) => a.dataset.video);
+      return { names: shelves.map((s) => s.dataset.shelf), dupes: ids.length - new Set(ids).size };
+    });
+  const before = await state();
+  assert.equal(before.dupes, 0);
+  await page.click('[data-more-shelves]');
+  const more = await state();
+  assert.equal(more.names.length, before.names.length + 4);
+  assert.equal(more.dupes, 0);
+  await page.click('[data-again]');
+  const again = await state();
+  assert.equal(again.names.length, before.names.length);
+  assert.equal(again.dupes, 0);
+  assert.equal(new Set(again.names).size, again.names.length, 'a shelf shows once');
   await page.context().close();
 });

@@ -39,7 +39,7 @@ for (const isbn of all) {
   try {
     // default=false makes Open Library answer 404 instead of a blank 1×1 image.
     const res = await fetch(`https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`, {
-      headers: { 'user-agent': 'RecipeAhaBot (+https://recipeaha.com/about/)' },
+      headers: { 'user-agent': 'RecipeAhaBot (+https://recipeaha.com/bot/)' },
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const img = sharp(Buffer.from(await res.arrayBuffer()));

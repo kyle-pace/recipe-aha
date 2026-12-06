@@ -6,7 +6,7 @@
 //   ?q=dumplings          every word in the title, or the cook's name ("maangchi")
 //   ?topic=noodles        a topic from src/lib/watch-topics.mjs
 //   ?cook=<creator id>    one cook's videos
-//   ?cuisine=Korean       the cooks whose main cuisine it is
+//   ?cuisine=Korean       videos whose title names it, and those of cooks who mostly cook it
 //   ?all=1                everything, newest first
 //   &kind=short           start on Shorts instead of videos
 //
@@ -22,13 +22,15 @@
 //                       creator's id, the cuisine's name, or "all"), opened_from (topics,
 //                       shelf, cooks, results), result_count, short_count
 //   Changed Filter      filter_name: video_kind, filter_value: video or short
+//   Opened More Shelves shelf_count (shelves showing after), left_count (still in the pool)
+//   Shuffled Shelves    shelf_count
 //   Opened Video        opened_from: watch_search (src/scripts/player.ts)
 import { track } from 'kp-design/analytics';
 import { TOPICS, inTopic, plain } from '../lib/watch-topics.mjs';
 
-type Row = [number, string, string, string, number];
+type Row = [number, string, string, string, number, number?];
 type Channel = { id: string; name: string; creator: string; cuisine?: string };
-type Video = { id: string; title: string; t: string; ch: Channel; date: string; short: boolean };
+type Video = { id: string; title: string; t: string; ch: Channel; date: string; short: boolean; cuisine: string };
 type Want = { q: string; topic: string; cook: string; cuisine: string; all: boolean; kind: 'video' | 'short' };
 
 const PAGE = 48;
@@ -52,11 +54,12 @@ function load(): Promise<Video[]> {
     .then((w: any) => {
       const chans: Channel[] = Array.isArray(w?.channels) ? w.channels : [];
       const list: Row[] = Array.isArray(w?.rows) ? w.rows : [];
+      const cuisines: string[] = Array.isArray(w?.cuisines) ? w.cuisines : [];
       const vids: Video[] = [];
       for (const r of list) {
         // One bad row is skipped, not fatal.
         if (!Array.isArray(r) || !chans[r[0]] || !/^[\w-]{11}$/.test(String(r[2])) || typeof r[1] !== 'string') continue;
-        vids.push({ id: r[2], title: r[1], t: plain(r[1]), ch: chans[r[0]], date: String(r[3] || ''), short: !!r[4] });
+        vids.push({ id: r[2], title: r[1], t: plain(r[1]), ch: chans[r[0]], date: String(r[3] || ''), short: !!r[4], cuisine: typeof r[5] === 'number' ? cuisines[r[5]] || '' : '' });
       }
       return (rows = vids);
     })
@@ -91,7 +94,8 @@ function hasWord(t: string, w: string, last: boolean): boolean {
 function find(want: Want, list: Video[]): Video[] {
   if (want.topic) return list.filter((v) => inTopic(want.topic, v.title));
   if (want.cook) return list.filter((v) => (v.ch.creator || v.ch.id) === want.cook);
-  if (want.cuisine) return list.filter((v) => v.ch.cuisine === want.cuisine);
+  // A video's own cuisine (scripts/watch.mjs videoCuisine), not where its cook lives.
+  if (want.cuisine) return list.filter((v) => v.cuisine === want.cuisine);
   if (want.all) return list;
   const terms = termsOf(want.q);
   if (!terms.length) return [];
@@ -197,7 +201,9 @@ async function render(params = new URLSearchParams(location.search), focus = fal
   h.textContent = headingFor(want, found);
   said.textContent = found.length
     ? `${count(videos.length, 'video', 'videos')} and ${count(shorts.length, 'Short', 'Shorts')}.`
-    : 'No videos have that in their title. Try a shorter word, or one of the topics.';
+    : want.q
+      ? 'No videos have that in their title. Try a shorter word, or one of the topics.'
+      : 'No videos here. Try one of the topics.';
   for (const b of out.querySelectorAll<HTMLButtonElement>('[data-kind-pick]')) {
     const k = b.dataset.kindPick as 'video' | 'short';
     b.setAttribute('aria-pressed', String(k === kind));
@@ -224,8 +230,79 @@ function go(params: URLSearchParams, push: boolean) {
 const listKind = (w: Want) => (w.topic ? 'topic' : w.cook ? 'cook' : w.cuisine ? 'cuisine' : 'all');
 const listId = (w: Want) => w.topic || w.cook || w.cuisine || 'all';
 
+/**
+ * "More shelves" and "Different shelves" (2026-12-04, Kyle: more carousels, "and having a
+ * way to rotate them out"). The page carries every shelf; the ones not showing wait in the
+ * hidden pool. More brings four in at random; Different puts every drawn shelf back and
+ * draws again, the way the inline script did before the page painted.
+ */
+/** A video shows once: a later shelf skips one an earlier shelf has (as the page's inline script does). */
+function dedupe() {
+  const seen = new Set<string>();
+  for (const a of page!.querySelectorAll<HTMLElement>('.w-feat:not([hidden]) .vcard, .w-shelves .vshelf .vcard')) {
+    if (a.closest('.pool')) continue;
+    a.closest('li')?.toggleAttribute('data-dupe', seen.has(a.dataset.video || ''));
+    seen.add(a.dataset.video || '');
+  }
+}
+
+function initShelfControls() {
+  const slots = page?.querySelector<HTMLElement>('.w-slots');
+  const pool = page?.querySelector<HTMLElement>('.pool');
+  const more = page?.querySelector<HTMLButtonElement>('[data-more-shelves]');
+  const again = page?.querySelector<HTMLButtonElement>('[data-again]');
+  const said = page?.querySelector<HTMLElement>('[data-shelves-said]');
+  if (!slots || !pool || !more || !again) return;
+  const shuffle = <T,>(a: T[]) => a.map((x) => [Math.random(), x] as const).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
+  const inPool = () => [...pool.querySelectorAll<HTMLElement>(':scope > [data-pool]')];
+  const showing = () => slots.querySelectorAll('.vshelf').length;
+  const update = () => {
+    const left = inPool().length;
+    more.hidden = left === 0;
+  };
+  update();
+  more.addEventListener('click', () => {
+    const add = shuffle(inPool()).slice(0, 4);
+    for (const s of add) {
+      const holder = document.createElement('div');
+      holder.className = 'slot';
+      holder.dataset.extra = '';
+      holder.append(s);
+      slots.append(holder);
+    }
+    update();
+    dedupe();
+    add[0]?.querySelector<HTMLElement>('h2, h3')?.setAttribute('tabindex', '-1');
+    add[0]?.querySelector<HTMLElement>('h2, h3')?.focus();
+    if (said) said.textContent = `${add.length} more shelves.`;
+    track('Opened More Shelves', { shelf_count: showing(), left_count: inPool().length });
+  });
+  again.addEventListener('click', () => {
+    for (const extra of slots.querySelectorAll<HTMLElement>('[data-extra]')) {
+      const s = extra.querySelector('[data-pool]');
+      if (s) pool.append(s);
+      extra.remove();
+    }
+    for (const kind of ['topic', 'cuisine', 'creator']) {
+      const places = [...slots.querySelectorAll<HTMLElement>(`.slot[data-slot="${kind}"]`)];
+      for (const p of places) for (const s of p.querySelectorAll('[data-pool]')) pool.append(s);
+      const pick = shuffle(inPool().filter((s) => s.dataset.pool === kind)).slice(0, places.length);
+      places.forEach((p, i) => pick[i] && p.append(pick[i]));
+    }
+    update();
+    dedupe();
+    slots.scrollIntoView({ block: 'start' });
+    const first = slots.querySelector<HTMLElement>('.vshelf h2');
+    first?.setAttribute('tabindex', '-1');
+    first?.focus({ preventScroll: true });
+    if (said) said.textContent = 'Different shelves.';
+    track('Shuffled Shelves', { shelf_count: showing() });
+  });
+}
+
 export function initWatchSearch() {
   if (!page || !out) return;
+  initShelfControls();
   const start = wantFrom(new URLSearchParams(location.search));
   if (box && start?.q) box.value = start.q;
   // Arriving on a list (a "See all", a topic, a cook): say which, once it has loaded.

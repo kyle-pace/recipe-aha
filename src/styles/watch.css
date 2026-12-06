@@ -672,3 +672,68 @@
   color: var(--ink-muted);
   font-size: var(--step--1);
 }
+
+/*
+  This week's theme (2026-12-04): three topic shelves under one heading, set off by a thick
+  tomato rule and a little more room, the one loud thing between the shelves.
+*/
+.w-theme {
+  margin-top: var(--space-16);
+  padding-top: var(--space-6);
+  border-top: 4px solid var(--accent-ink);
+}
+
+.w-theme > h2 {
+  margin: 0;
+  font-size: var(--step-3);
+  line-height: 1.1;
+}
+
+.w-theme-line {
+  max-width: 40rem;
+  margin: var(--space-2) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--step-1);
+}
+
+.w-theme .vshelf h3 {
+  margin: 0;
+  font-size: var(--step-1);
+}
+
+/* More shelves, and a fresh draw. */
+.w-more-shelves {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3) var(--space-6);
+  margin-top: var(--space-12);
+}
+
+.w-more-shelves .w-more {
+  margin: 0;
+}
+
+.w-again {
+  min-block-size: 3rem;
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--accent-ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.w-slots .vshelf h2:focus,
+.w-slots .vshelf h3:focus {
+  outline: none;
+}
+
+/* A video already on a shelf higher up the page (the inline script in watch/index.astro). */
+.vshelf li[data-dupe] {
+  display: none;
+}

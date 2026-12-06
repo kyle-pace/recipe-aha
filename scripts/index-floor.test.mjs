@@ -105,7 +105,7 @@ test('no recipes at all stops the build even with nothing to compare with', () =
 // The real script, on a copy of the project whose biggest site's data file was emptied.
 test('build-index exits non-zero when a site’s recipes are gone, and --allow-drop lets it through', () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-  const dir = mkdtempSync(join(tmpdir(), 'findish-floor-'));
+  const dir = mkdtempSync(join(tmpdir(), 'recipe-aha-floor-'));
   try {
     for (const d of ['scripts', 'crawler', 'data', 'vendor', '.agents/allowed-hosts.txt', 'src/lib']) cpSync(join(root, d), join(dir, d), { recursive: true });
     if (existsSync(join(root, 'public/covers/covers.json'))) cpSync(join(root, 'public/covers/covers.json'), join(dir, 'public/covers/covers.json'));

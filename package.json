@@ -1,8 +1,8 @@
 {
-  "name": "recipe-search",
+  "name": "recipe-aha",
   "private": true,
   "type": "module",
-  "description": "One search box across the recipe sites Kyle trusts, from our own small index. Live at findish.now.",
+  "description": "One search box across the recipe sites Kyle trusts, from our own small index. Live at recipeaha.com.",
   "scripts": {
     "dev": "node scripts/build-index.mjs && node scripts/stage-explore.mjs && astro dev",
     "index": "node scripts/build-index.mjs",
@@ -11,6 +11,7 @@
     "sync-catalog": "node scripts/sync-catalog.mjs",
     "sync-world-cuisine": "node scripts/sync-world-cuisine.mjs",
     "sync-explore": "node scripts/sync-explore.mjs",
+    "sync-reference": "node scripts/reference-cuisines.mjs",
     "covers": "node scripts/book-covers.mjs",
     "crawl": "node crawler/crawl.mjs",
     "test": "node --test crawler/test/*.test.mjs src/lib/*.test.mjs src/mcp/*.test.mjs src/chat/*.test.mjs scripts/*.test.mjs",

@@ -3,13 +3,13 @@
 // works with no script: src/scripts/watch-search.ts then searches every video and Short in
 // the browser (watch-all.json) and shows them as a grid, as you type. The topics are the
 // kinds of dish in src/lib/watch-topics.mjs, each a list of every video about it.
-import { TOPICS, inSeason } from '../lib/watch-topics.mjs';
+import { TOPICS, LINE, inSeason } from '../lib/watch-topics.mjs';
 import allJson from '../../public/watch-all.json';
 
 type Props = { kind?: 'short' };
 const { kind } = Astro.props as Props;
 const built = (allJson as { built: string }).built;
-const topics = TOPICS.filter((t) => inSeason(t, built));
+const topics = TOPICS.filter((t) => inSeason(t, built)).slice(0, LINE);
 const tail = kind ? '&kind=short' : '';
 const placeholder = kind ? 'Search Shorts: dumplings, kimchi, a cook' : 'Search videos: dumplings, knife skills, a cook';
 ---

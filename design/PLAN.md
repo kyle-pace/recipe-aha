@@ -1,4 +1,4 @@
-# Findish: design plan (November 8, 2026, third pass)
+# Recipe Aha (was Findish): design plan (November 8, 2026, third pass)
 
 **First pass** read as generated: a hero headline over a pill search bar, pills for every control, a grid of identical rounded cards, an eyebrow label, colored squares and middle-dot meta lines.
 
@@ -131,7 +131,7 @@ A few of their recipes
 Search all 1,372 of their recipes
 ```
 
-**The list** (`/creators/`): a filter box, then creators grouped under their main cuisine (the one half or more of their recipes are), biggest groups first and "Many cuisines" last. Each is a ruled line, not a card: their name, what Findish has from them, and a short hint like "Patreon and 2 cookbooks". Columns on wide screens.
+**The list** (`/creators/`): a filter box, a line of regions with counts between two tomato rules (the page's way around), then creators grouped by region in a fixed order around the world (East Asia, Southeast Asia, South Asia, the Middle East and Central Asia, Africa, Europe, the Americas, Oceania) and "Cooking all over" last; inside a region, by cuisine, and each row says its cuisine (or "Mostly Indian and Thai" for someone who cooks all over). Regions since 2026-12-06: by cuisine it was 38 headings, 26 holding one creator. Each is a ruled line, not a card: their name, what Findish has from them, and a short hint like "Patreon and 2 cookbooks". Columns on wide screens.
 
 Checked against the defaults: no cards, pills, eyebrows or dots; group names are real headings; the only color is the tomato shelf and links.
 
@@ -414,3 +414,9 @@ and The globe. Mocked up as option 3 of three on 2026-11-26.
   a grid of the same cards, and one outlined "Show more" button.
 - **Checked against the defaults:** no pills, no card borders, no eyebrow labels, no middle dots;
   the one ink button per screen is Play (or Search beside the box).
+
+- **More, rotation and a theme (2026-12-04):** the theme band is the one loud thing among the
+  shelves: a 4px tomato rule across the column, "This week: Winter warmers" at step 3, one muted
+  line, then its three shelves with smaller (h3) headings. After the drawn shelves, "More
+  shelves" (the outlined button) and "Different shelves" (an underlined text button) side by
+  side, centred. No eyebrow label over the theme: "This week" is part of the heading.

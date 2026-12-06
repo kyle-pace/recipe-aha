@@ -67,8 +67,9 @@ test('on the real data, Watch leaves out a small share and keeps every channel',
   for (const v of w.videos) assert.equal(notCooking(v[1], v[2]), '');
 });
 
-import { buildCatalog } from './watch.mjs';
-import { TOPICS, inTopic, topicsOf, inSeason, plain } from '../src/lib/watch-topics.mjs';
+import { buildCatalog, videoCuisine, specialistCuisine } from './watch.mjs';
+import { cuisineInTitle } from './cuisine.mjs';
+import { TOPICS, THEMES, inTopic, topicsOf, inSeason, plain, themeFor, weekOf } from '../src/lib/watch-topics.mjs';
 
 test('the full list keeps every cooking video and Short once, newest first, and skips bad rows', () => {
   const rows = {
@@ -84,9 +85,10 @@ test('the full list keeps every cooking video and Short once, newest first, and 
   };
   const c = buildCatalog([{ id: 'a', name: 'A', creator: 'a-site', cuisine: 'Chinese' }, { id: 'b', name: 'B' }], (id) => rows[id], { built: '2026-12-03' });
   assert.deepEqual(c.rows, [
-    [0, 'New Dumplings', 'bbbbbbbbbbb', '2026-12-01', 1],
-    [0, 'Old Mapo Tofu', 'aaaaaaaaaaa', '2024-01-01', 0],
+    [0, 'New Dumplings', 'bbbbbbbbbbb', '2026-12-01', 1, 0],
+    [0, 'Old Mapo Tofu', 'aaaaaaaaaaa', '2024-01-01', 0, 0],
   ]);
+  assert.deepEqual(c.cuisines, ['Chinese']);
   assert.deepEqual(c.left, { trailer: 1 });
   assert.equal(c.channels[1].creator, 'b');
 });
@@ -117,4 +119,40 @@ test('a very long title is checked quickly against every topic', () => {
   const t0 = performance.now();
   topicsOf(long);
   assert.ok(performance.now() - t0 < 200);
+});
+
+test("a video's cuisine is the one its title names, else its channel's only for a specialist cook", () => {
+  assert.equal(cuisineInTitle('How to Make Korean Fried Chicken at Home'), 'Korean');
+  assert.equal(cuisineInTitle('Stir-Fried Chinese Broccoli'), '', 'an ingredient, not a cuisine');
+  assert.equal(cuisineInTitle('The Best Pad Thai'), 'Thai');
+  assert.equal(cuisineInTitle('Bibimbap for One'), 'Korean');
+  assert.equal(videoCuisine('Smoked Brisket Tacos', ''), '', 'no cuisine named, no specialist channel');
+  assert.equal(videoCuisine('Chocolate Zucchini Cake - Hot Thai Kitchen!', 'Thai', 'Hot Thai Kitchen'), 'Thai', 'the channel, not its signature');
+  assert.equal(videoCuisine('Filipino Chicken Adobo - Hot Thai Kitchen!', 'Thai', 'Hot Thai Kitchen'), 'Filipino');
+  // Where a cook lives isn't what they cook (Kyle, 2026-12-04: Matty Matheson isn't "Canadian").
+  assert.equal(specialistCuisine('Canadian'), '');
+  assert.equal(specialistCuisine('American', new Map([['American', 900]])), 'American', 'a site that labels nearly everything American is');
+  assert.equal(specialistCuisine('Korean'), 'Korean');
+  assert.equal(specialistCuisine('Chinese', new Map([['Chinese', 61], ['American', 11], ['', 400]])), 'Chinese');
+  assert.equal(specialistCuisine('Indian', new Map([['Indian', 56], ['South Indian', 21], ['American', 23]])), 'Indian', 'a kind counts for its parent');
+  assert.equal(specialistCuisine('Mediterranean', new Map([['Mediterranean', 32], ['American', 24], ['Italian', 44]])), '');
+});
+
+test('rice noodles are not rice, but a title that also says rice on its own is', () => {
+  assert.ok(!inTopic('rice', 'Beef Rice Noodles'));
+  assert.ok(!inTopic('rice', 'Spicy Rice Cakes (Tteokbokki)'));
+  assert.ok(inTopic('rice', 'Rice Cooker Lazy Chicken Curry & Rice'));
+  assert.ok(!inTopic('seafood', 'Fish Sauce Wings'));
+  assert.ok(!inTopic('curry', 'moong dal chakli recipe'));
+});
+
+test('one theme a week, from the ones in season, each with real topics', () => {
+  const ids = new Set(TOPICS.map((t) => t.id));
+  for (const th of THEMES) for (const id of th.topics) assert.ok(ids.has(id), `${th.id}: ${id}`);
+  assert.equal(weekOf('2026-12-04'), 49);
+  assert.equal(weekOf('2027-01-01'), 53);
+  const dec = themeFor('2026-12-04');
+  assert.ok(dec && inSeason(dec, '2026-12-04'));
+  assert.equal(themeFor('2026-12-05').id, dec.id, 'the same all week');
+  assert.ok(themeFor('2026-07-10').id !== 'holiday-baking');
 });

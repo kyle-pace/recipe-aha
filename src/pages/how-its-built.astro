@@ -32,7 +32,7 @@ const creators: number = index.sources.length;
     <h1>How Recipe Aha is built</h1>
     <p class="lede">
       The <a href="/about/">About page</a> explains it as a small search engine: collect, index, search. This is the
-      technical version, with links into <a href="https://github.com/kyle-pace/findish">the code</a>.
+      technical version, with links into <a href="https://github.com/kyle-pace/recipe-aha">the code</a>.
     </p>
 
     <section aria-labelledby="numbers-heading">
@@ -76,7 +76,7 @@ const creators: number = index.sources.length;
       </figure>
       <ol class="steps">
         <li>
-          <strong>A polite crawler.</strong> <code>crawler/crawl.mjs</code> runs every Monday on GitHub Actions. It reads each site's
+          <strong>A polite crawler.</strong> <code>crawler/crawl.mjs</code> runs every Monday and Thursday on GitHub Actions. It reads each site's
           robots.txt and follows it, reads the sitemap, and fetches only pages that are new or changed, one at a time, seconds apart.
           It keeps the recipe data sites publish for search engines (name, link, photo link, ingredients, time, cuisine) and never the
           method or the writing around it.

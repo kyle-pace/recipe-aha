@@ -128,7 +128,7 @@ export function ingredientsIn(ready: Ready, phrase: string, mainName?: boolean):
 export function creatorFor(ready: Ready, phrase: string): string | null;
 export function creatorMatches(ready: Ready, text: string, skip?: Set<string>): Creator[];
 export function cuisineFor(ready: Ready, wanted: string): string | null;
-export function closeWords(ready: Ready, word: string, opts?: { min?: number; real?: boolean }): string[];
+export function closeWords(ready: Ready, word: string, opts?: { min?: number; real?: boolean; take?: number }): string[];
 export function queryWords(ready: Ready, text: string, opts?: { exact?: boolean; typing?: boolean; lenient?: boolean }): Query;
 export function queryFor(ready: Ready, f: Filters, opts?: SearchOptions): Query;
 export function understand(ready: Ready, text: string, opts?: { list?: boolean }): Understood;

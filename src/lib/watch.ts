@@ -8,7 +8,7 @@ import watchJson from '../../public/watch.json';
 import allJson from '../../public/watch-all.json';
 import filesJson from '../../public/watch-files.json';
 import { CREATORS, pagePath } from './creators';
-import { TOPICS, inTopic, inSeason } from './watch-topics.mjs';
+import { TOPICS, inTopic, inSeason, themeFor } from './watch-topics.mjs';
 
 type Row = [number, string, string, string];
 const watch = watchJson as unknown as {
@@ -28,6 +28,8 @@ export type VideoCard = {
   page: string;
   date: string;
   short: boolean;
+  /** The video's cuisine: the one its title names, or its channel's for a specialist cook. */
+  cuisine?: string;
 };
 
 const byId = new Map(CREATORS.map((c) => [c.id, c]));
@@ -39,7 +41,6 @@ const card = (short: boolean) => (r: Row): VideoCard => {
 
 const VIDEOS = watch.videos.map(card(false));
 const SHORTS = watch.shorts.map(card(true));
-const cuisineOf = new Map(watch.channels.map((ch) => [ch.creator, ch.cuisine || '']));
 
 /** "Nov 30", or "Nov 30, 2024" when it isn't from the year of the build. */
 export function dateWords(d: string, built = watch.built): string {
@@ -77,11 +78,13 @@ export function forCreator(id: string, n = 12) {
 }
 
 /**
- * Videos for a cuisine: from the channels whose creator's main cuisine it is (a video has
- * no cuisine of its own), cooks taking turns. Empty when there aren't enough to fill a shelf.
+ * Videos for a cuisine: ones whose title names it (or a dish of it), and the videos of cooks
+ * who mostly cook it (scripts/watch.mjs videoCuisine; 2026-12-04, Matty Matheson's videos
+ * aren't Canadian cooking because he lives in Canada). Cooks take turns. Empty when there
+ * aren't enough to fill a shelf.
  */
 export function forCuisine(name: string, n = 12): VideoCard[] {
-  const list = mixed(VIDEOS.filter((v) => cuisineOf.get(v.source) === name), n, 4);
+  const list = mixed(ALL_VIDEOS.filter((v) => v.cuisine === name), n, 3);
   return list.length >= MIN_SHELF ? list : [];
 }
 
@@ -90,11 +93,10 @@ export const MIN_SHELF = 4;
 
 /** Every cuisine with a full shelf, most videos first. */
 export function cuisineShelves() {
-  const names = [...new Set(watch.channels.map((ch) => ch.cuisine || '').filter(Boolean))];
-  return names
-    .map((name) => ({ name, videos: forCuisine(name) }))
-    .filter((s) => s.videos.length >= MIN_SHELF)
-    .sort((a, b) => b.videos.length - a.videos.length || a.name.localeCompare(b.name));
+  return all.cuisines
+    .map((name) => ({ name, videos: forCuisine(name), total: totalForCuisine(name) }))
+    .filter((s) => s.videos.length >= MIN_SHELF * 2 && s.total >= 24)
+    .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
 }
 
 /** Every creator with a full shelf of their own, most recent upload first. */
@@ -109,12 +111,12 @@ export const SHORTS_ALL = SHORTS;
 
 // Everything (public/watch-all.json, scripts/watch.mjs buildCatalog): for the topic shelves,
 // the real counts and the list of cooks. The page's search reads the same rows in the browser.
-type AllRow = [number, string, string, string, number];
-const all = allJson as unknown as { built: string; channels: typeof watch.channels; rows: AllRow[] };
+type AllRow = [number, string, string, string, number, number?];
+const all = allJson as unknown as { built: string; channels: typeof watch.channels; cuisines: string[]; rows: AllRow[] };
 const allCard = (r: AllRow): VideoCard => {
   const ch = all.channels[r[0]];
   const c = byId.get(ch.creator) || byId.get(ch.id);
-  return { id: r[2], title: r[1], source: c?.id || ch.creator, creatorName: c?.name || ch.name, page: pagePath(c?.id || ch.creator), date: r[3], short: !!r[4] };
+  return { id: r[2], title: r[1], source: c?.id || ch.creator, creatorName: c?.name || ch.name, page: pagePath(c?.id || ch.creator), date: r[3], short: !!r[4], cuisine: r[5] === undefined ? '' : all.cuisines[r[5]] };
 };
 const ALL_VIDEOS = all.rows.filter((r) => !r[4]).map(allCard);
 const ALL_SHORTS = all.rows.filter((r) => r[4]).map(allCard);
@@ -141,7 +143,7 @@ export function topicShelves(n = 12) {
     .map((t) => {
       const videos = ALL_VIDEOS.filter((v) => inTopic(t.id, v.title));
       const shorts = ALL_SHORTS.filter((v) => inTopic(t.id, v.title)).length;
-      return { id: t.id, name: t.name, videos: mixed(videos, n, 2), total: videos.length, shorts, seasonal: !!t.season };
+      return { id: t.id, name: t.name, videos: mixed(weekly(videos.slice(0, 72), t.id), n, 2), total: videos.length, shorts, seasonal: !!t.season };
     })
     .filter((s) => s.videos.length >= MIN_SHELF * 2)
     .sort((a, b) => Number(b.seasonal) - Number(a.seasonal) || b.total - a.total);
@@ -160,9 +162,30 @@ export function cooks() {
 
 /** How many videos each creator and each cuisine has in all, for their shelves' "See all". */
 export const totalFor = (source: string) => ALL_VIDEOS.filter((v) => v.source === source).length;
-export const totalForCuisine = (name: string) => ALL_VIDEOS.filter((v) => cuisineOf.get(v.source) === name).length;
+export const totalForCuisine = (name: string) => ALL_VIDEOS.filter((v) => v.cuisine === name).length;
 
 /** A few videos worth leading with: recent, one per cook, so the one shown changes each visit. */
 export function featured(n = 10): VideoCard[] {
   return mixed(ALL_VIDEOS, n, 1);
+}
+
+/** This week's theme (src/lib/watch-topics.mjs themeFor), with its three topics' shelves. */
+export function theme() {
+  const t = themeFor(all.built);
+  if (!t) return null;
+  const shelves = topicShelves();
+  const picked = t.topics.map((id) => shelves.find((s) => s.id === id)).filter((s): s is NonNullable<typeof s> => !!s);
+  return picked.length >= 2 ? { ...t, shelves: picked } : null;
+}
+
+/**
+ * A shelf's picks change with the week, not only with new uploads: the newest few dozen are
+ * shuffled the same way all week (seeded by the build's week and the shelf), so topics that
+ * share recent videos don't all lead with the same ones.
+ */
+function weekly<T>(list: T[], salt: string): T[] {
+  let h = 2166136261;
+  for (const ch of `${all.built.slice(0, 4)}-${Math.floor(new Date(all.built).getTime() / 604800000)}-${salt}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const rand = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296;
+  return list.map((x) => [rand(), x] as const).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 }

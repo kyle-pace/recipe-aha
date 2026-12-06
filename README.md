@@ -2,7 +2,7 @@
 
 One search box across the recipe sites I trust: The Woks of Life, Just One Cookbook, Hot Thai Kitchen, Smitten Kitchen, Maangchi, and J. Kenji López-Alt's YouTube videos. It runs on our own small index, not Google, and every result opens on the original site.
 
-**Status:** live at **[recipeaha.com](https://recipeaha.com/)** since November 29, 2026, when finDish was renamed Recipe Aha!. It was finDish at [findish.now](https://findish.now/) from November 16, 2026 (that address still answers), and started as Recipe search, an experiment at kylepace.dev/recipe-search/ (November 8, 2026); those old addresses forward here. The repo, the app and the Amplitude project still carry the old name.
+**Status:** live at **[recipeaha.com](https://recipeaha.com/)** since November 29, 2026, when finDish was renamed Recipe Aha!. It was finDish at [findish.now](https://findish.now/) from November 16, 2026 (that address still answers), and started as Recipe search, an experiment at kylepace.dev/recipe-search/ (November 8, 2026); those old addresses forward here. The repo became `kyle-pace/recipe-aha` on December 4, 2026 (the old `kyle-pace/findish` address forwards). The app's repo and bundle ID, the Worker (`recipe-search`) and the keys saved on people's devices keep their old names on purpose.
 
 ## How it will work
 
@@ -22,7 +22,7 @@ npm test
 node crawler/crawl.mjs --limit 5 --sources woks   # a small try
 ```
 
-GitHub Actions runs the full crawl every Monday and commits `data/` and `state/`. Crawls of different sites can run at the same time (start one from the Actions tab with `sources`); one that would read a site another crawl is already reading stands down. A push that changes the crawler or the vendored source list runs a smoke test on the live sites instead (5 pages each, nothing committed). The first full run fills the index; later runs fetch only pages whose sitemap date changed. A run with a blocked site, a failed source or a big drop in recipe count fails, so it shows up as a GitHub notification.
+GitHub Actions runs the full crawl every Monday and Thursday and commits `data/` and `state/`. Crawls of different sites can run at the same time (start one from the Actions tab with `sources`); one that would read a site another crawl is already reading stands down. A push that changes the crawler or the vendored source list runs a smoke test on the live sites instead (5 pages each, nothing committed). The first full run fills the index; later runs fetch only pages whose sitemap date changed. A run with a blocked site, a failed source or a big drop in recipe count fails, so it shows up as a GitHub notification.
 
 ## The search page
 

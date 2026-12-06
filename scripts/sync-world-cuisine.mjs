@@ -1,7 +1,7 @@
 // Refreshes vendor/world-cuisine/notes.json from a clone of kyle-pace/world-cuisines
 // (World cuisine) next to this repo, or the path given. Only the first sentence of each
 // cuisine's and ingredient's summary is kept (scripts/world-cuisine.mjs). The build copies
-// the notes Findish can use into public/notes.json, which the page loads only when a card
+// the notes Recipe Aha can use into public/notes.json, which the page loads only when a card
 // shows.
 //
 //   node scripts/sync-world-cuisine.mjs [path-to-world-cuisines]

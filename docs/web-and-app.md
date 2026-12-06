@@ -1,6 +1,6 @@
-# Findish on the web and in the app: keeping them in step
+# Recipe Aha on the web and in the app: keeping them in step
 
-Findish has two front ends: the website (this repo, findish.now) and the iPhone and iPad app
+Recipe Aha (finDish until 2026-11-29) has two front ends: the website (this repo, `kyle-pace/recipe-aha`, at recipeaha.com) and the iPhone and iPad app
 (`kyle-pace/findish-app`, private, checked out next to this repo as `~/Developer/findish-app`).
 They should feel like one product. Someone who searches "mapo tofu" on the site and in the app
 should get the same recipes in the same order, see the same creators and the same ways to back
@@ -15,8 +15,8 @@ this repo only; the app repo links to it rather than keeping a copy.
 | --- | --- | --- |
 | The recipes, videos, creators, support links, cuisines, courses | `public/index.json`, built by `scripts/build-index.mjs` | The app downloads `https://findish.now/index.json` and reads it in `App/Sources/Index/RecipeIndex.swift` |
 | Search and ranking (typo fixing, dish-first order, diets, related rules) | `src/lib/search-core.mjs` | Bundled into the app with `src/lib/related.mjs` by `App/update-search.sh` (`App/Resources/findish-search.js`) and run on the device in JavaScriptCore |
-| Which sites are in Findish and how to back each creator | `sources.yaml` and the index's `support` | Through the index; the app has no list of its own |
-| Analytics events | The Findish Amplitude project's tracking plan | Both send to the same project with the same event names |
+| Which sites are in Recipe Aha and how to back each creator | `sources.yaml` and the index's `support` | Through the index; the app has no list of its own |
+| Analytics events | The Recipe Aha Amplitude project's tracking plan | Both send to the same project with the same event names |
 | Name, wordmark, colors | `design/PLAN.md` here | The app uses the same colors, wordmark and favicon-based icon (`Theme.swift`, `Wordmark.swift`, `design/app-icon.html`) |
 
 Nothing about search, ranking or the recipe data is ever written twice. If the app needs a search
@@ -45,7 +45,7 @@ behavior the site doesn't have, it goes in `search-core.mjs` behind an option, n
    empty states and the creator support wording match across both, unless the platform has its
    own convention (Apple's "Done", say).
 6. **Same analytics names.** A feature on both sides sends the same event name with the same
-   property names to the Findish Amplitude project. App-only events are in the tracking plan's
+   property names to the Recipe Aha Amplitude project. App-only events are in the tracking plan's
    "App" category. Add the event to the tracking plan when it ships, on whichever side ships it.
 7. **Ask is allowed to differ underneath.** The site's Ask uses Claude through `/api/ask`; the
    app reads the request with Apple's on-device model and falls back to rules. What both must
@@ -88,6 +88,20 @@ it rather than adding a contradicting one below it.
 - **App:** Browse nests each kind under its parent. Each launch it draws a different eight cuisines (half from the most cooked), eight popular ingredients, eight of the week's new recipes ("New this week", at most two from a creator) and a different three shelves; it holds still while the app is open.
 - **Same or different:** same idea on both. The app draws once a launch and adds "New this week"; the website draws on every visit and its shelves change weekly.
 
+### 2026-12-06: Cuisine pages link to "how to cook it" on the cooking reference
+
+- **Decision (Kyle):** with the globe gone, a cuisine page points people who want to learn the cooking to the reference's page for that cuisine; recipes stay here and the reference only links back.
+- **Web:** a line under the About jump on cuisine browse pages, when the reference has the cuisine.
+- **App:** later. Its Browse cuisine pages could carry the same link; not built yet.
+- **Same or different:** web only for now.
+
+### 2026-12-06: The globe moves to the cooking reference
+
+- **Decision (Kyle):** the world cuisine globe is more reference than recipe search, so it moves to cooking.kylepace.net/globe/, with no redirect from `/explore/globe/` ("so few people use that, it can just move over").
+- **Web:** `/explore/globe/` is gone; Browse's "The globe", About, Every ingredient and every "Show on the globe" link go to the cooking reference. The explorer's copy, `/explore/app/` and its data, Explore's item pages and the About sections stay here.
+- **App:** nothing changes: it left the globe out on 2026-11-30, and the data files older builds read stay at `/explore/app/`.
+- **Same or different:** same. Neither has the globe now; both link out to it at most.
+
 ### 2026-11-30: The app's Explore tab becomes Browse; the globe stays on the web
 
 - **Decision (Kyle):** "this is meant to be a recipe search app at its core". The app's second tab is Browse: recipes by cuisine, ingredient and course and the week's shelves, listing only what has recipes. The globe, Wander, today's dish and the Wikipedia pages come out of the app and stay on the website. He weighed moving them to the Cooking reference and set that aside until he knows where that site is going.
@@ -117,6 +131,21 @@ Kyle: "I asked for shrimp then something healthy then something with fish and it
 - **Web:** *later*. The search page has no follow-ups to keep: each Enter is its own search, and Ask (which carried a chat) is paused. When Ask comes back, its instructions already resend the whole search on a follow-up; check it against these three lines in `scripts/ask-questions.json` then.
 - **App:** what's typed over results now does one of three things (`Ask.turn`): a filter, "make it…", or a feeling on its own ("something healthy", "spicy") changes the search; "something with…" and "anything with…" add to it (Kyle, same day: "it should add"), and no change drops the dish or ingredients already there unless it says to ("without", "instead", "swap"); "what about…", "how about…", "maybe…" keep how it's being searched (mood, time, diet, cuisine, course, what's left out) and swap what it's for; a dish or an ingredient on its own still starts over. So shrimp, then "something healthy", then "something with fish" is healthy shrimp with fish. In [findish-app#11](https://github.com/kyle-pace/findish-app/pull/11) and [#12](https://github.com/kyle-pace/findish-app/pull/12).
 - **How they relate:** *one side only* for now, because only the app holds a conversation.
+
+### 2026-12-06: Creators grouped by region on the website (Kyle)
+
+Kyle: the creators list was "one long list... hard to navigate". By cuisine it had 38 headings,
+26 of them holding one creator. He picked regions with jump links.
+
+- **Web:** `/creators/` groups everyone by region (East Asia, Southeast Asia, South Asia, the
+  Middle East and Central Asia, Africa, Europe, the Americas, Oceania, then Cooking all over),
+  with a line of region links and counts at the top, each row naming its cuisine, and the
+  filter box. Clicking a region sends "Opened Creator Region" (`region`).
+- **App:** the Creators tab is being redone in its own piece of work (cuisine groups, a search
+  box, starred creators first, YouTube-only cooks included).
+- **How they relate:** *later*: the app can take the same regions (`regionOf()` in
+  `src/lib/regions.mjs`, or the same names) so both sides group alike; until then the app
+  groups by cuisine.
 
 ### 2026-11-28: Short searches skip Apple's model, a new search starts fresh, and Start over in the app
 
@@ -222,7 +251,7 @@ everything else: the week's shelves, cuisines, ingredients, courses, creators an
 - Is it something people see? Write the decision in the log above, with what the web does and what the app does, and update the table below.
 - New event? Same name on both sides, in the tracking plan.
 - New words on screen? Use the same ones on the other side.
-- Update this page, both AGENTS.md files if a rule changed, and the Findish pages in Confluence.
+- Update this page, both AGENTS.md files if a rule changed, and the Recipe Aha pages in Confluence.
 
 ## Feature table
 
@@ -250,7 +279,7 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Pages for each cuisine, course and ingredient (`/browse/` lists them) | Yes | Browse tab (2026-11-30): cuisines with 5 or more recipes and the popular ingredients have a page of recipes; a course opens Search | See the decision log, 2026-11-30 |
 | Surprise me (a random recipe) | Yes: a die in the home page's box, and in the count line | Yes (findish-app#7, 2026-11-27): a die in the ask box on the home screen | See the decision log, 2026-11-27. The app has no die over results yet |
 | The week's shelves (collections) | Yes, on `/explore/#shelves` since 2026-11-26 (`/discover/` forwards there) | Yes (findish-app#7, 2026-11-27): "Recipes for this week" in Explore's Cuisines, three shelves and "All" | Built from `/discover.json`, which the app reads as is. The app has no "See all" for one shelf yet; "See all" is the search held to a shelf (`collection=`, keys in `/discover/keys.json`); same shelf ids and event names |
-| Explore: the globe, a page for every cuisine, dish and ingredient, Every ingredient | Yes (`/explore/`, 2026-11-26; moved in from World cuisine) | No, on purpose since 2026-11-30: the app has Browse instead, and a Browse page links to the website | See the decision log, 2026-11-30 |
+| Explore: a page for every cuisine, dish and ingredient, Every ingredient | Yes (`/explore/`, 2026-11-26; moved in from World cuisine). The globe itself moved to cooking.kylepace.net/globe/ on 2026-12-06 | No, on purpose since 2026-11-30: the app has Browse instead, and a Browse page links to the website | See the decision log, 2026-11-30 |
 | Today's dish on Explore | No (the site still publishes the list, `/explore/app/data/web/daily.json`, for app builds from before 2026-11-30) | No since 2026-11-30 (it went with Explore) | See the decision log, 2026-11-30 |
 | About sections on cuisine and ingredient pages | Yes (2026-11-26) | Not yet | The app has no browse pages |
 | "Goes well with" on ingredient pages | Yes (2026-11-29; moved from the Cooking reference) | Not yet | See the decision log, 2026-11-29 |
@@ -277,3 +306,8 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 - **How they relate:** *later* for the app. When it gets Watch, it can read
   `/watch-all.json` (fixed address, `version: 1`) and the same topic list, and use the same
   words and events ("Searched Videos", "Opened Video List").
+- **Later the same day:** a weekly theme (three topics under one heading), more drawn
+  shelves with "More shelves" and "Different shelves", a video shown once per page, and each
+  video's cuisine from its title (or its channel for a specialist cook) instead of where the
+  cook lives. The index's channel `cuisine` follows the same rule, so the app's cuisine
+  filter for videos changes with its next index, with no app change.

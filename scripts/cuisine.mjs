@@ -90,17 +90,17 @@ export function foldCuisine(label) {
 // A cuisine named in a dish's name. Only where the name leads with it ("Filipino Chicken
 // Adobo", "Nasi Goreng (Indonesian Fried Rice)", "Pancit Canton - Filipino…"), and not when
 // the next word makes it an ingredient ("Chinese Sausage Fried Rice", "Chinese Broccoli").
-const NAMED = {
+export const NAMED = {
   chinese: 'Chinese', cantonese: 'Chinese', sichuan: 'Chinese', japanese: 'Japanese', korean: 'Korean', thai: 'Thai',
   vietnamese: 'Vietnamese', indian: 'Indian', italian: 'Italian', mexican: 'Mexican', french: 'French', greek: 'Greek',
   spanish: 'Spanish', filipino: 'Filipino', malaysian: 'Malaysian', indonesian: 'Indonesian', taiwanese: 'Taiwanese',
   singaporean: 'Singaporean', burmese: 'Burmese', turkish: 'Turkish', lebanese: 'Lebanese', hawaiian: 'Hawaiian',
 };
-const INGREDIENT_NEXT = /^(sausages?|broccoli|cabbage|greens|chives?|celery|eggplants?|bbq|barbecue|five|5|coffee|basil|chil[ie]s?|chilli|mustard|kale|spinach|leeks?|yams?|okra|pears?|radish|cucumbers?|mint|coriander|oregano|toast|fries|yogh?urt|seasoning|mayo|mayonnaise|sweet|pumpkin|donuts?|doughnuts?|long|soy|tea|peppers?|pepper-\w+)$/;
+export const INGREDIENT_NEXT = /^(sausages?|broccoli|cabbage|greens|chives?|celery|eggplants?|bbq|barbecue|five|5|coffee|basil|chil[ie]s?|chilli|mustard|kale|spinach|leeks?|yams?|okra|pears?|radish|cucumbers?|mint|coriander|oregano|toast|fries|yogh?urt|seasoning|mayo|mayonnaise|sweet|pumpkin|donuts?|doughnuts?|long|soy|tea|peppers?|pepper-\w+)$/;
 
 // Dishes that belong to one cuisine whoever cooks them. Checked only when a site's usual
 // cuisine is all the recipe has to go on.
-const DISHES = [
+export const DISHES = [
   [/\bmapo (tofu|dofu|doufu)\b/, 'Chinese'],
   [/\bkung pao\b/, 'Chinese'],
   [/\bchar siu\b/, 'Chinese'],
@@ -114,7 +114,7 @@ const DISHES = [
 
 // Dishes plainly from one place, read only for a recipe filed under a broad label (below). Not
 // for a site's usual cuisine, where they would move a Singaporean site's laksa to Malaysian.
-const BROAD_DISHES = [
+export const BROAD_DISHES = [
   [/\bpad (thai|see ew|kra pao)\b|\btom (yum|kha)\b|\bkhao soi\b/, 'Thai'],
   [/\bpho\b|\bbun cha\b|\bbanh (xeo|cuon|bao|bot|cam|mi)\b|\bgoi cuon\b/, 'Vietnamese'],
   [/\budon\b|\bsoba\b|\bkatsu\b|\btonkatsu\b|\bkaraage\b|\bokonomiyaki\b|\bonigiri\b|\bmiso soup\b/, 'Japanese'],
@@ -233,4 +233,21 @@ export const PARENTS = {
 export function parentsAmong(names) {
   const have = new Set(names);
   return Object.fromEntries(Object.entries(PARENTS).filter(([kind, parent]) => have.has(kind) && have.has(parent)));
+}
+
+/**
+ * The cuisine a video's title names anywhere ("How to Make Korean Fried Chicken", "Easy Thai
+ * Green Curry"), or a dish that plainly belongs to one ("Bibimbap", "Pad Thai"); else ''.
+ * Videos have no label of their own, so Watch goes by this before a channel's usual cuisine
+ * (scripts/watch.mjs). Not when the next word makes it an ingredient ("Chinese Broccoli").
+ */
+export function cuisineInTitle(title) {
+  const n = String(title || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+  const ws = n.replace(/[^a-z0-9/ -]/g, ' ').split(/[\s/-]+/).filter(Boolean);
+  for (let i = 0; i < ws.length; i++) {
+    const c = NAMED[ws[i]];
+    if (c && !INGREDIENT_NEXT.test(ws[i + 1] || '')) return c;
+  }
+  for (const [re, c] of [...DISHES, ...BROAD_DISHES]) if (re.test(n)) return c;
+  return '';
 }

@@ -32,7 +32,8 @@ document.addEventListener('click', (e) => {
   const where = section ? { browse_section: section } : {};
   // The About section (Explore's photo, dishes and links for this cuisine or ingredient):
   // the jump to it from the top of the page, and any link in it to another Explore page.
-  if (d.explore === 'jump') track('Opened About Section', { browse_kind: kind, browse_page: slug });
+  if (d.reference) track('Opened Cooking Reference', { opened_from: kind, browse_page: slug, cuisine: d.reference });
+  else if (d.explore === 'jump') track('Opened About Section', { browse_kind: kind, browse_page: slug });
   else if (section === 'about' && /^\/explore\//.test(a.getAttribute('href') || '')) {
     const m = (a.getAttribute('href') || '').match(/^\/explore\/(cuisine|dish|ingredient)\//);
     track('Opened Explore Page', { explore_kind: m ? m[1] : 'globe', opened_from: kind, browse_page: slug });

@@ -62,6 +62,8 @@ export function cleanTitle(title = '') {
 }
 
 /** How many of each channel's newest uploads go in watch.json. */
+import { cuisineInTitle, PARENTS } from './cuisine.mjs';
+
 export const PER_CHANNEL = { videos: 24, shorts: 30 };
 
 /**
@@ -102,6 +104,9 @@ export function buildWatch(channels, rowsFor, { built = '', decode = (s) => s } 
 }
 
 /**
+ * Each row's sixth place, when there is one, is its cuisine (a position in `cuisines`), from
+ * videoCuisine(): the title's, or the channel's when its cook is a specialist.
+ *
  * Every cooking video and Short the channels have, for Watch's search and "See all"
  * (public/watch-all.json, fetched by src/scripts/watch-search.ts only when someone searches,
  * and read at build time by src/lib/watch.ts for the topic shelves). Added 2026-12-03, when
@@ -111,7 +116,12 @@ export function buildWatch(channels, rowsFor, { built = '', decode = (s) => s } 
  * Newest first; a video id is kept once; one bad row is skipped, not fatal.
  */
 export function buildCatalog(channels, rowsFor, { built = '', decode = (s) => s } = {}) {
-  const out = { version: 1, built, channels: [], rows: [], left: {} };
+  const out = { version: 1, built, channels: [], cuisines: [], rows: [], left: {} };
+  const cuisineAt = new Map();
+  const cuisineIndex = (c) => {
+    if (!cuisineAt.has(c)) cuisineAt.set(c, out.cuisines.push(c) - 1);
+    return cuisineAt.get(c);
+  };
   const seen = new Set();
   channels.forEach((ch, ci) => {
     out.channels.push({ id: ch.id, name: ch.name, creator: ch.creator || ch.id, ...(ch.cuisine ? { cuisine: ch.cuisine } : {}) });
@@ -124,9 +134,49 @@ export function buildCatalog(channels, rowsFor, { built = '', decode = (s) => s 
         continue;
       }
       seen.add(r.id);
-      out.rows.push([ci, cleanTitle(title), r.id, typeof r.p === 'string' ? r.p : '', r.sh ? 1 : 0]);
+      const row = [ci, cleanTitle(title), r.id, typeof r.p === 'string' ? r.p : '', r.sh ? 1 : 0];
+      const cuisine = videoCuisine(title, ch.cuisine, ch.name);
+      if (cuisine) row.push(cuisineIndex(cuisine));
+      out.rows.push(row);
     }
   });
   out.rows.sort((a, b) => b[3].localeCompare(a[3]));
   return out;
+}
+
+/**
+ * A video's cuisine: one its title names or a dish that belongs to one (cuisineInTitle), else
+ * its channel's, which build-index.mjs gives a channel only when its cook mostly cooks that
+ * cuisine (specialistCuisine). Added 2026-12-04, Kyle: Matty Matheson's videos were "Canadian
+ * cooking" only because he lives in Canada.
+ */
+export function videoCuisine(title, channelCuisine = '', channelName = '') {
+  // A channel that signs its titles with its own name ("… - Hot Thai Kitchen!", "… - Japanese
+  // Cooking 101") isn't naming a cuisine: take the name out first.
+  const own = String(channelName).trim();
+  const t = own ? String(title).split(own).join(' ') : String(title);
+  return cuisineInTitle(t) || channelCuisine || '';
+}
+
+// Where a cook lives says little about what they cook: these are never a channel's cuisine.
+const GENERIC = new Set(['American', 'Canadian', 'Australian', 'British', 'English', 'New Zealand', 'International', 'World']);
+
+/**
+ * The cuisine a channel stands for, or ''. `labels` counts its cook's recipes on the site by
+ * cuisine (a kind counts for its parent: South Indian for Indian). With 20 or more labelled
+ * recipes, the listed cuisine has to be 60% of them (The Woks of Life is Chinese); with fewer
+ * (a channel alone, a site that labels nothing), any listed cuisine but a generic one stands
+ * (Maangchi is Korean; Matty Matheson isn't Canadian, J. Kenji López-Alt isn't American).
+ */
+export function specialistCuisine(cuisine, labels = new Map()) {
+  if (!cuisine) return '';
+  let labelled = 0;
+  let mine = 0;
+  for (const [c, n] of labels) {
+    if (!c) continue;
+    labelled += n;
+    if (c === cuisine || PARENTS[c] === cuisine) mine += n;
+  }
+  if (labelled >= 20) return mine / labelled >= 0.6 ? cuisine : '';
+  return GENERIC.has(cuisine) ? '' : cuisine;
 }

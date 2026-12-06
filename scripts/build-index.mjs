@@ -11,6 +11,7 @@
 //   node scripts/build-index.mjs --report   # also lists the most common unmatched lines
 //   node scripts/build-index.mjs --allow-drop   # build even with far fewer recipes than the
 //                                               # last crawl counted (scripts/index-floor.mjs)
+import { withoutSiteName } from './site-name.mjs';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync, rmSync } from 'node:fs';
 import { brotliCompressSync, constants as zlib } from 'node:zlib';
@@ -27,8 +28,8 @@ import { pack } from '../src/lib/index-format.mjs';
 import { floorProblems } from './index-floor.mjs';
 import { KINDS, supportKind } from './support.mjs';
 import { dishPhrases } from './phrases.mjs';
-import { allowedHosts, heldBack, heldBackNote, photoHost } from './photo-hosts.mjs';
-import { buildWatch, buildCatalog } from './watch.mjs';
+import { allowedHosts, heldBack, heldBackNote, photoHost, secure } from './photo-hosts.mjs';
+import { buildWatch, buildCatalog, specialistCuisine } from './watch.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'public/index.json');
@@ -126,7 +127,7 @@ for (const s of sources.recipes) {
     if (isNotRecipe(s.id, r.u) || strays.has(r.u)) { leftOut[s.id]++; continue; } // scripts/not-recipes.mjs
     const ids = new Set();
     const direct = new Set();
-    const name = decode(r.n);
+    const name = withoutSiteName(decode(r.n), s.name); // scripts/site-name.mjs
     // What's in it that some people leave out (scripts/diet.mjs): from its name, the lines
     // the catalog matched and the ones it didn't. No ingredient list at all means nothing
     // vouches for it, so it gets every flag and is never offered as vegetarian or "no nuts".
@@ -168,7 +169,7 @@ for (const s of sources.recipes) {
     const url = r.u.startsWith(site) ? r.u.slice(site.length) : r.u;
     const kw = (r.kw || []).map(decode).filter((k) => k.toLowerCase() !== name.toLowerCase());
     // Smaller photos where the host can resize (WordPress.com's image CDN takes ?w=).
-    let img = s.photos === false ? '' : r.img || '';
+    let img = s.photos === false ? '' : secure(r.img || '', photoHosts);
     if (img.startsWith('https://i0.wp.com/')) img = img.replace(/\?.*$/, '') + '?w=480&quality=80&ssl=1';
     // Only from hosts the site may load from (scripts/photo-hosts.mjs); the rest are noted below.
     if (img && !photoHosts.has(photoHost(img))) { heldPhotos.push(img); img = ''; }
@@ -221,7 +222,8 @@ const PLACEHOLDER_SHARED = 5;
 // Each row: [channel index, title, video id, published date, ingredient positions, course
 // from the title, flags from the title (scripts/diet.mjs; left off when none)].
 // A channel's `cuisine` is the first one KitchenCatalog lists for its creator, when the index
-// has that cuisine: a video has no cuisine of its own, so a cuisine search goes by the channel.
+// has that cuisine and the cook mostly cooks it: a video has no cuisine of its own, so a
+// cuisine search goes by the channel (and by titles that name the cuisine).
 const videos = [];
 const channels = [];
 const videoRows = {}; // per channel, every row in its data file (Shorts too), for the floor check
@@ -235,7 +237,12 @@ for (const v of sources.videos || []) {
   const rows = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : [];
   const ci = channels.length;
   videoRows[v.id] = rows.length;
-  const cuisine = creatorCuisine.get(v.id) || '';
+  // Only a cuisine the cook mostly cooks (scripts/watch.mjs specialistCuisine, 2026-12-04):
+  // Matty Matheson's channel isn't "Canadian" because he lives there.
+  const site = srcList.findIndex((x) => x.id === v.site);
+  const labels = new Map();
+  if (site >= 0) for (const r of recipes) if (r[0] === site) labels.set(r[4], (labels.get(r[4]) || 0) + 1);
+  const cuisine = specialistCuisine(creatorCuisine.get(v.id) || '', labels);
   channels.push({ id: v.id, name: v.name, channel: v.channel, site: v.site || '', count: rows.filter((r) => !r.sh).length, ...(cuisineCount.get(cuisine) >= 5 ? { cuisine } : {}) });
   for (const row of rows) {
     if (row.sh) continue; // Shorts stay out of the search (crawler/lib/youtube.mjs marks them)
@@ -391,7 +398,7 @@ writeFileSync(join(dirname(out), 'index-files.json'), JSON.stringify(files));
 
 // The "Explore Thai cuisine on World cuisine" line above results when a search is one cuisine
 // (vendor/world-cuisine/notes.json, from World cuisine; refresh with npm run sync-world-cuisine).
-// Just each cuisine's name and World cuisine page, for the cuisines Findish has recipes for,
+// Just each cuisine's name and World cuisine page, for the cuisines Recipe Aha has recipes for,
 // in its own file so the page loads it only when the line shows. (Until 2026-11-16 this also
 // carried a Wikipedia sentence and ingredient notes; Kyle dropped them as filler.)
 // Names the two sides spell differently. The same list is in src/lib/browse.ts; change both.

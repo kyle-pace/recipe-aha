@@ -48,7 +48,7 @@ jobs:
           npm test
       - name: Commit
         run: |
-          git config user.name "Findish explore"
+          git config user.name "Recipe Aha explore"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add vendor/explore public/covers
           # SOURCE.json names the commit copied, so it changes whenever that repo does.

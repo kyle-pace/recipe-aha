@@ -153,6 +153,14 @@ test('a real word one letter off is fixed when the search would find almost noth
   assert.deepEqual(queryWords(ready, 'pad tai', { exact: true }).words, ['pad', 'tai'], '"search for exactly this" turns it off');
 });
 
+test('a short word one letter off still reaches a common word when many neighbours share its start', () => {
+  // A crawl that added a seventh "ta?" word pushed "thai" off a list of six, and "pad tai"
+  // stopped being fixed (2026-12-06).
+  const vocab = new Map([['tail', 40], ['tan', 30], ['tau', 20], ['tay', 15], ['tam', 12], ['tag', 9], ['thai', 900]]);
+  assert.ok(!closeWords({ vocab }, 'tai', { min: 5, real: true }).includes('thai'));
+  assert.ok(closeWords({ vocab }, 'tai', { min: 5, real: true, take: 12 }).includes('thai'));
+});
+
 test('a word nothing has is dropped when something else carries the search, and said', () => {
   const q = queryWords(ready, 'kimchi blorpzz');
   assert.deepEqual(q.words, ['kimchi']);
@@ -501,10 +509,15 @@ test('the quickest and the newest keep recipes named for the search above ones t
 });
 
 test('a number of minutes in a dish’s name is set aside when nothing is called that', () => {
-  const q = queryWords(ready, '7 minute eggs');
+  // A number no recipe or video is called by: the index grows ("7-Minute Eggs" arrived with
+  // Drizzle and Dip on 2026-12-06), so the test picks one rather than naming it.
+  const named = (n) => ready.recipes.some((r) => new RegExp(`\\b${n}[- ]minute`, 'i').test(r.name))
+    || ready.videos.some((v) => v.title.includes(String(n)) && v.title.includes('minute'));
+  const n = [7, 6, 8, 9, 11, 12, 13, 14].find((k) => !named(k));
+  const q = queryWords(ready, `${n} minute eggs`);
   assert.deepEqual(q.words, ['egg']);
-  assert.deepEqual(q.ignored, ['7 minute']);
-  const hits = find({ q: '7 minute eggs' });
+  assert.deepEqual(q.ignored, [`${n} minute`]);
+  const hits = find({ q: `${n} minute eggs` });
   assert.ok(hits.length >= find({ q: 'eggs' }).length, 'no worse than plain "eggs"');
   assert.ok(hits.length > 50);
   // A name that has the number keeps it.

@@ -1,0 +1,75 @@
+---
+// The crawler's own page, at /bot/. RecipeAhaBot's User-Agent links here
+// (crawler/crawl.mjs, scripts/book-covers.mjs), so a site owner who finds it in their logs
+// lands on what it is, how to block it and who to write to. Keep it true to the crawler:
+// if the schedule, the delay, what's kept or the contact changes, change this page too.
+import LabLayout from 'kp-design/layouts/LabLayout.astro';
+import { SITE } from '../lib/site';
+import SiteHead from '../components/SiteHead.astro';
+import '../styles/theme.css';
+import '../styles/prose.css';
+
+const CONTACT = 'mail@kylepace.net';
+const mail = (subject: string) => `mailto:${CONTACT}?subject=${encodeURIComponent(subject)}`;
+---
+
+<LabLayout
+  favicon="/favicon-v5.svg"
+  site={SITE}
+  bar={false}
+  lab={{ name: 'the search', href: '/' }}
+  about="/about/"
+  title="RecipeAhaBot, the Recipe Aha crawler"
+  description="What RecipeAhaBot is, what it collects from recipe sites, how to block it in robots.txt and how to reach the person who runs it."
+  image="/og-about.png"
+  imageAlt="About Recipe Aha."
+  themeColor={{ light: '#fbf5ec', dark: '#1d1714' }}
+>
+  <SiteHead />
+  <article class="prose" data-page="bot">
+    <h1>RecipeAhaBot</h1>
+    <p class="updated">
+      If you found <code>RecipeAhaBot</code> in your server logs, this is what it is. It collects recipe names and links for{' '}
+      <a href="/">Recipe Aha</a>, a search across a small, hand-picked list of recipe sites. Every result links back to the
+      recipe on your site.
+    </p>
+
+    <section aria-labelledby="what">
+      <h2 id="what">What it does</h2>
+      <p>
+        It reads your sitemap and fetches only pages that are new or changed since its last visit, one page at a time, a few seconds
+        apart. It runs on a schedule, no more than a couple of times a week, and it honors a <code>Crawl-delay</code> longer than its own.
+      </p>
+      <p>
+        From each recipe it keeps the name, the link, the photo’s link, the ingredient names, the total time, the cuisine, the course and
+        the yield. It never keeps the method, your headnotes, comments or ratings, so people still read the recipe on your site.
+        Photos are shown from your site, not copied.
+      </p>
+      <p>
+        Newsletters are read only through their public RSS feed, the way a feed reader does. Nothing behind a paywall is read, and
+        nothing it collects is used to train AI models.
+      </p>
+      <p>Its full User-Agent is:</p>
+      <p class="address"><code>Mozilla/5.0 (compatible; RecipeAhaBot/0.1; +https://recipeaha.com/bot/)</code></p>
+    </section>
+
+    <section aria-labelledby="block">
+      <h2 id="block">How to block it</h2>
+      <p>It checks your robots.txt every time it runs. To keep it out of your whole site, add:</p>
+      <p class="address"><code>User-agent: RecipeAhaBot<br />Disallow: /</code></p>
+      <p>
+        To keep it out of part of your site, use that part’s path in place of <code>/</code>. Your recipes leave the search on its
+        next run. It used to be called <code>FindishBot</code> and, before that, <code>RecipeSearchBot</code>; rules written for
+        either name still count.
+      </p>
+    </section>
+
+    <section aria-labelledby="contact">
+      <h2 id="contact">Get in touch</h2>
+      <p>
+        Email <a href={mail('RecipeAhaBot')}>{CONTACT}</a>. Ask to have your recipes taken out and they’ll be gone within a week, no
+        reason needed. Write too if it’s visiting too often, if something it shows is wrong, or if you’d like your site added.
+      </p>
+    </section>
+  </article>
+</LabLayout>

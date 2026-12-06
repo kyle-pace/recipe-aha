@@ -2659,16 +2659,31 @@
     {
       "id": "sisiyemmie",
       "name": "Sisi Yemmie",
-      "url": "https://sisiyemmie.com/",
-      "kind": "site",
-      "vetted": false,
+      "url": "https://www.youtube.com/@SisiYemmieTV",
+      "kind": "channel",
+      "vetted": true,
       "cuisines": [
         "Nigerian cuisine"
       ],
-      "note": "Nigerian home cooking recipes and meal plans, paired with the SisiYemmieTV YouTube channel.",
+      "note": "Nigerian home cooking videos from Sisi Yemmie (SisiYemmieTV).",
       "region": "africa",
       "collect": {
-        "status": "not-checked"
+        "status": "youtube-only",
+        "reason": "Checked as RecipeAhaBot 2026-12-05: sisiyemmie.com posts wrap her videos and carry no recipe data, so only the channel is read. Kyle kept it in the 2026-12-05 review of the Africa suggestions.",
+        "checked": "2026-12-05"
+      },
+      "support": {
+        "links": [
+          {
+            "label": "YouTube",
+            "url": "https://www.youtube.com/@SisiYemmieTV"
+          },
+          {
+            "label": "One year meal plan",
+            "url": "https://selar.com/oneyearmealplan"
+          }
+        ],
+        "books": []
       }
     },
     {
@@ -2689,48 +2704,86 @@
     {
       "id": "mymoroccanfood",
       "name": "My Moroccan Food",
-      "url": "https://www.mymoroccanfood.com/",
+      "url": "https://www.mymoroccanfood.com",
       "kind": "site",
-      "vetted": false,
+      "vetted": true,
       "cuisines": [
         "Moroccan cuisine"
       ],
       "note": "Moroccan recipe blog linked to cookbook author Nargisse Benkabbou, covering breads, soups and tagines.",
       "region": "africa",
       "collect": {
-        "status": "not-checked"
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-05: robots.txt allows us (blocks AI training bots only), no terms page, no recipe data, so posts are read as text (clean Ingredients lists). Kyle kept it in the 2026-12-05 review of the Africa suggestions.",
+        "checked": "2026-12-05"
+      },
+      "crawl": {
+        "sitemap": "/sitemap.xml",
+        "include": "^https://www\\.mymoroccanfood\\.com/home/(?!tag/|category/)",
+        "format": "text",
+        "default_cuisine": "Moroccan",
+        "size": "about 215 posts",
+        "notes": [
+          "sitemap: Squarespace, one urlset; posts are under /home/",
+          "include: posts only, not tag pages or section pages",
+          "youtube: has a channel (UC4ICWiVwCxQw-sxz9Xhz7KA), not added yet"
+        ]
       }
     },
     {
       "id": "salimaskitchen",
       "name": "Salima's Kitchen",
-      "url": "https://salimaskitchen.com/category/moroccan/",
+      "url": "https://salimaskitchen.com",
       "kind": "site",
-      "vetted": false,
+      "vetted": true,
       "cuisines": [
-        "Moroccan cuisine"
+        "Moroccan cuisine",
+        "Puerto Rican cuisine"
       ],
-      "note": "Moroccan section of Salima Benkhalti's blog, drawing on her family cooking.",
+      "note": "Salima Benkhalti's blog of Moroccan and Puerto Rican family cooking.",
       "region": "africa",
       "collect": {
-        "status": "ready",
-        "reason": "First pass as FindishBot: robots.txt allows us, 4 of 4 sampled pages carried recipe data, and nothing against indexing was found on its policy pages. Read its terms by hand and test-crawl before adding.",
-        "checked": "2026-11-18"
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-05: robots.txt allows us, recipe data on every sampled post, editorial and privacy pages say nothing against indexing. Whole site, not only the Moroccan section. Kyle kept it in the 2026-12-05 review of the Africa suggestions.",
+        "checked": "2026-12-05"
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "include": "^https://salimaskitchen\\.com/(?!shop/)[^/]+/$",
+        "format": "json-ld",
+        "size": "about 270 posts",
+        "notes": [
+          "include: posts and pages, not the /shop/ affiliate pages",
+          "cuisine: half Moroccan, half Puerto Rican, so no default"
+        ]
       }
     },
     {
       "id": "drizzleanddip",
       "name": "Drizzle and Dip",
-      "url": "https://drizzleanddip.com/category/recipes/cuisine/south-african/",
+      "url": "https://drizzleanddip.com",
       "kind": "site",
-      "vetted": false,
+      "vetted": true,
       "cuisines": [
         "South African cuisine"
       ],
-      "note": "South African recipes section of Cape Town food writer Sam Linsell's blog.",
+      "note": "Cape Town food writer Sam Linsell's blog, with South African dishes among everyday cooking.",
       "region": "africa",
       "collect": {
-        "status": "not-checked"
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-05: robots.txt allows us (blocks only MJ12bot), WP Recipe Maker cards, no terms. Whole site. Kyle kept it in the 2026-12-05 review of the Africa suggestions.",
+        "checked": "2026-12-05"
+      },
+      "crawl": {
+        "sitemap": "/sitemap.xml",
+        "include": "^https://drizzleanddip\\.com/\\d{4}/\\d{2}/\\d{2}/",
+        "format": "json-ld",
+        "size": "about 1,150 posts",
+        "notes": [
+          "sitemap: Yoast index at /sitemap.xml; posts in post-sitemap.xml and post-sitemap2.xml",
+          "include: dated posts only, not pages or the shop",
+          "cuisine: no default; South African only where a recipe says so"
+        ]
       }
     },
     {
@@ -2751,18 +2804,27 @@
     {
       "id": "thecinnamonjar",
       "name": "The Cinnamon Jar",
-      "url": "https://thecinnamonjar.com/category/south-african-recipes/",
+      "url": "https://thecinnamonjar.com",
       "kind": "site",
-      "vetted": false,
+      "vetted": true,
       "cuisines": [
         "South African cuisine"
       ],
       "note": "South African favourites like bobotie and milk tart from Maretha, a South African home cook in the UK.",
       "region": "africa",
       "collect": {
-        "status": "ready",
-        "reason": "First pass as FindishBot: robots.txt allows us, 4 of 4 sampled pages carried recipe data, and nothing against indexing was found on its policy pages. Read its terms by hand and test-crawl before adding.",
-        "checked": "2026-11-18"
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-05: robots.txt has only comments (no rules, no content signal set), recipe data on every sampled post, no terms. Whole site. Kyle kept it in the 2026-12-05 review of the Africa suggestions.",
+        "checked": "2026-12-05"
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "include": "^https://thecinnamonjar\\.com/[^/]+/$",
+        "format": "json-ld",
+        "size": "about 225 posts, roughly 40 South African",
+        "notes": [
+          "cuisine: no default; most posts are British and everyday baking"
+        ]
       }
     },
     {
@@ -2770,14 +2832,26 @@
       "name": "Eat with Afia",
       "url": "https://eatwithafia.com",
       "kind": "site",
-      "vetted": false,
+      "vetted": true,
       "cuisines": [
         "Ghanaian cuisine"
       ],
       "note": "Plant based Ghanaian cooking from Afia Amoako.",
       "region": "africa",
       "collect": {
-        "status": "not-checked"
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-05: robots.txt allows everything, WP Recipe Maker cards, no terms. Kyle kept it in the 2026-12-05 review of the Africa suggestions.",
+        "checked": "2026-12-05"
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "include": "^https://eatwithafia\\.com/(?!recipe/)[^/]+/$",
+        "format": "json-ld",
+        "default_cuisine": "Ghanaian",
+        "size": "about 130 posts",
+        "notes": [
+          "include: posts only; wprm_recipe-sitemap.xml lists 277 bare /recipe/wprm-… card pages, left out"
+        ]
       }
     },
     {
@@ -2813,18 +2887,28 @@
     {
       "id": "amiraspantry",
       "name": "Amira's Pantry",
-      "url": "https://amiraspantry.com/tag/egyptian-cuisine/",
+      "url": "https://amiraspantry.com",
       "kind": "site",
-      "vetted": false,
+      "vetted": true,
       "cuisines": [
-        "Egyptian cuisine"
+        "Egyptian cuisine",
+        "Middle Eastern cuisine"
       ],
-      "note": "Egyptian section of Amira's recipe blog, with koshari, hawawshi, feteer and sweets.",
+      "note": "Amira's recipe blog of Egyptian and Middle Eastern home cooking, with koshari, hawawshi, feteer and sweets.",
       "region": "africa",
       "collect": {
-        "status": "ready",
-        "reason": "First pass as FindishBot: robots.txt allows us, 4 of 4 sampled pages carried recipe data, and nothing against indexing was found on its policy pages. Read its terms by hand and test-crawl before adding. Kyle looked on 2026-11-18 and left it out for now.",
-        "checked": "2026-11-18"
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-05: robots.txt allows us, recipe data on every sampled post, nothing against indexing on its policy pages. Whole site. Its pages sometimes show a Cloudflare check, so watch the first crawl. Kyle kept it in the 2026-12-05 review of the Africa suggestions.",
+        "checked": "2026-12-05"
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "include": "^https://amiraspantry\\.com/[^/]+/$",
+        "format": "json-ld",
+        "size": "about 940 posts",
+        "notes": [
+          "cuisine: no default; Egyptian is a tag on part of the site"
+        ]
       }
     },
     {
@@ -2905,16 +2989,28 @@
     {
       "id": "xawaash",
       "name": "Xawaash",
-      "url": "https://xawaash.com/",
+      "url": "https://xawaash.com",
       "kind": "site",
-      "vetted": false,
+      "vetted": true,
       "cuisines": [
         "Somali cuisine"
       ],
       "note": "Somali recipe blog started in 2011 by Leila Adde and Abdullahi Kassim in Ontario.",
       "region": "africa",
       "collect": {
-        "status": "not-checked"
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-05: robots.txt allows everything, recipe data on the English pages, no terms. English pages only. Kyle kept it in the 2026-12-05 review of the Africa suggestions.",
+        "checked": "2026-12-05"
+      },
+      "crawl": {
+        "sitemap": "/sitemap.xml",
+        "include": "^https://xawaash\\.com/recipes/[^/]+/$",
+        "format": "json-ld",
+        "default_cuisine": "Somali",
+        "size": "about 200 English recipes (the sitemap lists 1,816 pages with the Somali, French and Arabic copies)",
+        "notes": [
+          "include: English recipes only; /so/, /fr/ and /ar/ are copies in other languages; course pages like /recipes/mains/ carry no recipe and are skipped"
+        ]
       }
     },
     {
@@ -2986,16 +3082,29 @@
     {
       "id": "sudanese",
       "name": "The Sudanese Kitchen",
-      "url": "https://www.sudanese.kitchen/about",
+      "url": "https://www.sudanese.kitchen",
       "kind": "site",
-      "vetted": false,
+      "vetted": true,
       "cuisines": [
         "Sudanese cuisine"
       ],
       "note": "Sudanese home cooking recipes and food history collected by Omer Al Tijani (Eltigani).",
       "region": "africa",
       "collect": {
-        "status": "not-checked"
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-05: robots.txt allows us (only /style-guide is off limits), no terms, no recipe data, so recipe pages are read as text. Kyle kept it in the 2026-12-05 review of the Africa suggestions.",
+        "checked": "2026-12-05"
+      },
+      "crawl": {
+        "sitemap": "/sitemap.xml",
+        "include": "^https://www\\.sudanese\\.kitchen/recipe/",
+        "format": "text",
+        "default_cuisine": "Sudanese",
+        "size": "33 recipes",
+        "notes": [
+          "site: Webflow, photos on cdn.prod.website-files.com",
+          "include: /recipe/ pages only, not the history and culture articles"
+        ]
       }
     },
     {
@@ -3016,18 +3125,28 @@
     {
       "id": "crumbsnatched",
       "name": "Crumb-Snatched",
-      "url": "https://www.crumbsnatched.com/category/food/recipes/cape-verdean-recipes/",
+      "url": "https://www.crumbsnatched.com",
       "kind": "site",
-      "vetted": false,
+      "vetted": true,
       "cuisines": [
-        "Cape Verdean cuisine"
+        "Cape Verdean cuisine",
+        "Portuguese cuisine"
       ],
-      "note": "Cape Verdean recipes from Crystal, a Providence cook whose family is from Sao Nicolau.",
+      "note": "Cape Verdean, Portuguese and Latin home cooking from Crystal, a Providence cook whose family is from Sao Nicolau.",
       "region": "africa",
       "collect": {
-        "status": "ready",
-        "reason": "First pass as FindishBot: robots.txt allows us, 4 of 4 sampled pages carried recipe data, and no terms or policy page was found. Read its terms by hand and test-crawl before adding.",
-        "checked": "2026-11-18"
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-05: robots.txt allows us, recipe data on 120 of 122 posts, no terms. Whole site. Kyle kept it in the 2026-12-05 review of the Africa suggestions.",
+        "checked": "2026-12-05"
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "include": "^https://www\\.crumbsnatched\\.com/[^/]+/$",
+        "format": "json-ld",
+        "size": "about 120 posts, roughly 22 Cape Verdean and 10 Portuguese",
+        "notes": [
+          "cuisine: no default; the recipe data names Cape Verdean, Portuguese, Latin and others"
+        ]
       }
     },
     {
@@ -3080,16 +3199,29 @@
     {
       "id": "saintcooks",
       "name": "The Saint Cooks",
-      "url": "https://www.saintcooks.com/recipe/",
+      "url": "https://www.saintcooks.com",
       "kind": "site",
-      "vetted": false,
+      "vetted": true,
       "cuisines": [
         "Cuisine of Saint Helena"
       ],
       "note": "St Helena island recipes such as plo and fishcakes from Robin and Emma-Jane, who are writing a St Helena cookbook.",
       "region": "africa",
       "collect": {
-        "status": "not-checked"
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-05: robots.txt allows everything, terms and privacy pages say nothing against indexing. Its recipe data has no ingredient list, so recipe pages are read as text. Kyle kept it in the 2026-12-05 review of the Africa suggestions.",
+        "checked": "2026-12-05"
+      },
+      "crawl": {
+        "sitemap": "/sitemap.xml",
+        "include": "^https://www\\.saintcooks\\.com/st-helena-island-recipes/",
+        "format": "text",
+        "default_cuisine": "Saint Helenian",
+        "size": "23 recipes",
+        "notes": [
+          "site: Webflow; the blog under /blog/ is island news, left out",
+          "format: recipe data without ingredients, so the text reader falls back to the page"
+        ]
       }
     },
     {

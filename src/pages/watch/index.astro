@@ -4,22 +4,24 @@
 // (src/scripts/player.ts). Shorts have their own page, /watch/shorts/, and one
 // shelf here. Plan: design/PLAN.md, "Watch".
 //
-// Different each visit, like Browse: the page carries every cuisine's and creator's shelf;
-// the slots show the biggest without JavaScript, and the small script under them fills each
-// slot from its pool before the page paints, so nothing moves.
+// Different each visit, like Browse: the page carries every topic's, cuisine's and cook's
+// shelf; the slots show the biggest without JavaScript, and the small script under them fills
+// each slot from its pool before the page paints, so nothing moves. "More shelves" brings in
+// more from the pool and "Different shelves" draws again (src/scripts/watch-search.ts). One
+// theme a week sits high on the page: three topics under one heading (watch-topics.mjs).
 import LabLayout from 'kp-design/layouts/LabLayout.astro';
 import { SITE } from '../../lib/site';
 import SiteHead from '../../components/SiteHead.astro';
 import VideoShelf from '../../components/VideoShelf.astro';
 import WatchSearch from '../../components/WatchSearch.astro';
-import { newest, newestShorts, cuisineShelves, creatorShelves, topicShelves, featured, cooks, totals, roundDown, totalFor, totalForCuisine, dateWords, ALL_FILE } from '../../lib/watch';
+import { newest, newestShorts, cuisineShelves, creatorShelves, topicShelves, featured, cooks, totals, roundDown, totalFor, totalForCuisine, dateWords, theme, ALL_FILE } from '../../lib/watch';
 import { cuisinePath } from '../../lib/browse';
 import '../../styles/theme.css';
 import '../../styles/watch.css';
 
-const CUISINE_SLOTS = 3;
-const CREATOR_SLOTS = 3;
-const TOPIC_SLOTS = 6;
+// The order of the drawn shelves under the theme; "shorts" is the one fixed shelf.
+const SLOTS = ['topic', 'cuisine', 'creator', 'topic', 'shorts', 'topic', 'cuisine', 'topic', 'creator', 'topic', 'cuisine', 'topic', 'creator', 'topic'] as const;
+const count = (k: string) => SLOTS.filter((x) => x === k).length;
 const topics = topicShelves();
 const feature = featured(10);
 const everyCook = cooks();
@@ -44,17 +46,22 @@ const creatorShelf = (c: (typeof creators)[number], hidden = false) => ({
   pool: 'creator',
   hidden,
 });
-const topicShelf = (t: (typeof topics)[number], hidden = false) => ({
+const topicShelf = (t: (typeof topics)[number], hidden = false, pool: string | null = 'topic') => ({
   id: `t-${t.id}`,
   title: t.name,
   videos: t.videos,
   seeAll: { href: `/watch/?topic=${t.id}`, count: t.total, kind: 'topic', id: t.id },
-  pool: t.seasonal ? undefined : 'topic',
+  pool: pool || undefined,
   hidden,
 });
-// A topic for this time of year (src/lib/watch-topics.mjs `season`) always shows, first.
-const seasonal = topics.filter((t) => t.seasonal);
-const turning = topics.filter((t) => !t.seasonal);
+// This week's theme takes its three topics; a topic for this time of year (`season`) that
+// isn't in it shows first among the rest; the others are drawn.
+const th = theme();
+const themed = new Set(th?.topics || []);
+const seasonal = topics.filter((t) => t.seasonal && !themed.has(t.id));
+const turning = topics.filter((t) => !t.seasonal && !themed.has(t.id));
+const fill = { topic: [...turning], cuisine: [...cuisines], creator: [...creators] };
+const slotted = SLOTS.map((k) => (k === 'shorts' ? null : fill[k].shift()));
 ---
 
 <LabLayout
@@ -143,32 +150,44 @@ const turning = topics.filter((t) => !t.seasonal);
 
       <VideoShelf id="new" title="New from the cooks here" sub="Their latest full-length videos." videos={newest(12)} from="watch" seeAll={{ href: '/watch/?all=1', count: totals.videos, kind: 'all', id: 'all' }} />
 
-      {seasonal.map((t) => <VideoShelf {...topicShelf(t)} from="watch" />)}
-      <div class="slot" data-slot="topic">{turning[0] && <VideoShelf {...topicShelf(turning[0])} from="watch" />}</div>
-      <div class="slot" data-slot="topic">{turning[1] && <VideoShelf {...topicShelf(turning[1])} from="watch" />}</div>
-      <div class="slot" data-slot="cuisine">{cuisines[0] && <VideoShelf {...shelfFor(cuisines[0])} from="watch" />}</div>
-      <div class="slot" data-slot="creator">{creators[0] && <VideoShelf {...creatorShelf(creators[0])} from="watch" />}</div>
+      {
+        th && (
+          <section class="w-theme" aria-labelledby="w-theme-h" data-theme={th.id}>
+            <h2 id="w-theme-h">This week: {th.name}</h2>
+            <p class="w-theme-line">{th.line}</p>
+            {th.shelves.map((t) => <VideoShelf {...topicShelf(t, false, null)} level={3} from="watch" />)}
+          </section>
+        )
+      }
 
-      <VideoShelf id="shorts" title="Shorts" sub="On their own shelf. Tap one to watch it; nothing plays into the next." videos={shorts} from="watch" shuffle link={{ href: '/watch/shorts/', label: 'All Shorts', data: { watchTab: 'shorts' } }} />
+      {seasonal.map((t) => <VideoShelf {...topicShelf(t, false, null)} from="watch" />)}
 
-      <div class="slot" data-slot="topic">{turning[2] && <VideoShelf {...topicShelf(turning[2])} from="watch" />}</div>
-      <div class="slot" data-slot="cuisine">{cuisines[1] && <VideoShelf {...shelfFor(cuisines[1])} from="watch" />}</div>
-      <div class="slot" data-slot="topic">{turning[3] && <VideoShelf {...topicShelf(turning[3])} from="watch" />}</div>
-      <div class="slot" data-slot="creator">{creators[1] && <VideoShelf {...creatorShelf(creators[1])} from="watch" />}</div>
-      <div class="slot" data-slot="topic">{turning[4] && <VideoShelf {...topicShelf(turning[4])} from="watch" />}</div>
-      <div class="slot" data-slot="cuisine">{cuisines[2] && <VideoShelf {...shelfFor(cuisines[2])} from="watch" />}</div>
-      <div class="slot" data-slot="topic">{turning[5] && <VideoShelf {...topicShelf(turning[5])} from="watch" />}</div>
-      <div class="slot" data-slot="creator">{creators[2] && <VideoShelf {...creatorShelf(creators[2])} from="watch" />}</div>
+      <div class="w-slots">
+        {
+          SLOTS.map((k, i) =>
+            k === 'shorts' ? (
+              <VideoShelf id="shorts" title="Shorts" sub="On their own shelf. Tap one to watch it; nothing plays into the next." videos={shorts} from="watch" shuffle link={{ href: '/watch/shorts/', label: 'All Shorts', data: { watchTab: 'shorts' } }} />
+            ) : (
+              <div class="slot" data-slot={k}>
+                {slotted[i] && k === 'topic' && <VideoShelf {...topicShelf(slotted[i] as (typeof topics)[number])} from="watch" />}
+                {slotted[i] && k === 'cuisine' && <VideoShelf {...shelfFor(slotted[i] as (typeof cuisines)[number])} from="watch" />}
+                {slotted[i] && k === 'creator' && <VideoShelf {...creatorShelf(slotted[i] as (typeof creators)[number])} from="watch" />}
+              </div>
+            ),
+          )
+        }
+      </div>
 
       <div class="pool" hidden>
-        {turning.slice(TOPIC_SLOTS).map((t) => <VideoShelf {...topicShelf(t)} from="watch" />)}
-        {cuisines.slice(CUISINE_SLOTS).map((c) => <VideoShelf {...shelfFor(c)} from="watch" />)}
-        {creators.slice(CREATOR_SLOTS).map((c) => <VideoShelf {...creatorShelf(c)} from="watch" />)}
+        {fill.topic.map((t) => <VideoShelf {...topicShelf(t)} from="watch" />)}
+        {fill.cuisine.map((c) => <VideoShelf {...shelfFor(c)} from="watch" />)}
+        {fill.creator.map((c) => <VideoShelf {...creatorShelf(c)} from="watch" />)}
       </div>
       <script is:inline>
         (() => {
           // Fill each slot from its pool at random (the shelves the slots already hold are in
-          // the draw too), before the page paints. The rest wait in the hidden pool.
+          // the draw too), before the page paints. The rest wait in the hidden pool, where
+          // "More shelves" and "Different shelves" find them (src/scripts/watch-search.ts).
           const page = document.currentScript.closest('[data-page]');
           const pool = page.querySelector('.pool');
           for (const kind of ['topic', 'cuisine', 'creator']) {
@@ -178,8 +197,22 @@ const turning = topics.filter((t) => !t.seasonal);
             for (const s of all) if (!pick.includes(s)) pool.append(s);
             slots.forEach((slot, i) => pick[i] && slot.append(pick[i]));
           }
+          // A video shows once on the page: a later shelf skips one an earlier shelf has.
+          const seen = new Set();
+          for (const a of page.querySelectorAll('.w-feat:not([hidden]) .vcard, .w-shelves .vshelf .vcard')) {
+            if (a.closest('.pool')) continue;
+            const li = a.closest('li');
+            if (li) li.toggleAttribute('data-dupe', seen.has(a.dataset.video));
+            seen.add(a.dataset.video);
+          }
         })();
       </script>
+
+      <div class="w-more-shelves">
+        <button type="button" class="w-more" data-more-shelves>More shelves</button>
+        <button type="button" class="w-again" data-again>Different shelves</button>
+        <p class="visually-hidden" aria-live="polite" data-shelves-said></p>
+      </div>
 
       <section class="w-cooks" aria-labelledby="w-cooks-h">
         <h2 id="w-cooks-h">Every cook on Watch</h2>

@@ -1,4 +1,4 @@
-# Explore: World cuisine becomes a section of finDish
+# Explore: World cuisine becomes a section of finDish (now Recipe Aha)
 
 Started 2026-11-26. Kyle's decision, from a conversation that day: World cuisine was a fun
 explorer with nowhere to go, and finDish assumed you already knew what to search for. Each
@@ -90,7 +90,8 @@ Kyle, after seeing it live: the globe is a cool feature but not the most effecti
 find something, so it shouldn't take the first screen. He wants it on its own page and still
 very findable, and Explore about finding recipes and creators, with what's in season.
 `/explore/` is now the week's shelves and Browse (top cuisines and ingredients, the courses,
-a line to creators), with one ink button at the top, "The globe", to `/explore/globe/`, which
-is the old top of the page. Still to think through with Kyle: whether `/browse/` folds in
+a line to creators), with one ink button at the top, "The globe", which went to `/explore/globe/`
+(the old top of the page) until 2026-12-06, when the globe moved to the cooking reference at
+cooking.kylepace.net/globe/ (Kyle's call; no redirect). Still to think through with Kyle: whether `/browse/` folds in
 fully, how creators show up here beyond one line, and whether the globe also wants a link
 from the home page or footer.

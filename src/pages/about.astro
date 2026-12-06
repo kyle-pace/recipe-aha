@@ -48,7 +48,7 @@ import { ADD_TO_CLAUDE, ASSISTANTS_PAGE, PRIVACY_PAGE } from '../lib/assistants'
       </p>
       <p>
         Not sure what to search for? <a href="/explore/">Browse</a> has shelves of recipes picked for the week and every
-        <a href="/browse/">cuisine, course and ingredient</a>. For the world’s cuisines themselves, there is <a href="/explore/globe/">the globe</a>.
+        <a href="/browse/">cuisine, course and ingredient</a>. For the world’s cuisines themselves, there is <a href="https://cooking.kylepace.net/globe/">the globe</a>, on Kyle’s cooking reference.
       </p>
 
     </section>
@@ -72,7 +72,7 @@ import { ADD_TO_CLAUDE, ASSISTANTS_PAGE, PRIVACY_PAGE } from '../lib/assistants'
         “cookies”), so a recipe no site labels only shows up when no course is picked. Diet (vegetarian or vegan) and
         the order (best match, quickest first or newest first) are there too. “Narrow it” under the count names the choices
         that would do something for this search, and “Share this search” gives you its link. In the footer,
-        “New this week” lists what the latest weekly check found.
+        “New this week” lists what the crawler found in the past week.
       </p>
       <p>
         “Save” under a recipe keeps it for later, and “Saved” in the footer shows what you kept. Click in the empty search
@@ -87,17 +87,17 @@ import { ADD_TO_CLAUDE, ASSISTANTS_PAGE, PRIVACY_PAGE } from '../lib/assistants'
         It’s a real search engine, just a small one: the same three parts as any other, built for one subject and a
         hand-picked list of cooks instead of the whole web.
       </p>
-      <h3>1. A weekly program collects recipes</h3>
-      <p class="where">Where it runs: GitHub Actions, every Monday.</p>
+      <h3>1. A program collects recipes twice a week</h3>
+      <p class="where">Where it runs: GitHub Actions, every Monday and Thursday.</p>
       <p>
-        Once a week, a small program visits each site. It reads the site’s robots.txt and follows its rules, reads the
+        Twice a week, a small program visits each site. It reads the site’s robots.txt and follows its rules, reads the
         sitemap (the site’s own list of its pages), and fetches only pages that are new or changed, one at a time, a few
         seconds apart. From each recipe it keeps the name, link, photo link, ingredients, time and cuisine. Never the
         method or the writing around it: every result sends you to the creator’s page. Videos come from YouTube’s own
         API, without Shorts.{crawled && ` Last updated ${crawled}.`}
       </p>
       <h3>2. The site rebuilds with a fresh index</h3>
-      <p class="where">Where it runs: Cloudflare, after each weekly run.</p>
+      <p class="where">Where it runs: Cloudflare, after each run.</p>
       <p>
         The new results start a rebuild of the site, which packs them into one small file, the index, with every
         ingredient matched to a shared list of ingredient names, so “scallions” and “green onions” are the same thing and “pork” covers pork belly.
@@ -144,7 +144,7 @@ import { ADD_TO_CLAUDE, ASSISTANTS_PAGE, PRIVACY_PAGE } from '../lib/assistants'
         check, so read the recipe if it matters.
       </p>
       <p>
-        New recipes show up once a week, after the weekly run. A recipe a creator takes down leaves the search on the next run.
+        New recipes show up twice a week, after each run. A recipe a creator takes down leaves the search on the next run.
       </p>
     </section>
 
@@ -165,10 +165,10 @@ import { ADD_TO_CLAUDE, ASSISTANTS_PAGE, PRIVACY_PAGE } from '../lib/assistants'
     <section aria-labelledby="owners">
       <h2 id="owners">For site owners</h2>
       <p>
-        The weekly program calls itself <code>RecipeAhaBot</code>. It follows robots.txt, reads one page at a time a few
+        The program calls itself <code>RecipeAhaBot</code>. It follows robots.txt, reads one page at a time a few
         seconds apart, and only fetches pages that are new or changed. To keep it out, add
         <code>User-agent: RecipeAhaBot</code> and <code>Disallow: /</code> to your robots.txt, and your recipes leave the
-        search on the next weekly run. It used to be called <code>FindishBot</code> and, before that,
+        search on the next run. It used to be called <code>FindishBot</code> and, before that,
         <code>RecipeSearchBot</code>, and rules written for either name still count.
       </p>
       <p>
@@ -176,8 +176,9 @@ import { ADD_TO_CLAUDE, ASSISTANTS_PAGE, PRIVACY_PAGE } from '../lib/assistants'
         themselves are never fetched, nothing behind a paywall is read, and only posts that hold a recipe are listed.
       </p>
       <p>
-        Want your recipes taken out? Ask through <a href="https://kylepace.net/">kylepace.net</a> and they will be gone
-        within a week, no reason needed. The same link works for questions, or if you'd like to be added.
+        Want your recipes taken out? Email <a href="mailto:mail@kylepace.net?subject=RecipeAhaBot">mail@kylepace.net</a> and
+        they will be gone within a week, no reason needed. The same address works for questions, or if you'd like to be added.
+        More on <a href="/bot/">RecipeAhaBot’s own page</a>.
       </p>
     </section>
     <section aria-labelledby="privacy">
@@ -198,7 +199,7 @@ import { ADD_TO_CLAUDE, ASSISTANTS_PAGE, PRIVACY_PAGE } from '../lib/assistants'
       <h2 id="contact">Get in touch</h2>
       <p>
         Questions, a correction or a site to suggest: email <a href="mailto:mail@kylepace.net">mail@kylepace.net</a>. The code is public:{' '}
-        <a href="https://github.com/kyle-pace/findish">github.com/kyle-pace/findish</a>.
+        <a href="https://github.com/kyle-pace/recipe-aha">github.com/kyle-pace/recipe-aha</a>.
       </p>
     </section>
   </article>

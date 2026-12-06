@@ -5,7 +5,7 @@
 //
 //   AMPLITUDE_API_KEY=… AMPLITUDE_SECRET_KEY=… node scripts/popularity.mjs
 //
-// The keys are the Findish Amplitude project's, kept in the GitHub Actions secrets
+// The keys are the Recipe Aha Amplitude project's, kept in the GitHub Actions secrets
 // AMPLITUDE_API_KEY and AMPLITUDE_SECRET_KEY. Never in code or a chat. Without them this
 // does nothing, so the build still works.
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
