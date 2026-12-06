@@ -1,15 +1,13 @@
-// Where Explore and the browse pages meet (stage 2 of docs/explore-plan.md, 2026-11-26):
-// a cuisine or ingredient that has both a browse page here (/cuisine/korean/, /with/tofu/)
-// and a page in the explorer (/explore/cuisine/korean-cuisine/, /explore/ingredient/tofu/)
-// is one page, the browse page, which takes in the explorer's photo, dishes and links
-// as its "About" section. The explorer's own page for it then forwards there.
+// Where the browse pages meet the world cuisine explorer's data (vendor/explore/). Its cuisine,
+// dish and ingredient pages moved to the cooking reference on 2026-12-06 (Kyle: keep Recipe Aha
+// to recipe search and videos), so this only pairs a browse page with the explorer's page, whose
+// slug the reference shares, to link there. Until then the explorer's page was this site's
+// About section (/cuisine/korean/#about) and /explore/<type>/<slug>/ forwarded to it.
 //
 // Build time only: this reads every explorer page model (about 9 MB), so import it from
 // prerendered pages, never from one rendered on request.
 // The staged copy (public/explore/app/, scripts/stage-explore.mjs) is used, not
 // vendor/explore/, so addresses and cookbook covers already point at Recipe Aha.
-// @ts-expect-error: plain JS shared with the explorer's page browser
-import { renderItem } from '../../public/explore/app/render_item.js';
 import linksJson from '../../vendor/explore/data/catalog_links.json';
 import { CUISINES, INGREDIENTS, worldCuisine, type Browse } from './browse';
 
@@ -98,46 +96,22 @@ export const CUISINE_PAGES: Record<string, { name: string; page: string; count: 
   }),
 );
 
-/** Ingredient browse pages that carry the explorer's page as their About section, by catalog id. */
-export const INGREDIENT_ABOUT: Record<string, { name: string; page: string }> = Object.fromEntries(
-  INGREDIENTS.flatMap((b) => (exploreRef(b) ? [[b.slug, { name: b.name, page: `${b.path}#about` }]] : [])),
-);
+/** The cooking reference, where the explorer's cuisine, dish and ingredient pages live since 2026-12-06. */
+export const REFERENCE = 'https://cooking.kylepace.net';
 
 /**
- * The explorer's page for this browse page, as the HTML of an "About" section: its photo,
- * intro, dishes and links, with the page's own heading turned into the section's. An
- * ingredient's intro is left out (Kyle dropped those as dictionary definitions on
- * 2026-11-16) and so is the button back to this very page's recipes.
+ * An ingredient's page on the cooking reference. The reference's /globe/ingredient/<slug>/
+ * answers with its own page for that ingredient, whichever address it has there.
  */
-export function aboutHtml(b: Browse): { ref: string; name: string; html: string } | undefined {
-  const ref = exploreRef(b);
-  const item = ref && items.get(ref);
-  if (!ref || !item) return undefined;
-  const model = {
-    ...item,
-    intro: b.kind === 'with' ? [] : item.intro,
-    src: b.kind === 'with' ? undefined : item.src,
-    actions: (item.actions ?? []).filter((a) => a.kind !== 'recipes'),
-  };
-  const app = '/explore/app/web.html';
-  let html: string = renderItem(model, {
-    href: (r: string) => (r.includes('/') && !r.includes('#') ? `/explore/${r}/` : `${app}#/${r}`),
-    globe: (hash: string) => `https://cooking.kylepace.net/globe/#${hash}`,
-    correct: (name: string) => `https://github.com/kyle-pace/world-cuisines/issues/new?title=${encodeURIComponent('Correction: ' + name)}`,
-    extraActions: `<a class="btn" href="${app}#/walk/${ref}">Explore on the map</a>`,
-  });
-  // The page already has its heading and its way back; this is a section of it.
-  const before = html;
-  html = html.replace(/<p class="crumb">[\s\S]*?<\/p>/, '').replace(/<h1>[\s\S]*?<\/h1>/, '');
-  if (html === before || /<h1[ >]/.test(html)) throw new Error(`The explorer's page for ${ref} no longer starts with a crumb and one heading; see aboutHtml() in src/lib/explore.ts.`);
-  html = html.replace(/<h2>/g, '<h3>').replace(/<\/h2>/g, '</h3>');
-  return { ref, name: item.n, html };
+export function referenceIngredient(b: Browse): string | undefined {
+  const ref = b.kind === 'with' ? ingredientRef(b) : undefined;
+  return ref ? `${REFERENCE}/globe/${ref}/` : undefined;
 }
 
-/** Every explorer page that is now a browse page here: its ref, and where it lives. */
-export const MERGED: Record<string, string> = Object.fromEntries(
-  [...CUISINES, ...INGREDIENTS].flatMap((b) => {
-    const ref = exploreRef(b);
-    return ref ? [[ref, `${b.path}#about`]] : [];
+/** Ingredient browse pages with a page on the cooking reference, by catalog id. */
+export const INGREDIENT_ABOUT: Record<string, { name: string; page: string }> = Object.fromEntries(
+  INGREDIENTS.flatMap((b) => {
+    const page = referenceIngredient(b);
+    return page ? [[b.slug, { name: b.name, page }]] : [];
   }),
 );

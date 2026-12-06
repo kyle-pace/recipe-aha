@@ -407,17 +407,19 @@ const notesFile = join(root, 'vendor/world-cuisine/notes.json');
 if (existsSync(notesFile)) {
   const wc = JSON.parse(readFileSync(notesFile, 'utf8'));
   const notes = { cuisines: {} };
+  // The cuisine's page on the cooking reference (since 2026-12-06), only when the reference
+  // has it (vendor/cooking-reference/cuisines.json, npm run sync-reference). Until then this
+  // was /explore/cuisine/<slug>/ here, and before 2026-11-26 kylepace.dev/world-cuisine/.
+  const refFile = join(root, 'vendor/cooking-reference/cuisines.json');
+  const refSlugs = new Set(existsSync(refFile) ? JSON.parse(readFileSync(refFile, 'utf8')).slugs : []);
   for (const [c] of cuisines) {
     const k = c.toLowerCase();
     const note = wc.cuisines[NOTE_CUISINE[k] || k];
-    // The cuisine's page here: /explore/cuisine/<slug>/, which forwards to its browse page
-    // (/cuisine/<slug>/#about) when it has one (src/lib/explore.ts). Until 2026-11-26 this
-    // was its page on kylepace.dev/world-cuisine/.
     const slug = note?.page?.match(/\/cuisine\/([a-z0-9-]+)\/?$/)?.[1];
-    if (slug) notes.cuisines[c] = { name: note.name, page: `/explore/cuisine/${slug}/` };
+    if (slug && refSlugs.has(slug)) notes.cuisines[c] = { name: note.name, page: `https://cooking.kylepace.net/cuisines/${slug}/` };
   }
   writeFileSync(join(dirname(out), 'notes.json'), JSON.stringify(notes));
-  console.log(`World cuisine links: ${Object.keys(notes.cuisines).length} of ${cuisines.length} cuisines`);
+  console.log(`Cooking reference cuisine links: ${Object.keys(notes.cuisines).length} of ${cuisines.length} cuisines`);
 }
 // Watch (/watch/, scripts/watch.mjs): each channel's newest cooking videos and Shorts, read
 // from the same data files, for src/lib/watch.ts at build time (and later the app).

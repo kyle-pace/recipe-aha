@@ -11,7 +11,7 @@ import SiteHead from './SiteHead.astro';
 import { andList, fmtTime, n, pagePath } from '../lib/creators';
 import { cuisinesFor, pairingsFor, signatureIngredients, QUICK_MINUTES, type Browse } from '../lib/browse';
 import { kindsOf, parentOf } from '../lib/browse';
-import { aboutHtml, exploreRef } from '../lib/explore';
+import { exploreRef, referenceIngredient, REFERENCE } from '../lib/explore';
 import referenceJson from '../../vendor/cooking-reference/cuisines.json';
 import '../styles/explore.css';
 import '../styles/theme.css';
@@ -78,10 +78,9 @@ const quickSearch = `${b.search}&time=${QUICK_MINUTES}`;
 // cuisine pages that cook with it most.
 const lean = b.kind === 'cuisine' ? signatureIngredients(b) : [];
 const courseWords = b.courses.map((c) => COURSE_WORDS[c.id]).filter(Boolean).slice(0, 3);
-// What Explore knows about this cuisine or ingredient (its photo, dishes and where it's
-// cooked), shown as this page's About section since 2026-11-26. It used to be a link out to
-// World cuisine; the explorer's own page for it now forwards here (src/lib/explore.ts).
-const about = aboutHtml(b);
+// An ingredient's page on the cooking reference (since 2026-12-06, when the explorer's pages
+// and this page's About section moved there): where it's cooked and grown, and what goes with it.
+const ingredientPage = referenceIngredient(b);
 const kinds = kindsOf(b);
 const parent = parentOf(b);
 const related = b.kind === 'with' ? cuisinesFor(b) : lean;
@@ -151,16 +150,16 @@ const ld = {
         )
       }
       {
-        about && (
+        reference && (
           <p class="world">
-            <a href="#about" data-explore="jump">About {about.name.replace(/^[A-Z]/, (c) => (b.kind === 'with' ? c.toLowerCase() : c))}: {b.kind === 'cuisine' ? 'its dishes and where it’s from' : 'where in the world it’s cooked with'}</a>
+            <a href={`${REFERENCE}/cuisines/${reference}/`} data-reference={reference}>How to cook {b.name} food</a>
           </p>
         )
       }
       {
-        reference && (
+        ingredientPage && (
           <p class="world">
-            <a href={`https://cooking.kylepace.net/cuisines/${reference}/`} data-reference={reference}>How to cook {b.name} food, on the Cooking reference</a>
+            <a href={ingredientPage} data-reference-ingredient={b.slug}>About {b.name.toLowerCase()}: where it’s cooked and grown, and what goes with it</a>
           </p>
         )
       }
@@ -341,15 +340,6 @@ const ld = {
         }
       </ul>
     </section>
-
-    {
-      about && (
-        <section class="cx about" id="about" data-section="about" aria-labelledby="about-h">
-          <h2 id="about-h">About {about.name.replace(/^[A-Z]/, (c) => (b.kind === 'with' ? c.toLowerCase() : c))}</h2>
-          <Fragment set:html={about.html} />
-        </section>
-      )
-    }
 
     <p class="more"><a href="/browse/">Every cuisine, course and ingredient</a>, or back to <a href="/explore/">Browse</a></p>
   </article>
