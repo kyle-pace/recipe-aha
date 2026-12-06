@@ -26,8 +26,13 @@ export function stripTags(s) {
   return String(s ?? '').replace(/<[^>]*>/g, ' ');
 }
 
+// Zero-width characters a page builder leaves at the edge of a line (Webflow puts a zero-width
+// joiner before each ingredient) hide the amount that starts it. Ones inside a word stay: a
+// zero-width non-joiner is part of Persian spelling, and a joiner holds emoji together.
+const EDGE_ZERO_WIDTH = /(^|\s)[\u200B\u200D\u2060\uFEFF]+|[\u200B\u200D\u2060\uFEFF]+(?=\s|$)/g;
+
 export function clean(s) {
-  return decodeEntities(stripTags(decodeEntities(s))).replace(/\s+/g, ' ').trim();
+  return decodeEntities(stripTags(decodeEntities(s))).replace(EDGE_ZERO_WIDTH, '$1').replace(/\s+/g, ' ').trim();
 }
 
 // ISO 8601 durations (PT1H30M, P0DT1H0M0S) or plain text ("1 hour 30 minutes")

@@ -41,6 +41,47 @@ const ESSAY = `<html><head><meta property="og:title" content="NOWROZ STORIES: MY
 <p>We came to California in 1979 with 2 suitcases and 3 children.</p><p>Every spring my mother set out 7 dishes.</p>
 <p>She was 40 years old and had 5 sisters.</p></article></body></html>`;
 
+// The Sudanese Kitchen (Webflow): no <main> or <article>, the ingredients in an <aside> inside an
+// ingredients card, and a zero-width joiner before most amounts.
+const WEBFLOW_ASIDE = `<html><head><title>Bufteik Jidad</title><meta content="Bufteik Jidad" property="og:title"/>
+<meta content="https://cdn.prod.website-files.com/64856fe1e99be77562669a9c/bufteik.jpg" property="og:image"/></head><body>
+<div><a><div>Sudanese<br/>Kitchen</div></a><nav><a>About</a><a>Recipe Archive</a></nav></div>
+<div><h2>Bufteik Jidad</h2><div>Chicken Escalopes</div><p>Crispy breaded boneless chicken fillets.</p>
+<p>The name <em>bufteik</em> is borrowed from the French word for a thinly cut beefsteak.</p></div>
+<section><div><h3>Ingredients</h3></div><div class="card cc-ingredients u-shadow"><aside><ul>
+<li><sub>1¼Kg</sub> boneless skinless chicken breasts, rinsed and trimmed of excess fat</li>
+<li><strong><sub>250g</sub> </strong> plain flour</li><li>‍<strong><sub>2</sub> </strong>tbsp mayonnaise</li>
+<li>‍<strong><sub>2</sub> </strong>tbsp thick yoghurt</li><li><strong><sub>1</sub> </strong>lime, juiced</li>
+<li><strong><sub>400g</sub> </strong> plain breadcrumbs</li><li><strong><sub>4</sub> </strong>large eggs, beaten</li></ul></aside></div>
+<div><h3>Directions</h3><p>Butterfly each chicken breast, using a sharp knife to cut into the side lengthwise.</p>
+<p>Heat the oil in a large, deep-frying pan on a medium heat until hot.</p></div></section>
+<div><h5>Also check...</h5><a><h6>Salatat Banjar</h6></a></div><section><div>© 2025</div></section></body></html>`;
+
+test('page: a Webflow recipe whose ingredients sit in an aside, with zero-width marks before the amounts', () => {
+  const r = recipeFromPage(WEBFLOW_ASIDE, 'https://www.sudanese.kitchen/recipe/bufteik-jidad', { defaultCuisine: 'Sudanese' });
+  assert.equal(r.n, 'Bufteik Jidad');
+  assert.equal(r.c, 'Sudanese');
+  assert.ok(r.i.includes('mayonnaise') && r.i.includes('plain flour') && r.i.includes('eggs'));
+  assert.ok(!r.i.some((x) => /\u200d/.test(x)), 'no zero-width marks left');
+  assert.ok(!JSON.stringify(r).includes('Butterfly each'), 'never the method');
+});
+
+test('page: a Squarespace title whose site name follows an em dash loses it', () => {
+  const html = `<html><head><meta property="og:title" content="Sardine Tagine  &mdash; My Moroccan Food "/><meta property="og:site_name" content="My Moroccan Food"/></head><body>
+<article><div class="body entry-content"><h3><strong>INGREDIENTS</strong></h3><h3><em>Serves 4</em></h3><ul>
+<li><p>1kg fresh sardines, deboned and cleaned</p></li><li><p>3 tablespoons preserved lemon flesh</p></li><li><p>3 large potatoes, thinly sliced</p></li>
+<li><p>3 large tomatoes sliced</p></li><li><p>1 large zucchini, sliced</p></li></ul><h3><strong>METHOD</strong></h3>
+<p>• Cover the dish with foil and place in the warm oven for 30 to 35 minutes.</p></div></article><footer>© My Moroccan Food</footer></body></html>`;
+  const r = recipeFromPage(html, 'https://www.mymoroccanfood.com/home/sardine-tagine-with-charmoula');
+  assert.equal(r.n, 'Sardine Tagine');
+  assert.ok(r.i.includes('fresh sardines') && r.i.includes('zucchini'));
+});
+
+test('page: a sidebar aside still ends the post', () => {
+  const t = postText('<main><p>2 cups rice</p></main><aside class="sidebar"><p>3 tbsp spam</p></aside>');
+  assert.ok(t.includes('rice') && !t.includes('spam'));
+});
+
 test('page: a Blogger post written as numbered "name - amount" lines, comments left out', () => {
   const r = recipeFromPage(BLOGGER, 'https://aakholghor.blogspot.com/2013/11/duck.html');
   assert.equal(r.n, 'Haanh aaru Maah - Duck in Lentil');

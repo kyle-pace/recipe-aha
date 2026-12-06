@@ -3007,7 +3007,7 @@
         "include": "^https://xawaash\\.com/recipes/[^/]+/$",
         "format": "json-ld",
         "default_cuisine": "Somali",
-        "size": "about 470 English pages (the sitemap lists 1,816 with the Somali, French and Arabic copies)",
+        "size": "about 200 English recipes (the sitemap lists 1,816 pages with the Somali, French and Arabic copies)",
         "notes": [
           "include: English recipes only; /so/, /fr/ and /ar/ are copies in other languages; course pages like /recipes/mains/ carry no recipe and are skipped"
         ]
