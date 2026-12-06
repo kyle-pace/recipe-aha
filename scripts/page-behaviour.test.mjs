@@ -351,11 +351,17 @@ check('Watch opens a video in the privacy-enhanced player, never autoplaying, an
   const frame = page.locator('dialog.player[open] iframe');
   assert.equal(await frame.getAttribute('src'), `https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1`);
   assert.ok(!/autoplay/.test(await frame.getAttribute('src')));
+  // A full-length video has no "Next Short" (2026-12-06: the buttons' display: flex beat [hidden]).
+  assert.equal(await page.locator('dialog.player .steps').isVisible(), false);
   assert.equal(await page.evaluate(() => document.activeElement?.className), 'close');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(100);
   assert.equal(await page.locator('dialog.player iframe').count(), 0);
   assert.equal(await page.evaluate(() => document.activeElement?.dataset?.video), id);
+  // A Short does get them.
+  await page.locator('[data-shelf="shorts"] .vcard[data-kind="short"]').first().click();
+  assert.equal(await page.locator('dialog.player[open] .steps').isVisible(), true);
+  await page.keyboard.press('Escape');
   await page.context().close();
 });
 
