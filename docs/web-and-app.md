@@ -74,6 +74,13 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
+### 2026-12-08: The app's usability pass: save from results, a count line, creator pages, a welcome
+
+- **Decision (Kyle):** after a Mobbin pass and mock user tests on the app, "Let's do all the fixes you can". Report: the Claude Doc "Recipe Aha! iPhone app usability pass, December 2026".
+- **Web:** already has a count line, "Uses all 2" groups, the typo note, Save on every row, creator pages and the creators-first welcome (PR 48). It has no press-and-hold preview of what goes in a recipe.
+- **App:** a count line and "Uses both" / "Uses 1 of 2" groups; "Showing results for …" from the core's own `fixes` (the app's glue now passes them on); a bookmark on every result and every recipe page (a link-only save becomes the full card once "Just the recipe" reads it); press and hold a result to see what goes in it; a Creators search box, YouTube-only cooks and a page per cook; the website's creators-first words on the home screen, a one-time welcome and Creators. Start over and Share moved to the toolbar so the chips show first.
+- **How they relate:** *adapted*. Same words and events where both have the feature ("Saved Recipe", "Removed Saved Recipe", "Opened Creator Page"). The preview is *app only* for now: press and hold is a phone gesture; the web could show "what goes in it" under a row later. The app's creator list isn't grouped by region yet (*later*, waiting on Kyle).
+
 ### 2026-12-06: "American" is only for American dishes
 
 - **Decision (Kyle):** American was "a general catch all and not very accurate"; "Just fix it."
@@ -282,10 +289,10 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Leave out an ingredient | Yes | Yes | |
 | Videos from creators' channels | Yes | Yes | Both show six under the recipes with "Show all N videos"; the app plays them in an in-app browser |
 | Ways to back each creator | Yes (creator pages) | Yes (Creators tab) | Same `support` data |
-| A page per creator | Yes | Partly | App has a row per creator in Creators, not a full page |
+| A page per creator | Yes | Yes (2026-12-08) | App: search, YouTube-only cooks, ways to back them, their recipes and videos; not grouped by region yet |
 | Starred creators ranked first | No | Yes | App only for now: stars live on the device |
 | Ask in your own words | Experiment (`?chat=1`) | Yes | Different engines on purpose (rule 6). Without Apple Intelligence the app reads the sentence with the site's own `understand()`. Since findish-app#10 only sentences (by `looksLikeAsk()`) or changes to a search go to Apple's model |
-| Start over (clear the search and every filter) | Yes (`#clear-all`); no event yet | Yes (findish-app#10): a chip beside Edit, and the toolbar's New search; both send "Cleared Search" | See the decision log, 2026-11-28. Web should send the event later |
+| Start over (clear the search and every filter) | Yes (`#clear-all`); no event yet | Yes (findish-app#10): the toolbar button (the chip beside Edit moved there 2026-12-08) and nothing found; both send "Cleared Search" | See the decision log, 2026-11-28. Web should send the event later |
 | Moods ("comforting", "light") | No | Yes | App only for now; candidates for `search-core.mjs` |
 | Sides to go with a main | Yes | Yes | App shows it once per cuisine on the page |
 | Related dishes | Yes | Yes | App bundles `related.mjs` with the search |
@@ -300,7 +307,9 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | "Find recipes" on a dish's Explore page | Yes, only for a dish with three or more recipes here (2026-11-27) | Yes, on every page | See the decision log, 2026-11-27 |
 | A line to Explore above a one-dish or one-ingredient search | Yes (2026-11-27) | Not yet | With the cuisine line, when the app gets one |
 | World cuisine notes on cuisine searches | Yes (link) | Not yet | |
-| Recently opened, saved recipes | Yes (this browser) | Yes (Saved, offline) | |
+| Recently opened, saved recipes | Yes (this browser) | Yes (Saved, offline) | Since 2026-12-08 the app saves from every result and every page, as the web does |
+| A count line and "uses both" groups | Yes | Yes (2026-12-08) | |
+| Preview what goes in a recipe before opening it | No | Yes (2026-12-08): press and hold a result | App only for now |
 | Clean recipe card, scaling, cook mode | No | Yes | App only: reads the creator's page inside the app |
 | Works offline | No | Yes | App keeps the last index |
 | Assistants (MCP) | Yes | No | Web only: it's a server |
