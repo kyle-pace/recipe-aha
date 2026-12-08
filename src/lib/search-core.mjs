@@ -125,6 +125,16 @@ const SAUCY = new Set(
     .map(norm),
 );
 
+// Asking for something sweet: then desserts aren't moved down the list. Without it, a dish
+// search ("vegetarian dumplings") led with sweet dumplings, since equal names tie and ties fall
+// to the name. Fruit counts as asking ("apple dumplings", "mango"); "pie" doesn't, so a plain
+// "pie" mixes savoury pies in with the sweet ones.
+const SWEET = new Set(
+  'dessert sweet treat cake cupcake cheesecake cookie biscuit brownie blondie bar tart tartlet pudding custard flan mousse ice cream gelato sorbet popsicle candy fudge toffee caramel chocolate cocoa vanilla cinnamon sugar honey maple meringue macaron pavlova trifle crumble cobbler crisp donut doughnut churro mochi halwa halva kheer payasam ladoo laddu barfi baklava sundae shortbread scone muffin frosting icing jelly apple apricot banana berry blueberry strawberry raspberry blackberry cherry peach pear plum mango pineapple coconut lemon lime orange fig date rhubarb pumpkin persimmon quince nutella'
+    .split(' ')
+    .map(norm),
+);
+
 // ---------------------------------------------------------------------------------------
 // Getting the index ready
 
@@ -1095,7 +1105,7 @@ export function queryFor(ready, f, opts = {}) {
  * Order: with dish words, the best word match first (then more of your ingredients, then
  * fewer other things to buy). With two or more ingredients and no words, the most of your
  * ingredients, then the fewest others. With one ingredient or only filters, what people open
- * most. Sauces, drinks and "How to…" pages sit lower unless that's what was asked for.
+ * most. Sauces, drinks, desserts and "How to…" pages sit lower unless that's what was asked for.
  * Ties go to a photo, then popularity, then the name. Creators take turns among close calls.
  */
 export function search(ready, f, opts = {}) {
@@ -1110,6 +1120,7 @@ export function search(ready, f, opts = {}) {
   const { skip } = opts;
   // Asked for a sauce, a drink or a how-to: then those aren't moved down.
   const saucy = !!f.course || terms.some((t) => SAUCY.has(t.w));
+  const sweet = !!f.course || terms.some((t) => SWEET.has(t.w));
   const howTo = /\bhow to\b/i.test(text);
   const one = chosen.length === 1 ? words(ready.ing[chosen[0]][1]) : null;
   const hits = [];
@@ -1135,6 +1146,7 @@ export function search(ready, f, opts = {}) {
     if (opts.count) continue;
     let score = t.score + popBonus(r, t.named || !terms.length);
     if (!saucy && !t.whole && (r.course === 'sauce' || r.course === 'drink')) score -= 4;
+    if (terms.length && !sweet && !t.whole && r.course === 'dessert') score -= 3;
     if (r.howTo) score += howTo ? 3 : -3;
     // One ingredient: a dish named for it ("Fried Rice" for rice) is more likely what's wanted.
     // With no words to go on, a main dish is the likelier want ("Chicken Fried Rice" over "Basmati Rice").

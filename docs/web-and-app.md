@@ -88,6 +88,13 @@ it rather than adding a contradicting one below it.
 - **App:** later. The app's own onboarding and home line should carry the same message and the same words ("Recipes from the people who make them", "independent cooks", "never copies a recipe"); app builds run on the Mac mini, so it's a follow-up there.
 - **Same or different:** later.
 
+### 2026-12-08: Desserts sit lower in dish searches
+
+- **Decision (Kyle):** "Ok … let's fix": a dish search that doesn't ask for something sweet shouldn't lead with desserts ("vegetarian dumplings" led with sweet zongzi and apple dumplings), accepting that a plain "pie" now leads with savoury pies.
+- **Web:** `search()` in `search-core.mjs` takes 3 off a dessert when the search has words, none of them sweet (`SWEET`: dessert words, sweets and fruit), and no course is picked.
+- **App:** the same, once `App/update-search.sh` rebundles the core.
+- **How they relate:** *same*: it is a rule in the shared search, so the MCP server orders the same way too.
+
 ### 2026-12-08: The usability pass
 
 - **Decision (Kyle):** "do all the fixes you can" from the December usability pass (Mobbin comparison and mock testing), leaving the creators-first copy and the video tabs to their own changes.
