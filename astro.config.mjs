@@ -19,6 +19,16 @@ export default defineConfig({
     // Shorts were called Quick tips for their first night (2026-12-03).
     '/watch/tips': '/watch/shorts/',
     ...Object.fromEntries(['asian', 'western', 'international', 'fusion', 'european', 'latin', 'italian-japanese-fusion'].map((c) => [`/cuisine/${c}`, '/browse/'])),
+    // The 2026-12-08 cleanup (scripts/cuisine.mjs): labels that aren't cuisines and parts of the
+    // world go to the full list; a split or misspelled label goes to the cuisine it folds into.
+    ...Object.fromEntries(['n', 'na', 'best', 'baked-goodies', 'continental', 'fushion', 'eastern-europe', 'eastern-european', 'western-europe',
+      'north-africa', 'north-america', 'south-and-central-america', 'south-asia', 'african', 'west-african', 'east-african',
+      'latin-american', 'south-american'].map((c) => [`/cuisine/${c}`, '/browse/'])),
+    ...Object.fromEntries(Object.entries({
+      'middle-east': 'middle-eastern', tamilnadu: 'indian', andhra: 'indian', chettinad: 'indian', ligure: 'ligurian', liguria: 'ligurian',
+      'italian-riviera': 'ligurian', italiana: 'italian', 'south-africa': 'south-african', 'american-italian': 'italian-american',
+      'japanese-western': 'japanese', 'japanese-chinese': 'japanese', island: 'caribbean',
+    }).map(([from, to]) => [`/cuisine/${from}`, `/cuisine/${to}/`])),
   },
   adapter: cloudflare({ imageService: 'compile' }),
 });

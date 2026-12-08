@@ -68,9 +68,54 @@ const FOLD = {
   'south america': 'South American',
   'american-chinese': 'Chinese American',
   'europian': 'European', // Just One Cookbook's "Europian/Japanese"
+  // 2026-12-08 cleanup: one name for each cuisine that came in split or misspelled.
+  'middle east': 'Middle Eastern', // Jewish Food Society and Amira's Pantry
+  'arab': 'Middle Eastern',
+  // A Small Kitchen in Genoa writes Liguria four ways
+  ...Object.fromEntries(['ligure', 'liguria', 'italian riviera', 'italian rivera', 'carlo forte', 'ligure - cucina bianca'].map((k) => [k, 'Ligurian'])),
+  'italiana': 'Italian',
+  ...Object.fromEntries(['tamilnadu', 'tamil brahmin', 'chettinad', 'maharashtra special', 'hydrabad', 'indian – rajasthani'].map((k) => [k, 'Indian'])),
+  'south africa': 'South African',
+  'american + italian': 'Italian American',
+  'italian-american': 'Italian American',
+  // No Recipes and Okonomi Kitchen: yoshoku and chuka are Japanese cooking
+  'japanese-western': 'Japanese',
+  'western-japanese': 'Japanese',
+  'japanese-chinese': 'Japanese',
+  'hawaiian-japanese': 'Japanese',
+  'japanese-american': 'Japanese American',
+  'north american-japanese': 'Japanese American',
+  'japanese & north american': 'Japanese American',
+  'japanese korean': 'Fusion',
+  'fushion': 'Fusion', // The Hungry Lankan
+  'island': 'Caribbean', // Crumb Snatched's "Island/Latin"
+  'caribbean and latin american': 'Caribbean',
+  'soul food': 'Soul Food',
+  'japanaese': 'Japanese',
+  'hawaian': 'Hawaiian',
+  'hawaii': 'Hawaiian',
+  'spansh': 'Spanish',
+  'filippino': 'Filipino',
+  'philippine': 'Filipino',
+  'morrocan': 'Moroccan',
+  'amerincan': 'American',
+  'egypttian': 'Egyptian',
+  'sri lanken': 'Sri Lankan',
+  'hongkong': 'Hong Kong',
+  'tex mex': 'Tex-Mex',
+  ...Object.fromEntries(['united states', 'rhode island', 'new england', 'californian', 'american west', 'american bbq'].map((k) => [k, 'American'])),
+  'wales': 'Welsh',
+  'kazakhstan': 'Kazakh',
+  'uzbekistan': 'Uzbek',
+  'iranian': 'Persian',
+  'nepalese': 'Nepali',
+  'south korean': 'Korean',
+  'austria': 'Austrian',
+  'gulf arabian': 'Khaleeji',
+  'arabian gulf': 'Khaleeji',
 };
 // Labels that aren't a cuisine: the recipe is left without one.
-const NOT_A_CUISINE = /^(christmas|easter|holiday( recipes)?|festive|baking|desserts?|dinner|soups?|dog food|vegan|cookies|cakes?|cheesecake|candy|chocolate|donuts|doughnuts|pies?|cupcakes|muffins|scones|smoothies?|drinks|seafood|instant pot|bread|basics|french toast|breakfast|beef|egg|main course|street food|summer( dessert)?|modern|brownies|pudding|ice cream|waffles|barbecue|lemon|steak|campfire|cinnamon rolls|miscellaneous|universal|anime|bbq|tropical!?|any flavour you want!?|gluten[ -]free|best|famous across multiple cuisines|famous all around the world)$/;
+const NOT_A_CUISINE = /^(christmas|easter|holiday( recipes)?|festive|baking|desserts?|dinner|soups?|dog food|vegan|cookies|cakes?|cheesecake|candy|chocolate|donuts|doughnuts|pies?|cupcakes|muffins|scones|smoothies?|drinks|seafood|instant pot|bread|basics|french toast|breakfast|beef|egg|main course|street food|summer( dessert)?|modern|brownies|pudding|ice cream|waffles|barbecue|lemon|steak|campfire|cinnamon rolls|miscellaneous|universal|anime|bbq|tropical!?|any flavour you want!?|gluten[ -]free|best|famous across multiple cuisines|famous all around the world|n|na|n\/a|n\/s|none|unknown|baked goodies|eggless baking|breads|snacks|appetizers?|fish|diet|vegetarian|festival|experimental|pantry|chutney|local)$/;
 // "Thai-ish", "Greek(ish)", "French-style", "Portuguese inspired", "Mediterranean vibes", "Modern Vietnamese".
 const HEDGE = /(\s*\(ish\)|-ish|[\s-]*esque|[\s-]+(style|syle|inspired|influence|vibes))$/;
 
@@ -78,9 +123,10 @@ const HEDGE = /(\s*\(ish\)|-ish|[\s-]*esque|[\s-]+(style|syle|inspired|influence
 export function foldCuisine(label) {
   let key = String(label || '').split(/[,;|]/)[0].trim().toLowerCase();
   key = key.replace(/\s+recipes?$/, ''); // Rasa Malaysia: "Thai Recipes", "American Recipes"
+  key = key.replace(/\s+(cuisine|cusine)$/, ''); // Cooking From Heart: "Andhra Cuisine"; Ozlem: "Turkish Cusine"
   if (!key || NOT_A_CUISINE.test(key)) return '';
   if (FOLD[key]) return FOLD[key];
-  key = key.replace(/^(modern|contemporary)\s+/, '').replace(HEDGE, '').replace(/\s+-\s+.*$/, '').trim();
+  key = key.replace(/^(modern|contemporary)\s+/, '').replace(HEDGE, '').replace(/\s+[-–—]\s+.*$/, '').trim();
   if (FOLD[key]) return FOLD[key];
   key = key.split('/')[0].trim();
   if (!key || NOT_A_CUISINE.test(key)) return '';
@@ -181,6 +227,17 @@ const EUROPE = ['French', 'Italian', 'Spanish', 'Greek', 'German', 'British', 'I
   'Austrian', 'Swiss', 'Swedish', 'Norwegian', 'Danish', 'Dutch', 'Belgian', 'Hungarian', 'Romanian', 'Basque'];
 const LATIN = ['Mexican', 'Colombian', 'Peruvian', 'Brazilian', 'Argentinian', 'Chilean', 'Cuban', 'Venezuelan', 'Puerto Rican'];
 const CENTRAL_ASIA = ['Uzbek', 'Kazakh', 'Kyrgyz', 'Tajik', 'Turkmen', 'Afghan', 'Uyghur'];
+// Parts of the world (2026-12-08 cleanup, the same rule as Asian). The Jewish Food Society files
+// every recipe under where its family cooked it, so Jewish stands in for each of those.
+const SOUTH_ASIA = ['Indian', 'South Indian', 'North Indian', 'Sri Lankan', 'Nepali', 'Bangladeshi', 'Pakistani', 'Assamese', 'Afghan', 'Jewish'];
+const EASTERN_EUROPE = ['Russian', 'Ukrainian', 'Polish', 'Hungarian', 'Romanian', 'Georgian', 'Armenian', 'Belarusian', 'Lithuanian', 'Jewish'];
+const WESTERN_EUROPE = [...EUROPE, 'Jewish'];
+const NORTH_AFRICA = ['Moroccan', 'Algerian', 'Tunisian', 'Libyan', 'Egyptian', 'Sudanese', 'Jewish'];
+const WEST_AFRICA = ['Ghanaian', 'Nigerian', 'Senegalese', 'Ivorian', 'Togolese', 'Cape Verdean'];
+const EAST_AFRICA = ['Somali', 'Kenyan', 'Tanzanian', 'Ethiopian', 'Eritrean', 'Sudanese'];
+const AFRICA = [...NORTH_AFRICA, ...WEST_AFRICA, ...EAST_AFRICA, 'South African', 'Saint Helenian'];
+const NORTH_AMERICA = ['American', 'Canadian', 'Mexican', 'Jewish'];
+const SOUTH_AMERICA = [...LATIN, 'Jewish'];
 const BROAD = {
   Asian: ASIA,
   'Central Asian': CENTRAL_ASIA,
@@ -194,6 +251,23 @@ const BROAD = {
   Fusion: [],
   Global: [],
   Latin: LATIN,
+  'Latin American': LATIN,
+  'South American': SOUTH_AMERICA,
+  'South America': SOUTH_AMERICA,
+  'South And Central America': SOUTH_AMERICA,
+  'North America': NORTH_AMERICA,
+  'Eastern Europe': EASTERN_EUROPE,
+  'Eastern European': EASTERN_EUROPE,
+  'Western Europe': WESTERN_EUROPE,
+  'South Asia': SOUTH_ASIA,
+  'South Asian': SOUTH_ASIA,
+  'North Africa': NORTH_AFRICA,
+  'North African': NORTH_AFRICA,
+  Africa: AFRICA,
+  African: AFRICA,
+  'West African': WEST_AFRICA,
+  'East African': EAST_AFRICA,
+  Continental: [], // Indian sites' word for Western dishes
 };
 export const isBroad = (c) => BROAD[c] !== undefined;
 
@@ -267,6 +341,7 @@ export const PARENTS = {
   Okinawan: 'Japanese',
   Bavarian: 'German',
   Basque: 'Spanish',
+  Ligurian: 'Italian',
 };
 
 /** The pairs of `PARENTS` where both the kind and its parent are in `names`. */

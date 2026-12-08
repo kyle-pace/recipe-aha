@@ -74,6 +74,13 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
+### 2026-12-08: Junk and split cuisine labels fold into real cuisines
+
+- **Decision (Kyle, on the cleanup task's pull request):** every cuisine label should be a real cuisine, so junk and split labels stop making thin or duplicate cuisine pages.
+- **Web:** `scripts/cuisine.mjs` now leaves out labels that aren't cuisines ("N/A", which made a cuisine called "N", "NA", "Baked Goodies", "Vegetarian", "Snacks" and the like), folds split and misspelled ones into one name (Middle East into Middle Eastern; Ligure, Liguria and Italian Riviera into Ligurian, now a kind of Italian; Tamilnadu, Andhra and Chettinad into Indian; Japanese-Western and Japanese-Chinese into Japanese; South Africa into South African), and treats parts of the world like Asian (`BROAD`: Eastern Europe, Western Europe, North Africa, North America, South Asia, Latin American, African and the rest). The Jewish Food Society files each recipe under where the family cooked it, so Jewish stands in for those regions and its recipes stay Jewish. A " cuisine" ending is cut before the label is looked up ("Andhra Cuisine"). On the day: 108 cuisines became 79, 30 cuisine pages went away, Jewish went from 227 to 700, Middle Eastern from 297 to 570, Ligurian from 133 to 196, and recipes with no cuisine from 13,094 to 13,313. Old pages forward in `astro.config.mjs`: a folded label to the cuisine it joined (`/cuisine/middle-east/` to `/cuisine/middle-eastern/`), the rest to `/browse/`. Mediterranean, Middle Eastern and Caribbean stay cuisines.
+- **App:** the same, since the app reads the same index: the labels leave its cuisine lists and Browse, and Ligurian nests under Italian.
+- **Same or different:** same.
+
 ### 2026-12-08: "New this week" is what the cooks published this week
 
 - **Decision (Kyle):** "the new this week section should only be recipes actually published this week not new ones from the crawl". Until now it was what the crawler first found that week, so a newly added creator's back catalogue filled it.

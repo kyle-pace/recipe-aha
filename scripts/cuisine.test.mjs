@@ -120,3 +120,33 @@ test('an American dish goes to its sub-cuisine where one fits, else American', (
   assert.equal(cuisineOf('American', '', 'Strawberry Poke Cake'), 'American'); // poke cake isn't Hawaiian poke
   assert.equal(cuisineOf('American', '', 'American Goulash'), 'American');
 });
+
+test('junk, split and misspelled labels fold into a real cuisine or none (2026-12-08 cleanup)', () => {
+  // Labels that aren't cuisines: "N/A" used to become a cuisine called "N".
+  for (const label of ['N/A', 'NA', 'N/S', 'Unknown', 'Baked Goodies', 'Eggless Baking', 'Vegetarian', 'Diet', 'Snacks', 'Breads', 'Fish', 'Experimental', 'Modern Pantry']) assert.equal(foldCuisine(label), '', label);
+  assert.equal(foldCuisine('Middle East'), 'Middle Eastern');
+  for (const label of ['Ligure', 'Liguria', 'Italian Riviera', 'Italian Rivera', 'Ligure - cucina bianca', 'Ligurian']) assert.equal(foldCuisine(label), 'Ligurian', label);
+  for (const label of ['Tamilnadu Recipes', 'Andhra Cuisine', 'Bengali Cuisine', 'Chettinad', 'Indian – Rajasthani']) assert.equal(foldCuisine(label), 'Indian', label);
+  assert.equal(foldCuisine('South Africa'), 'South African');
+  assert.equal(foldCuisine('American + Italian'), 'Italian American');
+  assert.equal(foldCuisine('Japanese-Western'), 'Japanese');
+  assert.equal(foldCuisine('Japanese-Chinese'), 'Japanese');
+  assert.equal(foldCuisine('Japanese-American'), 'Japanese American');
+  assert.equal(foldCuisine('Island/Latin'), 'Caribbean');
+  for (const [label, want] of [['Japanaese', 'Japanese'], ['Hawaian', 'Hawaiian'], ['Morrocan', 'Moroccan'], ['Filippino', 'Filipino'], ['Tex Mex', 'Tex-Mex'], ['Southern Turkish Cusine', 'Turkish']]) assert.equal(foldCuisine(label), want, label);
+});
+
+test('parts of the world are not cuisines either (2026-12-08 cleanup)', () => {
+  // The Jewish Food Society files by where a family cooked; its recipes stay Jewish.
+  for (const label of ['Eastern Europe', 'North Africa', 'North America', 'Western Europe', 'South and Central America', 'South Asia']) assert.equal(cuisineOf(label, 'Jewish', 'Grandma Rose’s Brisket'), 'Jewish', label);
+  // A real cuisine beside the region wins ("Eastern European, Russian").
+  assert.equal(cuisineOf('Eastern European, Russian', '', 'Borscht'), 'Russian');
+  // A region the site's usual cuisine isn't in leaves the recipe without one, unless the name says.
+  assert.equal(cuisineOf('East African', 'Ghanaian', 'Pilau Rice'), '');
+  assert.equal(cuisineOf('West African', 'Ghanaian', 'Jollof Rice'), 'Ghanaian');
+  assert.equal(cuisineOf('Continental', 'Indian', 'Baked Macaroni'), '');
+  assert.equal(cuisineOf('Fushion', 'Sri Lankan', 'Thai Fish Cakes'), 'Thai');
+  assert.equal(cuisineOf('Latin American', '', 'Arroz con Pollo'), '');
+  // N/A falls through to the site's usual cuisine like no label at all.
+  assert.equal(cuisineOf('N/A', 'Japanese', 'Onigiri'), 'Japanese');
+});
