@@ -1,7 +1,7 @@
 {
   "name": "Recipe Aha!",
   "short_name": "Recipe Aha",
-  "description": "One search for recipes from sites worth trusting. Every recipe opens on its own site.",
+  "description": "One search for recipes from independent cooks worth knowing. Every recipe opens on the cook’s own site.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

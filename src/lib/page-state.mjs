@@ -222,7 +222,7 @@ export function completions(phrases, text, max = 3) {
  */
 export function setFilters(s, say) {
   const out = [];
-  if (s.show) out.push({ name: 'show', value: s.show, label: `${s.show} only` });
+  // Recipes or videos is a tab since 2026-12-06, not a filter.
   if (s.course) out.push({ name: 'course', value: s.course, label: say.course(s.course) || s.course });
   if (s.cuisine) out.push({ name: 'cuisine', value: s.cuisine, label: s.cuisine });
   for (const id of s.sites || []) out.push({ name: 'site', value: id, label: `from ${say.creator(id) || id}` });

@@ -32,11 +32,12 @@ export const SITE = {
   // left is still linked elsewhere: New this week is a shelf on Explore, Browse is linked
   // from Explore and About, For AI assistants from About, Accessibility from the display
   // settings panel, and the name at the top of every page goes back to the search.
+  // Creators first since 2026-12-08 (Kyle: "putting creators first").
   footer: [
+    { href: '/creators/', label: 'Creators' },
     ...(EXPLORE_LISTED ? [{ href: '/explore/', label: 'Browse' }] : [{ href: '/browse/', label: 'Browse' }]),
     // Watch (added 2026-12-03): the creators' cooking videos and Shorts.
     { href: '/watch/', label: 'Watch' },
-    { href: '/creators/', label: 'Creators' },
     { href: '/?saved=1', label: 'Saved' },
     { href: '/about/', label: 'About' },
     { href: '/privacy/', label: 'Privacy' },

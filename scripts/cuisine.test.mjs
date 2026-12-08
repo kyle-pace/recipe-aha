@@ -9,6 +9,8 @@ test('labels as sites write them fold into one name', () => {
   assert.equal(foldCuisine('दक्षिण भारतीय'), 'South Indian');
   assert.equal(foldCuisine('Indo-Chinease'), 'Indo Chinese');
   assert.equal(foldCuisine('Fiipino'), 'Filipino');
+  // Labels that praise a dish rather than place it (usability pass, 2026-12-08).
+  for (const label of ['Best', 'Famous Across Multiple Cuisines', 'Famous all around the world']) assert.equal(foldCuisine(label), '', label);
   for (const label of ['Cake', 'Cookies', 'Chocolate', 'Main Course', 'Street Food', 'Instant Pot']) assert.equal(foldCuisine(label), '', label);
   assert.equal(foldCuisine('American/Chinese'), 'Chinese American');
   assert.equal(foldCuisine('Italian-esque'), 'Italian');

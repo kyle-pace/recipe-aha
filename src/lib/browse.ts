@@ -69,19 +69,89 @@ const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').repla
 const creatorById = new Map(CREATORS.map((c) => [c.id, c]));
 const courseNames = new Map<string, string>((index.courses as [string, string, number][]).map(([id, name]) => [id, name]));
 
-// The recipes to show: each creator's most opened first (then ones with a photo, then the
-// newest), with creators taking turns so one big site doesn't fill the page.
-function pick(recipes: any[], shown = SHOWN): Row[] {
+// A roundup of other recipes ("20 Korean Soup Recipes", "5 Easy Tapas Recipes"): a number,
+// then "recipes" or "ideas". It's still found by a search, but a page's picks are dishes.
+export const ROUNDUP = /^\d+\s.*\b(recipes|ideas)\b/i;
+
+// Which cuisine each source mostly cooks: half or more of its recipes that carry a cuisine.
+// A cuisine's page leads with those cooks' recipes, so Korean opens with Korean cooks, not a
+// Filipino site's short ribs or a baking site's air-fryer fusion (usability pass, 2026-12-08).
+const homeCuisine = (() => {
+  const counts = new Map<number, Map<string, number>>();
+  for (const r of index.recipes) {
+    if (!r[4]) continue;
+    const m = counts.get(r[0]) || counts.set(r[0], new Map()).get(r[0])!;
+    m.set(r[4], (m.get(r[4]) || 0) + 1);
+  }
+  const out = new Map<number, string>();
+  for (const [src, m] of counts) {
+    const total = [...m.values()].reduce((a, b) => a + b, 0);
+    const [top, n] = [...m].sort((a, b) => b[1] - a[1])[0];
+    if (n * 2 >= total) out.set(src, top);
+  }
+  return out;
+})();
+
+// Among recipes nobody has opened yet: a dish before a sauce, a stock or one with no course,
+// so a page doesn't lead with "All-purpose Korean Marinade" and "Anchovy Broth".
+const dishRank = (r: any) => (['main', 'soup', 'side', 'starter', 'breakfast', 'dessert', 'bread'].includes(r[10]) ? 0 : r[10] ? 2 : 1);
+// The last tie-break: a fixed shuffle by link, not A to Z, so a page isn't all A's.
+const mixed = (r: any) => {
+  let h = 2166136261;
+  for (const ch of String(r[2])) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return h >>> 0;
+};
+
+// Whether a recipe is plainly of its cuisine: its name says the cuisine, or it uses something
+// that cuisine uses three times as often as the index as a whole (gochujang for Korean, not
+// cream cheese). A Korean blog's New York cheesecake is still on the page, just not first.
+const typicalOf = new Map<string, Set<number>>();
+function typical(r: any, cuisine: string): boolean {
+  if (!cuisine) return true;
+  if (r[1].toLowerCase().includes(cuisine.toLowerCase())) return true;
+  if (!typicalOf.has(cuisine)) {
+    const all = new Map<number, number>();
+    const here = new Map<number, number>();
+    let n = 0;
+    for (const x of index.recipes) {
+      for (const p of x[6] || []) all.set(p, (all.get(p) || 0) + 1);
+      if (x[4] === cuisine) {
+        n++;
+        for (const p of x[6] || []) here.set(p, (here.get(p) || 0) + 1);
+      }
+    }
+    const total = index.recipes.length;
+    typicalOf.set(cuisine, new Set([...here].filter(([p, k]) => k >= 3 && k / n >= (3 * (all.get(p) || 0)) / total).map(([p]) => p)));
+  }
+  const set = typicalOf.get(cuisine)!;
+  return (r[6] || []).some((p: number) => set.has(p));
+}
+
+// The recipes to show: each creator's most opened first (then ones with a photo, dishes before sauces, then the
+// newest), with creators taking turns so one big site doesn't fill the page. On a cuisine's
+// page (`home`), the cooks who mostly cook it take their turns first, and roundups are left
+// out of every page's picks.
+function pick(recipes: any[], shown = SHOWN, home = ''): Row[] {
   const bySource = new Map<number, any[]>();
-  for (const r of recipes) (bySource.get(r[0]) || bySource.set(r[0], []).get(r[0])!).push(r);
-  const queues = [...bySource.values()]
-    .map((list) =>
-      list.sort((a, b) => (b[9] || 0) - (a[9] || 0) || Number(!!b[7]) - Number(!!a[7]) || String(b[11] || '').localeCompare(String(a[11] || '')) || a[1].localeCompare(b[1])),
-    )
-    .sort((a, b) => b.length - a.length);
+  for (const r of recipes) if (!ROUNDUP.test(r[1])) (bySource.get(r[0]) || bySource.set(r[0], []).get(r[0])!).push(r);
+  const queues = [...bySource]
+    .map(([src, list]) => ({
+      home: !!home && homeCuisine.get(src) === home,
+      list: list.sort(
+        (a, b) =>
+          (b[9] || 0) - (a[9] || 0) ||
+          Number(typical(b, home)) - Number(typical(a, home)) ||
+          Number(!!b[7]) - Number(!!a[7]) ||
+          dishRank(a) - dishRank(b) ||
+          String(b[11] || '').localeCompare(String(a[11] || '')) ||
+          mixed(a) - mixed(b),
+      ),
+    }))
+    .sort((a, b) => b.list.length - a.list.length);
   const out: any[] = [];
-  for (let turn = 0; out.length < shown && queues.some((q) => q.length > turn); turn++)
-    for (const q of queues) if (q.length > turn && out.length < shown) out.push(q[turn]);
+  for (const group of [queues.filter((q) => q.home), queues.filter((q) => !q.home)])
+    for (let turn = 0; out.length < shown && group.some((q) => q.list.length > turn); turn++)
+      for (const q of group) if (q.list.length > turn && out.length < shown) out.push(q.list[turn]);
   return out.map((r) => {
     const s = index.sources[r[0]];
     return { name: r[1], url: r[2].startsWith('http') ? r[2] : s.site + r[2], key: `${s.id}:${r[2]}`, source: s.id, creator: s.name, minutes: r[3], cuisine: r[4], img: r[7] };
@@ -137,7 +207,7 @@ const isQuick = (r: any) => r[3] > 0 && r[3] <= QUICK_MINUTES;
 // (people search "quick celery dinner"), then the usual list without those.
 function rowsFor(kind: Kind, recipes: any[]) {
   const quickAll = recipes.filter(isQuick);
-  if (kind !== 'with') return { rows: pick(recipes), quick: [] as Row[], quickCount: quickAll.length };
+  if (kind !== 'with') return { rows: pick(recipes, SHOWN, kind === 'cuisine' ? recipes[0]?.[4] || '' : ''), quick: [] as Row[], quickCount: quickAll.length };
   const mains = quickAll.filter((r) => r[10] === 'main');
   const picked = pick(mains.length >= QUICK_SHOWN ? mains : quickAll, QUICK_SHOWN);
   // Fewer than three isn't a row worth its heading.
