@@ -11,7 +11,8 @@ const { kind } = Astro.props as Props;
 const built = (allJson as { built: string }).built;
 const topics = TOPICS.filter((t) => inSeason(t, built)).slice(0, LINE);
 const tail = kind ? '&kind=short' : '';
-const placeholder = kind ? 'Search Shorts: dumplings, kimchi, a cook' : 'Search videos: dumplings, knife skills, a cook';
+// Short enough to show whole in a phone's box (it was cut off at "kni" until 2026-12-08).
+const placeholder = kind ? 'Dumplings, kimchi, a cook' : 'Dumplings, knife skills, a cook';
 ---
 
 <form class="w-search" role="search" action="/watch/" method="get" data-amp-mask>

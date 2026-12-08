@@ -5,29 +5,40 @@
 // (Kyle's call: Explore and Discover are one section). Like the browse pages it is a list
 // of links out to the cooks' own sites; never the method, never Recipe markup.
 // Its events are src/scripts/discover.ts; they look for data-page="discover".
+// Since 2026-12-06 (Kyle: videos should be "more core on the discovery page") a shelf of
+// recipe videos follows the new recipes, the curries, the soups and the creator of the week
+// (src/lib/browse-videos.ts), and they're listed under "On the shelves" with the rest.
 import { fmtTime, n, pagePath } from '../lib/creators';
 import { DISCOVER } from '../lib/discover';
+import { videosAfter } from '../lib/browse-videos';
+import VideoShelf from './VideoShelf.astro';
 import '../styles/creators.css';
 import '../styles/browse.css';
 import '../styles/discover.css';
 
 const { shelves } = DISCOVER;
+const videoShelf = (s: (typeof shelves)[number]) => videosAfter(s.id, s.creator ? { id: s.creator, name: s.rows[0]?.creator || '' } : undefined);
+// The contents list: each recipe shelf, then its videos.
+const contents = shelves.flatMap((s) => {
+  const v = videoShelf(s);
+  return [{ id: s.id, title: s.title, has: n(s.count, 'recipe') }, ...(v ? [{ id: v.id, title: v.title, has: n(v.seeAll.count, 'video') }] : [])];
+});
 ---
 
 <section class="creators-page browse discover" id="shelves" data-page="discover" aria-labelledby="shelves-h">
-  <h2 id="shelves-h" class="shelves-h">Recipes for this week</h2>
-  <p class="lede">Grouped for the week from the recipes here, and new every Monday. Every one opens on the cook’s own site.</p>
+  <h2 id="shelves-h" class="shelves-h">This week</h2>
+  <p class="lede">Recipes and recipe videos, grouped for the week and new every Monday. Recipes open on the cook’s own site; videos play right here.</p>
 
     <nav class="contents" aria-labelledby="contents">
       <h3 id="contents">On the shelves</h3>
       <ul class="list">
         {
-          shelves.map((s, k) => (
+          contents.map((s, k) => (
             <li>
               <a href={`#${s.id}`} data-jump={s.id} data-pos={k + 1}>
                 {s.title}
               </a>
-              <span class="has">{n(s.count, 'recipe')}</span>
+              <span class="has">{s.has}</span>
             </li>
           ))
         }
@@ -36,6 +47,7 @@ const { shelves } = DISCOVER;
 
     {
       shelves.map((s) => (
+        <Fragment>
         <section class="shelf-of" id={s.id} data-collection={s.id} aria-labelledby={`${s.id}-h`}>
           <header>
             <h3 id={`${s.id}-h`}>{s.title}</h3>
@@ -81,6 +93,15 @@ const { shelves } = DISCOVER;
             )
           )}
         </section>
+        {(() => {
+          const v = videoShelf(s);
+          return v && (
+            <div class="shelf-videos" id={v.id}>
+              <VideoShelf {...v} level={3} from="browse" />
+            </div>
+          );
+        })()}
+        </Fragment>
       ))
     }
 

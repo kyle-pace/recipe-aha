@@ -20,7 +20,8 @@ import '../styles/watch.css';
 // The totals under the name are worked out at build time, so the line is there from the
 // first paint and nothing moves when the index arrives (search.ts writes the same words).
 import indexJson from '../../public/index.json';
-import { prepare } from '../lib/search-core.mjs';
+import { prepare, search } from '../lib/search-core.mjs';
+import { TRY, TRY_MIN, TRY_SHOWN } from '../lib/try-dishes.mjs';
 
 const index: any = indexJson;
 const count = (n: number, one: string) => `${n.toLocaleString('en-US')} ${n === 1 ? one : one + 's'}`;
@@ -34,8 +35,9 @@ const fromLine = 'Find a dish from recipe sites worth trusting.';
 // Creator names by id, for the tags a link to a search shows before the index has loaded.
 const shelfNames = JSON.stringify(Object.fromEntries(DISCOVER.shelves.map((x) => [x.id, x.title[0].toLowerCase() + x.title.slice(1)])));
 const creatorNames = JSON.stringify(Object.fromEntries(creators.map((c: { id: string; name: string }) => [c.id, c.name])));
+// "Show: recipes and videos" was a filter until 2026-12-06; it is the Recipes and Videos tabs
+// above the count now (Kyle: make videos easier to reach).
 const FILTERS = [
-  ['show', 'Show'],
   ['course', 'Course'],
   ['cuisine', 'Cuisine'],
   ['site', 'Creators'],
@@ -43,6 +45,12 @@ const FILTERS = [
   ['diet', 'Diet'],
   ['order', 'Order'],
 ];
+// The dish ideas under the box, filtered at build time to those that find enough, so the line
+// can be drawn before the index loads (search.ts keeps it unless one stops finding enough).
+const tryReady = prepare(index);
+const tryState = { q: '', with: [], without: [], sites: new Set(), notWords: [], time: 0, cuisine: '', course: '', diet: '', fresh: false, show: '' };
+const tryable = TRY.filter((t) => search(tryReady, tryState, { q: t, with: [] }).length >= TRY_MIN);
+const tryFirst = tryable.slice(0, TRY_SHOWN);
 ---
 
 <LabLayout
@@ -96,6 +104,13 @@ const FILTERS = [
       <header class="top">
         <h1><a href="/" id="home-link"><Wordmark /></a></h1>
         <p class="from" id="from">{fromLine}</p>
+        <!-- After a search, the same three places as every other page's header (SiteHead.astro).
+             On the home page they are the links under the box instead. -->
+        <nav class="top-nav" aria-label="Site">
+          <a href={EXPLORE_LISTED ? '/explore/' : '/browse/'} data-head="browse">Browse</a>
+          <a href="/watch/" data-head="watch">Watch</a>
+          <a href="/creators/" data-head="creators">Creators</a>
+        </nav>
       </header>
 
       <form class="search" id="search-form" role="search" action="/" method="get" aria-label="Recipes">
@@ -198,6 +213,7 @@ const FILTERS = [
         <p class="home-actions">
           {EXPLORE_LISTED && <a class="lucky" href="/explore/" data-explore="home">Browse</a>}
           <a class="lucky" href="/watch/" data-watch="home">Watch</a>
+          <a class="lucky" href="/creators/" data-creators="home">Creators</a>
         </p>
       </form>
 
@@ -207,7 +223,6 @@ const FILTERS = [
       <div class="filter-zone">
         <div class="filters" role="group" aria-label="Narrow it down">
           <button class="filter filter-all" type="button" id="filters-open" aria-haspopup="dialog"><span id="filters-label">Filters</span></button>
-          <button class="filter" type="button" popovertarget="f-show" id="f-show-btn">Show: <span id="f-show-value">recipes and videos</span></button>
           <button class="filter" type="button" popovertarget="f-course" id="f-course-btn">Course: <span id="f-course-value">any</span></button>
           <button class="filter" type="button" popovertarget="f-cuisine" id="f-cuisine-btn">Cuisine: <span id="f-cuisine-value">any</span></button>
           <button class="filter" type="button" popovertarget="f-site" id="f-site-btn">Creator: <span id="f-site-value">any</span></button>
@@ -221,7 +236,7 @@ const FILTERS = [
           // word says how many, before the recipes arrive, so nothing under it moves.
           (function () {
             var p = new URLSearchParams(location.search);
-            var n = ['show', 'course', 'cuisine', 'site', 'time', 'diet', 'sort'].filter(function (k) { return p.get(k); }).length;
+            var n = ['course', 'cuisine', 'site', 'time', 'diet', 'sort'].filter(function (k) { return p.get(k); }).length;
             if (!n) return;
             document.getElementById('filters-label').textContent = 'Filters, ' + n + ' set';
             var line = document.getElementById('set-line');
@@ -252,6 +267,13 @@ const FILTERS = [
 
       <!-- The count, and at its far end the three things to do with a search. They wrap
            under the count together when there isn't room beside it. -->
+      <!-- Recipes and videos, each with its count (2026-12-06, in place of the Show filter).
+           Shown in results from the first paint, so nothing moves when the counts arrive. -->
+      <div class="kind-tabs" id="kind-tabs" role="group" aria-label="Show">
+        <button type="button" data-kind-tab="recipes" aria-pressed="true">Recipes <span class="n" id="tab-recipes-n"></span></button>
+        <button type="button" data-kind-tab="videos" aria-pressed="false">Videos <span class="n" id="tab-videos-n"></span></button>
+      </div>
+
       <div class="count-line">
         <p class="status" id="status" role="status" aria-live="polite" tabindex="-1" data-amp-mask>Loading the recipes…</p>
         <p class="acts">
@@ -292,7 +314,24 @@ const FILTERS = [
 
       <!-- The home page's ideas. They also sit under "nothing found", after what to try instead. -->
       <section class="start" id="start" aria-label="Ideas">
-        <p id="try"></p>
+        <p id="try">Try {tryFirst.map((t, n) => (
+          <>{n === 0 ? '' : n === tryFirst.length - 1 ? ' or ' : ', '}<button type="button" data-try={t}>{t}</button></>
+        ))}.</p>
+        <script is:inline define:vars={{ tryable, shown: TRY_SHOWN }}>
+          // A fresh draw on every visit, before the first paint, so the line is there while the
+          // recipes load and nothing moves when they arrive.
+          (() => {
+            const a = [...tryable];
+            for (let i = a.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [a[i], a[j]] = [a[j], a[i]];
+            }
+            // Same markup search.ts writes: each button with the comma after it kept on one line.
+            const picks = a.slice(0, shown).map((t) => `<button type="button" data-try="${t}">${t}</button>`);
+            const list = picks.length < 2 ? picks.join('') : `${picks.slice(0, -1).join(', ')} or ${picks.at(-1)}`;
+            document.getElementById('try').innerHTML = `Try ${list}.`.replace(/(<button[^>]*>[^<]*<\/button>[,.])/g, '<span class="keep">$1</span>');
+          })();
+        </script>
         <p id="popular"></p>
         <p id="creators"></p>
         <p id="kept-line" hidden></p>
@@ -607,8 +646,79 @@ const FILTERS = [
   [data-mode='home'] .note,
   [data-mode='home'] .status:empty,
   [data-mode='results'] .home-actions,
-  [data-mode='results'] .from {
+  [data-mode='results'] .from,
+  [data-mode='home'] .top-nav,
+  [data-mode='home'] .kind-tabs {
     display: none;
+  }
+
+  /* After a search: the wordmark on the left, Browse, Watch and Creators on the right, as
+     in every other page's header. */
+  [data-mode='results'] .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-4);
+    max-width: 64rem;
+  }
+
+  .top-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-6);
+  }
+
+  .top-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .top-nav a:hover {
+    text-decoration: underline;
+  }
+
+  /* Recipes and Videos: two words with a thick rule under the one showing, like the
+     current place in the header. Not pills. */
+  .kind-tabs {
+    display: flex;
+    gap: var(--space-6);
+    margin-top: var(--space-3);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .kind-tabs button {
+    min-height: 2.75rem;
+    margin-bottom: -1px;
+    padding: 0;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .kind-tabs button[aria-pressed='true'] {
+    border-bottom-color: var(--accent-ink);
+  }
+
+  .kind-tabs button[aria-pressed='false'] {
+    color: var(--ink-muted);
+  }
+
+  .kind-tabs button:hover {
+    color: var(--ink);
+  }
+
+  .kind-tabs .n {
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
   }
 
   /* ---------------------------------------------------------------------------------
@@ -968,6 +1078,19 @@ const FILTERS = [
     margin: calc(-1 * var(--space-3)) 0 var(--space-4);
   }
 
+  /* On a phone the lines above the first recipe add up: tighter lines here, so the first
+     result starts on the first screen (usability pass, 2026-12-08). The choices are words in
+     a sentence, which WCAG 2.5.8 exempts from the 24px target size. */
+  @media (max-width: 40rem) {
+    .narrow {
+      line-height: 1.5;
+    }
+
+    .count-line .status {
+      margin-top: 0;
+    }
+  }
+
   .related {
     margin: var(--space-8) 0 0;
   }
@@ -1262,7 +1385,7 @@ const FILTERS = [
     gap: var(--space-2);
     padding: 0 var(--space-4) 0 var(--space-3);
     border: 1px solid var(--field-rule);
-    border-radius: 999px;
+    border-radius: 0.35rem; /* the field's own corner, not a pill (usability pass, 2026-12-08) */
     background: var(--bg-raised);
     color: var(--ink);
     font-size: var(--step-0);
@@ -1695,6 +1818,31 @@ const FILTERS = [
     }
   }
 
+  /* The row of recipe videos among the recipes runs the full width, under the first four. */
+  .results :global(li.vrow-item) {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .results :global(.vrow) {
+    margin: 0;
+  }
+
+  .results :global(.vrow h3) {
+    font-size: var(--step-0);
+  }
+
+  .results :global(.vrow [data-all-videos]) {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent-ink);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
   .results :global(.row),
   .picked :global(.row) {
     position: relative;
@@ -1825,6 +1973,44 @@ const FILTERS = [
   :global(.row .uses) {
     margin-top: var(--space-1);
     color: var(--ink);
+  }
+
+  /* "Ingredients" under a recipe: folded away, lifted above the row's stretched link like
+     "Save", so it opens on its own. The list is a plain sentence of names. */
+  :global(.row .ings) {
+    position: relative;
+    z-index: 1;
+    margin: var(--space-1) 0 0;
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+
+  :global(.row .ings summary) {
+    display: inline-block;
+    min-height: 1.5rem;
+    padding: 0.2rem 0;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--field-rule);
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  :global(.row .ings summary::-webkit-details-marker) {
+    display: none;
+  }
+
+  :global(.row .ings summary::after) {
+    content: ' +';
+  }
+
+  :global(.row .ings[open] summary::after) {
+    content: ' −';
+  }
+
+  :global(.row .ings p) {
+    max-width: 40em;
+    margin: var(--space-1) 0 0;
   }
 
   /* The creator's name in the line under a recipe opens their page. Like "Save" beside it,
@@ -1978,6 +2164,17 @@ const FILTERS = [
     color: var(--ink-muted);
   }
 
+  .also :global(button) {
+    min-height: 1.5rem;
+    padding: 0.2rem 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
   :global(.support) {
     max-width: 32em;
     margin: var(--space-1) 0 0;
@@ -2018,9 +2215,10 @@ const FILTERS = [
     padding: 0.2rem 0;
     border: 0;
     background: none;
-    color: var(--accent-ink);
+    /* Muted and plain since the usability pass (2026-12-08): it shows once per list, under the
+       first main, and was reading as part of every recipe in bold tomato. */
+    color: var(--ink-muted);
     font: inherit;
-    font-weight: 700;
     /* A button centres its words; these start at the left like the lines around them when they wrap. */
     text-align: left;
     text-decoration: underline;

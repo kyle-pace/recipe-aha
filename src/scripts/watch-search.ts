@@ -91,6 +91,28 @@ function hasWord(t: string, w: string, last: boolean): boolean {
   return words.some((x) => x === w || x === `${w}s` || x === `${w}es` || (w.endsWith('s') && x === w.slice(0, -1)) || (last && w.length >= 3 && x.startsWith(w)));
 }
 
+// How many titles each word is in, worked out once per list. A word from a cook's name only
+// stands for the cook when few titles use it: "maangchi" or "kenji" does, but "thai" doesn't,
+// so "pad thai" no longer finds Hot Thai Kitchen's pad see ew (usability pass, 2026-12-08:
+// Watch said 53 for "pad thai" where the search's Videos tab said 49).
+const RARE_IN_TITLES = 30;
+let titleWords: { list: Video[]; n: Map<string, number> } | null = null;
+function titleCount(list: Video[], w: string): number {
+  if (titleWords?.list !== list) {
+    const n = new Map<string, number>();
+    for (const v of list) for (const x of new Set(v.t.split(/[^\p{L}\p{N}]+/u))) n.set(x, (n.get(x) || 0) + 1);
+    titleWords = { list, n };
+  }
+  return titleWords.n.get(w) || 0;
+}
+
+/** Whether the words name this cook: every word of the name typed, or one that few titles use. */
+function namesCook(terms: string[], name: string[], list: Video[]): boolean {
+  const said = (x: string) => terms.some((w) => x === w || (w.length >= 3 && x.startsWith(w)));
+  const own = name.filter((x) => !['the', 'of', 'and', 'a', 'with'].includes(x));
+  return own.every(said) || own.some((x) => said(x) && titleCount(list, x) < RARE_IN_TITLES);
+}
+
 function find(want: Want, list: Video[]): Video[] {
   if (want.topic) return list.filter((v) => inTopic(want.topic, v.title));
   if (want.cook) return list.filter((v) => (v.ch.creator || v.ch.id) === want.cook);
@@ -103,13 +125,14 @@ function find(want: Want, list: Video[]): Video[] {
   const scored: [number, Video][] = [];
   for (const v of list) {
     // Each word in the title, or in the cook's name: "maangchi kimchi" is Maangchi's kimchi.
-    const name = plain(v.ch.name).split(/[^\p{L}\p{N}]+/u);
+    const name = plain(v.ch.name).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const cook = namesCook(terms, name, list);
     let inTitle = 0;
     let ok = true;
     for (let i = 0; i < terms.length && ok; i++) {
       const w = terms[i];
       if (hasWord(v.t, w, i === terms.length - 1)) inTitle++;
-      else if (!name.some((x) => x === w || (w.length >= 3 && x.startsWith(w)))) ok = false;
+      else if (!cook || !name.some((x) => x === w || (w.length >= 3 && x.startsWith(w)))) ok = false;
     }
     if (!ok) continue;
     scored.push([inTitle * 2 + (v.t.includes(phrase) ? 2 : 0) + (v.t.startsWith(terms[0]) ? 1 : 0), v]);

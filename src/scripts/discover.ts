@@ -4,6 +4,9 @@
 //   Opened Full Search    browse_kind: discover, browse_page and collection_id: the shelf ("See all")
 //   Opened Creator Page   source, opened_from: discover (the creator of the week)
 //   Opened Collection     collection_id, position: a jump link in "On the shelves this week"
+//                         (a video shelf's id starts v-: v-new, v-curries, v-spotlight)
+// A video shelf's own clicks are src/scripts/player.ts's ("Opened Video", opened_from: browse,
+// shelf); its "See all" sends "Opened Video List" with opened_from: browse once Watch has the list.
 import { track } from 'kp-design/analytics';
 import { rememberOpened } from '../lib/kept.mjs';
 
@@ -40,6 +43,15 @@ document.addEventListener('click', (e) => {
   const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a');
   if (!a) return;
   const d = a.dataset;
+  if (d.listKind) {
+    // Watch sends "Opened Video List" when the list has loaded; tell it where it came from.
+    try {
+      sessionStorage.setItem('watch-list-from', 'browse');
+    } catch {
+      // Storage is blocked: it says "link".
+    }
+    return;
+  }
   const { id, position } = placeOf(a);
   if (d.srcId) {
     opened(d.key);
