@@ -1,5 +1,5 @@
 {
- "run": "2026-12-06T02:35:33.035Z",
+ "run": "2026-12-08T00:29:32.626Z",
  "options": {
   "limit": null,
   "delayMs": 4000
@@ -51,11 +51,11 @@
    "id": "maureenabood",
    "name": "Maureen Abood",
    "result": "ok",
-   "fetched": 3,
+   "fetched": 0,
    "added": 0,
-   "updated": 1,
+   "updated": 0,
    "removed": 0,
-   "noRecipe": 2,
+   "noRecipe": 0,
    "httpErrors": {},
    "sitemapPages": 709,
    "waiting": 0,
@@ -66,9 +66,9 @@
    "id": "ozlemsturkishtable",
    "name": "Ozlem's Turkish Table",
    "result": "ok",
-   "fetched": 1,
+   "fetched": 0,
    "added": 0,
-   "updated": 1,
+   "updated": 0,
    "removed": 0,
    "noRecipe": 0,
    "httpErrors": {},
@@ -81,26 +81,26 @@
    "id": "unicornsinthekitchen",
    "name": "Unicorns in the Kitchen",
    "result": "ok",
-   "fetched": 2,
+   "fetched": 1,
    "added": 1,
-   "updated": 1,
+   "updated": 0,
    "removed": 0,
    "noRecipe": 0,
    "httpErrors": {},
-   "sitemapPages": 844,
+   "sitemapPages": 845,
    "waiting": 0,
-   "count": 834,
-   "previous": 833
+   "count": 835,
+   "previous": 834
   },
   "hungryhuy": {
    "id": "hungryhuy",
    "name": "Hungry Huy",
    "result": "ok",
-   "fetched": 4,
+   "fetched": 0,
    "added": 0,
-   "updated": 2,
+   "updated": 0,
    "removed": 0,
-   "noRecipe": 2,
+   "noRecipe": 0,
    "httpErrors": {},
    "sitemapPages": 455,
    "waiting": 0,
@@ -138,8 +138,8 @@
    "id": "woks",
    "name": "The Woks of Life",
    "result": "ok",
-   "fetched": 1,
-   "added": 1,
+   "fetched": 0,
+   "added": 0,
    "updated": 0,
    "removed": 0,
    "noRecipe": 0,
@@ -147,7 +147,7 @@
    "sitemapPages": 1598,
    "waiting": 0,
    "count": 1377,
-   "previous": 1376
+   "previous": 1377
   },
   "joc": {
    "id": "joc",
@@ -159,31 +159,31 @@
    "id": "htk",
    "name": "Hot Thai Kitchen",
    "result": "ok",
-   "fetched": 5,
-   "added": 1,
-   "updated": 1,
+   "fetched": 0,
+   "added": 0,
+   "updated": 0,
    "removed": 0,
-   "noRecipe": 3,
+   "noRecipe": 0,
    "httpErrors": {},
    "sitemapPages": 477,
    "waiting": 0,
    "count": 417,
-   "previous": 416
+   "previous": 417
   },
   "sk": {
    "id": "sk",
    "name": "Smitten Kitchen",
    "result": "ok",
-   "fetched": 5,
-   "added": 1,
-   "updated": 3,
+   "fetched": 0,
+   "added": 0,
+   "updated": 0,
    "removed": 0,
-   "noRecipe": 1,
+   "noRecipe": 0,
    "httpErrors": {},
    "sitemapPages": 979,
    "waiting": 0,
    "count": 449,
-   "previous": 448
+   "previous": 449
   },
   "maangchi": {
    "id": "maangchi",
@@ -195,11 +195,11 @@
    "id": "mala",
    "name": "The Mala Market",
    "result": "ok",
-   "fetched": 2,
+   "fetched": 0,
    "added": 0,
-   "updated": 1,
+   "updated": 0,
    "removed": 0,
-   "noRecipe": 1,
+   "noRecipe": 0,
    "httpErrors": {},
    "sitemapPages": 227,
    "waiting": 0,
@@ -210,54 +210,54 @@
    "id": "rte",
    "name": "RecipeTin Eats",
    "result": "ok",
-   "fetched": 10,
-   "added": 1,
-   "updated": 6,
+   "fetched": 2,
+   "added": 0,
+   "updated": 1,
    "removed": 0,
-   "noRecipe": 3,
+   "noRecipe": 1,
    "httpErrors": {},
    "sitemapPages": 1757,
    "waiting": 0,
    "count": 1545,
-   "previous": 1544
+   "previous": 1545
   },
   "rtj": {
    "id": "rtj",
    "name": "RecipeTin Japan",
    "result": "ok",
-   "fetched": 2,
-   "added": 1,
+   "fetched": 0,
+   "added": 0,
    "updated": 0,
    "removed": 0,
-   "noRecipe": 1,
+   "noRecipe": 0,
    "httpErrors": {},
    "sitemapPages": 443,
    "waiting": 0,
    "count": 432,
-   "previous": 431
+   "previous": 432
   },
   "sudachi": {
    "id": "sudachi",
    "name": "Sudachi",
    "result": "ok",
-   "fetched": 29,
-   "added": 1,
-   "updated": 17,
+   "fetched": 3,
+   "added": 0,
+   "updated": 2,
    "removed": 0,
-   "noRecipe": 11,
+   "noRecipe": 1,
    "httpErrors": {},
    "sitemapPages": 611,
    "waiting": 0,
    "count": 494,
-   "previous": 493
+   "previous": 494
   },
   "mwl": {
    "id": "mwl",
    "name": "Made With Lau",
    "result": "ok",
-   "fetched": 193,
+   "fetched": 0,
    "added": 0,
-   "updated": 193,
+   "updated": 0,
    "removed": 0,
    "noRecipe": 0,
    "httpErrors": {},
@@ -270,8 +270,8 @@
    "id": "ab",
    "name": "Alton Brown",
    "result": "ok",
-   "fetched": 1,
-   "added": 1,
+   "fetched": 0,
+   "added": 0,
    "updated": 0,
    "removed": 0,
    "noRecipe": 0,
@@ -279,34 +279,34 @@
    "sitemapPages": 948,
    "waiting": 0,
    "count": 947,
-   "previous": 946
+   "previous": 947
   },
   "woks-yt": {
    "id": "woks-yt",
    "name": "The Woks of Life",
    "result": "ok",
    "count": 412,
-   "previous": 411
+   "previous": 412
   },
   "joc-yt": {
    "id": "joc-yt",
    "name": "Just One Cookbook",
    "result": "ok",
    "count": 595,
-   "previous": 594
+   "previous": 595
   },
   "htk-yt": {
    "id": "htk-yt",
    "name": "Hot Thai Kitchen",
    "result": "ok",
    "count": 840,
-   "previous": 837
+   "previous": 840
   },
   "sk-yt": {
    "id": "sk-yt",
    "name": "Smitten Kitchen",
    "result": "ok",
-   "count": 93,
+   "count": 94,
    "previous": 93
   },
   "maangchi-yt": {
@@ -314,14 +314,14 @@
    "name": "Maangchi",
    "result": "ok",
    "count": 613,
-   "previous": 612
+   "previous": 613
   },
   "rte-yt": {
    "id": "rte-yt",
    "name": "RecipeTin Eats",
    "result": "ok",
    "count": 1441,
-   "previous": 1440
+   "previous": 1441
   },
   "rtj-yt": {
    "id": "rtj-yt",
@@ -335,7 +335,7 @@
    "name": "Sudachi",
    "result": "ok",
    "count": 580,
-   "previous": 578
+   "previous": 580
   },
   "mwl-yt": {
    "id": "mwl-yt",
@@ -349,14 +349,14 @@
    "name": "Alton Brown",
    "result": "ok",
    "count": 268,
-   "previous": 267
+   "previous": 268
   },
   "kenji": {
    "id": "kenji",
    "name": "J. Kenji López-Alt",
    "result": "ok",
    "count": 896,
-   "previous": 895
+   "previous": 896
   },
   "ccd": {
    "id": "ccd",
@@ -376,7 +376,7 @@
    "id": "fca",
    "name": "French Cooking Academy",
    "result": "ok",
-   "count": 551,
+   "count": 552,
    "previous": 551
   },
   "hebbarskitchen": {
@@ -413,26 +413,26 @@
    "id": "panlasangpinoy",
    "name": "Panlasang Pinoy",
    "result": "ok",
-   "fetched": 9,
-   "added": 1,
-   "updated": 5,
-   "removed": 0,
-   "noRecipe": 3,
-   "httpErrors": {},
-   "sitemapPages": 2748,
-   "waiting": 0,
-   "count": 2004,
-   "previous": 2003
-  },
-  "rasamalaysia": {
-   "id": "rasamalaysia",
-   "name": "Rasa Malaysia",
-   "result": "ok",
    "fetched": 2,
    "added": 0,
    "updated": 1,
    "removed": 0,
    "noRecipe": 1,
+   "httpErrors": {},
+   "sitemapPages": 2748,
+   "waiting": 0,
+   "count": 2004,
+   "previous": 2004
+  },
+  "rasamalaysia": {
+   "id": "rasamalaysia",
+   "name": "Rasa Malaysia",
+   "result": "ok",
+   "fetched": 0,
+   "added": 0,
+   "updated": 0,
+   "removed": 0,
+   "noRecipe": 0,
    "httpErrors": {},
    "sitemapPages": 1426,
    "waiting": 0,
@@ -458,16 +458,16 @@
    "id": "mycolombianrecipes",
    "name": "My Colombian Recipes",
    "result": "ok",
-   "fetched": 44,
-   "added": 2,
-   "updated": 29,
-   "removed": 1,
-   "noRecipe": 13,
+   "fetched": 26,
+   "added": 1,
+   "updated": 17,
+   "removed": 0,
+   "noRecipe": 8,
    "httpErrors": {},
-   "sitemapPages": 1216,
+   "sitemapPages": 1217,
    "waiting": 0,
-   "count": 1014,
-   "previous": 1013
+   "count": 1015,
+   "previous": 1014
   },
   "tasteofmaroc": {
    "id": "tasteofmaroc",
@@ -488,16 +488,16 @@
    "id": "obviouslyfrench",
    "name": "Obviously French",
    "result": "ok",
-   "fetched": 2,
-   "added": 1,
+   "fetched": 0,
+   "added": 0,
    "updated": 0,
    "removed": 0,
-   "noRecipe": 1,
+   "noRecipe": 0,
    "httpErrors": {},
    "sitemapPages": 227,
    "waiting": 0,
    "count": 140,
-   "previous": 139
+   "previous": 140
   },
   "seonkyounglongest": {
    "id": "seonkyounglongest",
@@ -518,11 +518,11 @@
    "id": "vickypham",
    "name": "Vicky Pham",
    "result": "ok",
-   "fetched": 7,
+   "fetched": 0,
    "added": 0,
-   "updated": 6,
+   "updated": 0,
    "removed": 0,
-   "noRecipe": 1,
+   "noRecipe": 0,
    "httpErrors": {},
    "sitemapPages": 514,
    "waiting": 0,
@@ -564,23 +564,23 @@
    "name": "I Am a Food Blog",
    "result": "ok",
    "fetched": 3,
-   "added": 0,
+   "added": 1,
    "updated": 1,
    "removed": 0,
-   "noRecipe": 2,
+   "noRecipe": 1,
    "httpErrors": {},
-   "sitemapPages": 1647,
+   "sitemapPages": 1648,
    "waiting": 0,
-   "count": 1266,
+   "count": 1267,
    "previous": 1266
   },
   "preppykitchen": {
    "id": "preppykitchen",
    "name": "Preppy Kitchen",
    "result": "ok",
-   "fetched": 8,
+   "fetched": 0,
    "added": 0,
-   "updated": 8,
+   "updated": 0,
    "removed": 0,
    "noRecipe": 0,
    "httpErrors": {},
@@ -593,9 +593,9 @@
    "id": "bakerbynature",
    "name": "Baker by Nature",
    "result": "ok",
-   "fetched": 2,
+   "fetched": 0,
    "added": 0,
-   "updated": 2,
+   "updated": 0,
    "removed": 0,
    "noRecipe": 0,
    "httpErrors": {},
@@ -608,13 +608,13 @@
    "id": "joythebaker",
    "name": "Joy the Baker",
    "result": "ok",
-   "fetched": 9,
+   "fetched": 1,
    "added": 0,
-   "updated": 3,
+   "updated": 0,
    "removed": 0,
-   "noRecipe": 6,
+   "noRecipe": 1,
    "httpErrors": {},
-   "sitemapPages": 1770,
+   "sitemapPages": 1771,
    "waiting": 0,
    "count": 1003,
    "previous": 1003
@@ -629,22 +629,22 @@
    "id": "kingarthur-yt",
    "name": "King Arthur Baking",
    "result": "ok",
-   "count": 743,
-   "previous": 739
+   "count": 745,
+   "previous": 743
   },
   "pepin": {
    "id": "pepin",
    "name": "Jacques Pépin",
    "result": "ok",
-   "count": 165,
-   "previous": 157
+   "count": 169,
+   "previous": 165
   },
   "sohla": {
    "id": "sohla",
    "name": "Sohla and Ham",
    "result": "ok",
    "count": 100,
-   "previous": 98
+   "previous": 100
   },
   "matty": {
    "id": "matty",
@@ -671,15 +671,15 @@
    "id": "hebbarskitchen-yt",
    "name": "Hebbar's Kitchen",
    "result": "ok",
-   "count": 3351,
-   "previous": 3347
+   "count": 3352,
+   "previous": 3351
   },
   "panlasangpinoy-yt": {
    "id": "panlasangpinoy-yt",
    "name": "Panlasang Pinoy",
    "result": "ok",
    "count": 1561,
-   "previous": 1562
+   "previous": 1561
   },
   "dimitrasdishes-yt": {
    "id": "dimitrasdishes-yt",
@@ -699,8 +699,8 @@
    "id": "preppykitchen-yt",
    "name": "Preppy Kitchen",
    "result": "ok",
-   "count": 1583,
-   "previous": 1580
+   "count": 1584,
+   "previous": 1583
   },
   "indianhealthyrecipes": {
    "id": "indianhealthyrecipes",
@@ -718,11 +718,11 @@
    "id": "chopstickchronicles",
    "name": "Chopstick Chronicles",
    "result": "ok",
-   "fetched": 2,
+   "fetched": 0,
    "added": 0,
-   "updated": 1,
+   "updated": 0,
    "removed": 0,
-   "noRecipe": 1,
+   "noRecipe": 0,
    "httpErrors": {},
    "sitemapPages": 367,
    "waiting": 0,
@@ -733,9 +733,9 @@
    "id": "okonomikitchen",
    "name": "Okonomi Kitchen",
    "result": "ok",
-   "fetched": 1,
+   "fetched": 0,
    "added": 0,
-   "updated": 1,
+   "updated": 0,
    "removed": 0,
    "noRecipe": 0,
    "httpErrors": {},
@@ -748,9 +748,9 @@
    "id": "omnivorescookbook",
    "name": "Omnivore's Cookbook",
    "result": "ok",
-   "fetched": 4,
+   "fetched": 2,
    "added": 0,
-   "updated": 3,
+   "updated": 1,
    "removed": 0,
    "noRecipe": 1,
    "httpErrors": {},
@@ -763,16 +763,16 @@
    "id": "halfbakedharvest",
    "name": "Half Baked Harvest",
    "result": "ok",
-   "fetched": 957,
-   "added": 799,
-   "updated": 0,
+   "fetched": 12,
+   "added": 1,
+   "updated": 9,
    "removed": 0,
-   "noRecipe": 158,
+   "noRecipe": 2,
    "httpErrors": {},
-   "sitemapPages": 4529,
+   "sitemapPages": 4531,
    "waiting": 0,
-   "count": 3572,
-   "previous": 2773
+   "count": 3573,
+   "previous": 3572
   },
   "ahnestkitchen": {
    "id": "ahnestkitchen",
@@ -800,7 +800,7 @@
    "name": "Japanese Cooking Channel",
    "result": "ok",
    "count": 483,
-   "previous": 485
+   "previous": 483
   },
   "japanesecooking101-yt": {
    "id": "japanesecooking101-yt",
@@ -828,48 +828,47 @@
    "name": "Omnivore's Cookbook",
    "result": "ok",
    "count": 322,
-   "previous": 321
+   "previous": 322
   },
   "happydonabelife-yt": {
    "id": "happydonabelife-yt",
    "name": "Happy Donabe Life",
    "result": "ok",
-   "count": 22,
+   "count": 23,
    "previous": 22
   },
   "aakholghor": {
    "id": "aakholghor",
    "name": "Aakhol Ghor",
    "result": "ok",
-   "fetched": 3,
-   "added": 0,
+   "fetched": 2,
+   "added": 1,
    "updated": 0,
    "removed": 0,
    "noRecipe": 1,
-   "httpErrors": {
-    "429": 2
-   },
+   "httpErrors": {},
    "sitemapPages": 51,
    "waiting": 0,
-   "count": 10,
+   "count": 11,
    "previous": 10
   },
   "brahmosfoodie": {
    "id": "brahmosfoodie",
    "name": "Brahmos Foodie",
-   "result": "ok",
-   "fetched": 52,
-   "added": 15,
+   "result": "slowed",
+   "fetched": 12,
+   "added": 4,
    "updated": 0,
    "removed": 0,
-   "noRecipe": 21,
+   "noRecipe": 2,
    "httpErrors": {
-    "429": 16
+    "429": 6
    },
    "sitemapPages": 112,
-   "waiting": 0,
-   "count": 41,
-   "previous": 26
+   "waiting": 4,
+   "note": "asked us to slow down (HTTP 429) even at one page every 30 seconds, so this run stopped reading it; the rest waits for the next run. If it happens again, give it crawl.delay_seconds in KitchenCatalog.",
+   "count": 45,
+   "previous": 41
   },
   "mysingaporefood": {
    "id": "mysingaporefood",
@@ -937,9 +936,9 @@
    "result": "ok",
    "fetched": 2,
    "added": 0,
-   "updated": 0,
+   "updated": 1,
    "removed": 0,
-   "noRecipe": 2,
+   "noRecipe": 1,
    "httpErrors": {},
    "sitemapPages": 229,
    "waiting": 0,
@@ -950,13 +949,13 @@
    "id": "everydayfrenchchef",
    "name": "The Everyday French Chef",
    "result": "ok",
-   "fetched": 0,
+   "fetched": 1,
    "added": 0,
    "updated": 0,
    "removed": 0,
-   "noRecipe": 0,
+   "noRecipe": 1,
    "httpErrors": {},
-   "sitemapPages": 499,
+   "sitemapPages": 500,
    "waiting": 0,
    "count": 446,
    "previous": 446
@@ -980,8 +979,8 @@
    "id": "norecipes",
    "name": "No Recipes",
    "result": "ok",
-   "fetched": 1,
-   "added": 1,
+   "fetched": 0,
+   "added": 0,
    "updated": 0,
    "removed": 0,
    "noRecipe": 0,
@@ -989,22 +988,22 @@
    "sitemapPages": 573,
    "waiting": 0,
    "count": 546,
-   "previous": 545
+   "previous": 546
   },
   "chitrasfoodbook": {
    "id": "chitrasfoodbook",
    "name": "Chitra's Food Book",
    "result": "ok",
-   "fetched": 154,
-   "added": 28,
-   "updated": 122,
+   "fetched": 88,
+   "added": 14,
+   "updated": 69,
    "removed": 0,
-   "noRecipe": 4,
+   "noRecipe": 5,
    "httpErrors": {},
    "sitemapPages": 1438,
    "waiting": 0,
-   "count": 1230,
-   "previous": 1202
+   "count": 1244,
+   "previous": 1230
   },
   "cookingfromheart": {
    "id": "cookingfromheart",
@@ -1040,23 +1039,23 @@
    "id": "hildaskitchenblog",
    "name": "Hilda's Kitchen Blog",
    "result": "ok",
-   "fetched": 12,
+   "fetched": 2,
    "added": 1,
-   "updated": 11,
+   "updated": 1,
    "removed": 0,
    "noRecipe": 0,
    "httpErrors": {},
-   "sitemapPages": 726,
+   "sitemapPages": 727,
    "waiting": 0,
-   "count": 693,
-   "previous": 692
+   "count": 694,
+   "previous": 693
   },
   "olgasflavorfactory": {
    "id": "olgasflavorfactory",
    "name": "Olga's Flavor Factory",
    "result": "ok",
-   "fetched": 1,
-   "added": 1,
+   "fetched": 0,
+   "added": 0,
    "updated": 0,
    "removed": 0,
    "noRecipe": 0,
@@ -1064,15 +1063,15 @@
    "sitemapPages": 736,
    "waiting": 0,
    "count": 606,
-   "previous": 605
+   "previous": 606
   },
   "jewishfoodsociety": {
    "id": "jewishfoodsociety",
    "name": "Jewish Food Society",
    "result": "ok",
-   "fetched": 1,
+   "fetched": 16,
    "added": 0,
-   "updated": 1,
+   "updated": 16,
    "removed": 0,
    "noRecipe": 0,
    "httpErrors": {},
@@ -1100,9 +1099,9 @@
    "id": "palestineinadish",
    "name": "Palestine in a Dish",
    "result": "ok",
-   "fetched": 0,
+   "fetched": 1,
    "added": 0,
-   "updated": 0,
+   "updated": 1,
    "removed": 0,
    "noRecipe": 0,
    "httpErrors": {},
@@ -1115,8 +1114,8 @@
    "id": "petersfoodadventures",
    "name": "Peter's Food Adventures",
    "result": "ok",
-   "fetched": 1,
-   "added": 1,
+   "fetched": 0,
+   "added": 0,
    "updated": 0,
    "removed": 0,
    "noRecipe": 0,
@@ -1124,25 +1123,25 @@
    "sitemapPages": 422,
    "waiting": 0,
    "count": 407,
-   "previous": 406
+   "previous": 407
   },
   "uzbekcooking": {
    "id": "uzbekcooking",
    "name": "The Art of Uzbek Cuisine",
    "result": "slowed",
-   "fetched": 24,
-   "added": 10,
+   "fetched": 43,
+   "added": 20,
    "updated": 0,
    "removed": 0,
-   "noRecipe": 6,
+   "noRecipe": 5,
    "httpErrors": {
-    "429": 8
+    "429": 18
    },
    "sitemapPages": 288,
-   "waiting": 182,
+   "waiting": 147,
    "note": "asked us to slow down (HTTP 429) even at one page every 30 seconds, so this run stopped reading it; the rest waits for the next run. If it happens again, give it crawl.delay_seconds in KitchenCatalog.",
-   "count": 73,
-   "previous": 63
+   "count": 93,
+   "previous": 73
   },
   "thearmeniankitchen": {
    "id": "thearmeniankitchen",
@@ -1178,32 +1177,32 @@
    "id": "iraqifamilycookbook",
    "name": "The Iraqi Family Cookbook",
    "result": "ok",
-   "fetched": 7,
-   "added": 3,
+   "fetched": 2,
+   "added": 1,
    "updated": 0,
    "removed": 0,
-   "noRecipe": 2,
+   "noRecipe": 0,
    "httpErrors": {
-    "429": 2
+    "429": 1
    },
    "sitemapPages": 97,
    "waiting": 0,
-   "count": 80,
-   "previous": 77
+   "count": 81,
+   "previous": 80
   },
   "saengskitchen": {
    "id": "saengskitchen",
    "name": "Saeng's Kitchen",
    "result": "ok",
-   "fetched": 0,
-   "added": 0,
-   "updated": 0,
+   "fetched": 2,
+   "added": 1,
+   "updated": 1,
    "removed": 0,
    "noRecipe": 0,
    "httpErrors": {},
-   "sitemapPages": 112,
+   "sitemapPages": 113,
    "waiting": 0,
-   "count": 103,
+   "count": 104,
    "previous": 103
   },
   "theodehlicious": {
@@ -1225,15 +1224,15 @@
    "id": "playfulcooking",
    "name": "Playful Cooking",
    "result": "ok",
-   "fetched": 0,
-   "added": 0,
-   "updated": 0,
+   "fetched": 2,
+   "added": 1,
+   "updated": 1,
    "removed": 0,
    "noRecipe": 0,
    "httpErrors": {},
-   "sitemapPages": 743,
+   "sitemapPages": 744,
    "waiting": 0,
-   "count": 740,
+   "count": 741,
    "previous": 740
   },
   "asmallkitcheningenoa": {
@@ -1255,15 +1254,16 @@
    "id": "daywithmei",
    "name": "Day with Mei",
    "result": "ok",
-   "fetched": 71,
-   "added": 69,
+   "fetched": 0,
+   "added": 0,
    "updated": 0,
    "removed": 0,
-   "noRecipe": 2,
+   "noRecipe": 0,
    "httpErrors": {},
    "sitemapPages": 71,
    "waiting": 0,
-   "count": 69
+   "count": 69,
+   "previous": 69
   },
   "azcookbook": {
    "id": "azcookbook",
@@ -1275,169 +1275,191 @@
    "id": "mymoroccanfood",
    "name": "My Moroccan Food",
    "result": "ok",
-   "fetched": 138,
-   "added": 129,
+   "fetched": 0,
+   "added": 0,
    "updated": 0,
    "removed": 0,
-   "noRecipe": 9,
+   "noRecipe": 0,
    "httpErrors": {},
    "sitemapPages": 138,
    "waiting": 0,
-   "count": 129
+   "count": 129,
+   "previous": 129
   },
   "salimaskitchen": {
    "id": "salimaskitchen",
    "name": "Salima's Kitchen",
    "result": "ok",
-   "fetched": 270,
-   "added": 267,
+   "fetched": 0,
+   "added": 0,
    "updated": 0,
    "removed": 0,
-   "noRecipe": 3,
+   "noRecipe": 0,
    "httpErrors": {},
    "sitemapPages": 270,
    "waiting": 0,
-   "count": 267
+   "count": 267,
+   "previous": 267
   },
   "drizzleanddip": {
    "id": "drizzleanddip",
    "name": "Drizzle and Dip",
    "result": "ok",
-   "fetched": 1156,
-   "added": 807,
-   "updated": 0,
+   "fetched": 4,
+   "added": 0,
+   "updated": 4,
    "removed": 0,
-   "noRecipe": 349,
+   "noRecipe": 0,
    "httpErrors": {},
    "sitemapPages": 1156,
    "waiting": 0,
-   "count": 807
+   "count": 807,
+   "previous": 807
   },
   "thecinnamonjar": {
    "id": "thecinnamonjar",
    "name": "The Cinnamon Jar",
    "result": "ok",
-   "fetched": 227,
-   "added": 222,
+   "fetched": 0,
+   "added": 0,
    "updated": 0,
    "removed": 0,
-   "noRecipe": 5,
+   "noRecipe": 0,
    "httpErrors": {},
    "sitemapPages": 227,
    "waiting": 0,
-   "count": 222
+   "count": 222,
+   "previous": 222
   },
   "eatwithafia": {
    "id": "eatwithafia",
    "name": "Eat with Afia",
    "result": "ok",
-   "fetched": 132,
-   "added": 99,
+   "fetched": 0,
+   "added": 0,
    "updated": 0,
    "removed": 0,
-   "noRecipe": 33,
+   "noRecipe": 0,
    "httpErrors": {},
    "sitemapPages": 132,
    "waiting": 0,
-   "count": 99
+   "count": 99,
+   "previous": 99
   },
   "amiraspantry": {
    "id": "amiraspantry",
    "name": "Amira's Pantry",
    "result": "ok",
-   "fetched": 942,
-   "added": 805,
+   "fetched": 2,
+   "added": 2,
    "updated": 0,
    "removed": 0,
-   "noRecipe": 135,
-   "httpErrors": {
-    "429": 2
-   },
+   "noRecipe": 0,
+   "httpErrors": {},
    "sitemapPages": 942,
    "waiting": 0,
-   "count": 805
+   "count": 807,
+   "previous": 805
   },
   "xawaash": {
    "id": "xawaash",
    "name": "Xawaash",
    "result": "ok",
-   "fetched": 201,
-   "added": 189,
+   "fetched": 0,
+   "added": 0,
    "updated": 0,
    "removed": 0,
-   "noRecipe": 12,
+   "noRecipe": 0,
    "httpErrors": {},
    "sitemapPages": 201,
    "waiting": 0,
-   "count": 189
+   "count": 189,
+   "previous": 189
   },
   "sudanese": {
    "id": "sudanese",
    "name": "The Sudanese Kitchen",
    "result": "ok",
-   "fetched": 33,
-   "added": 28,
+   "fetched": 0,
+   "added": 0,
    "updated": 0,
    "removed": 0,
-   "noRecipe": 5,
+   "noRecipe": 0,
    "httpErrors": {},
    "sitemapPages": 33,
    "waiting": 0,
-   "count": 28
+   "count": 28,
+   "previous": 28
   },
   "crumbsnatched": {
    "id": "crumbsnatched",
    "name": "Crumb-Snatched",
    "result": "ok",
-   "fetched": 122,
-   "added": 119,
+   "fetched": 1,
+   "added": 1,
    "updated": 0,
    "removed": 0,
-   "noRecipe": 2,
-   "httpErrors": {
-    "429": 1
-   },
+   "noRecipe": 0,
+   "httpErrors": {},
    "sitemapPages": 122,
    "waiting": 0,
-   "count": 119
+   "count": 120,
+   "previous": 119
   },
   "saintcooks": {
    "id": "saintcooks",
    "name": "The Saint Cooks",
    "result": "ok",
-   "fetched": 23,
-   "added": 19,
+   "fetched": 0,
+   "added": 0,
    "updated": 0,
    "removed": 0,
-   "noRecipe": 4,
+   "noRecipe": 0,
    "httpErrors": {},
    "sitemapPages": 23,
    "waiting": 0,
-   "count": 19
+   "count": 19,
+   "previous": 19
   },
   "regionalfoodjapan": {
    "id": "regionalfoodjapan",
    "name": "Regional Food Japan",
    "result": "ok",
-   "count": 84
+   "count": 84,
+   "previous": 84
   },
   "chinesehealthycook": {
    "id": "chinesehealthycook",
    "name": "Cooking with Ling",
    "result": "ok",
-   "count": 495
+   "count": 495,
+   "previous": 495
   },
   "daywithmei-yt": {
    "id": "daywithmei-yt",
    "name": "Day with Mei",
    "result": "ok",
-   "count": 167
+   "count": 167,
+   "previous": 167
   },
   "sisiyemmie": {
    "id": "sisiyemmie",
    "name": "Sisi Yemmie",
    "result": "ok",
-   "count": 1580
+   "count": 1580,
+   "previous": 1580
+  },
+  "morganerecipes": {
+   "id": "morganerecipes",
+   "name": "Morgane Recipes",
+   "result": "ok",
+   "count": 560
+  },
+  "wendythefoodscientist-yt": {
+   "id": "wendythefoodscientist-yt",
+   "name": "Wendy the Food Scientist",
+   "result": "ok",
+   "count": 206
   }
  },
  "alerts": []
