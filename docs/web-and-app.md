@@ -74,6 +74,13 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
+### 2026-12-08: The usability pass
+
+- **Decision (Kyle):** "do all the fixes you can" from the December usability pass (Mobbin comparison and mock testing), leaving the creators-first copy and the video tabs to their own changes.
+- **Web:** a result row has a closed "Ingredients" toggle listing the recipe's own ingredient names (never amounts or steps; event "Opened Ingredients"); "<Cuisine> sides to go with it" shows once per list, muted; an ingredient search's count leads with how many use them all; an empty search hides Share and names three other sites plus "more places to look"; the home page's dish ideas are drawn before the recipes load; cuisine pages lead with the cuisine's own cooks and dishes and leave roundups out of their picks; creator pages put recipes before videos; Watch search no longer counts a cook's name word that many titles use ("thai"); phone layouts are tighter above the first result.
+- **App:** later for the Ingredients toggle (same word and event; the app already has each recipe's ingredients in the index) and the one-sides-line rule. The "Best" and "Famous…" cuisine labels drop out of the index, so the app's Browse loses them by itself. The rest is web layout.
+- **How they relate:** *same* for the cuisine labels, *later* for the toggle and sides line, *web only* for the layout changes.
+
 ### 2026-12-06: Videos closer to recipes, and Creators in the header
 
 - **Decision (Kyle):** videos should be "more core on the discovery page", and they are recipe videos (not "watch it get made"); the video toggle on search should be easier to use; the creators page should be easier to find. He turned down a line of videos on the home page.
@@ -281,6 +288,7 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Feature | Web | App | Notes |
 | --- | --- | --- | --- |
 | Search by dish words and ingredients | Yes | Yes | Same `search-core.mjs` |
+| A recipe's ingredient names on its result row ("Ingredients" toggle) | Yes (2026-12-08) | Not yet | See the decision log, 2026-12-08 |
 | Typo fixing, plurals, dish-first ranking | Yes | Yes | Comes with the bundle |
 | Filters: cuisine, time, sites | Yes | Yes | |
 | Filter: course | Yes | Yes | App added in 0.6.0 |

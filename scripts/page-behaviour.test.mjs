@@ -462,3 +462,36 @@ check('Browse has recipe video shelves among its recipe shelves, and Creators in
   assert.equal(await page.locator('.site-head a[data-head="creators"]').count(), 1);
   await context.close();
 });
+
+// 2026-12-08, the usability pass: the dish ideas are there before the recipes load, the sides
+// line shows once, a row's ingredients open in place, the ingredient count leads with "both",
+// and an empty search offers three other sites (and a button for the rest), no Share.
+check('usability pass: ideas before load, one sides line, ingredients in place, a short empty state', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.route((url) => url.hostname !== '127.0.0.1', (route) => route.abort());
+  // Hold the recipes back: the ideas line is already drawn.
+  await page.route('**/i/recipes.*', () => {});
+  await page.goto(origin + '/');
+  assert.equal(await page.locator('#try [data-try]').count(), 4);
+  await context.close();
+
+  const p = await open('/?q=chicken');
+  assert.ok((await p.locator('#results .sides').count()) <= 1, 'at most one sides line');
+  const ings = p.locator('#results details.ings').first();
+  assert.equal(await ings.locator('p').isVisible(), false);
+  await ings.locator('summary').click();
+  assert.match(await ings.locator('p').textContent(), /plus pantry basics\. Amounts and steps are on /);
+
+  await p.goto(origin + '/?with=tofu,ginger');
+  await p.waitForSelector('#app[data-state="ready"]');
+  assert.match(await p.locator('#status').textContent(), /^\d[\d,]* recipes use both, of [\d,]+ that use at least one\./);
+
+  await p.goto(origin + '/?q=xyzzy+plugh');
+  await p.waitForSelector('#app[data-state="ready"]');
+  assert.equal(await p.locator('#share').isVisible(), false, 'nothing to share');
+  assert.equal(await p.locator('#also a').count(), 3);
+  await p.click('#also [data-also-more]');
+  assert.ok((await p.locator('#also a').count()) > 3);
+  await p.context().close();
+});

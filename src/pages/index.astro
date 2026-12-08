@@ -20,7 +20,8 @@ import '../styles/watch.css';
 // The totals under the name are worked out at build time, so the line is there from the
 // first paint and nothing moves when the index arrives (search.ts writes the same words).
 import indexJson from '../../public/index.json';
-import { prepare } from '../lib/search-core.mjs';
+import { prepare, search } from '../lib/search-core.mjs';
+import { TRY, TRY_MIN, TRY_SHOWN } from '../lib/try-dishes.mjs';
 
 const index: any = indexJson;
 const count = (n: number, one: string) => `${n.toLocaleString('en-US')} ${n === 1 ? one : one + 's'}`;
@@ -44,6 +45,12 @@ const FILTERS = [
   ['diet', 'Diet'],
   ['order', 'Order'],
 ];
+// The dish ideas under the box, filtered at build time to those that find enough, so the line
+// can be drawn before the index loads (search.ts keeps it unless one stops finding enough).
+const tryReady = prepare(index);
+const tryState = { q: '', with: [], without: [], sites: new Set(), notWords: [], time: 0, cuisine: '', course: '', diet: '', fresh: false, show: '' };
+const tryable = TRY.filter((t) => search(tryReady, tryState, { q: t, with: [] }).length >= TRY_MIN);
+const tryFirst = tryable.slice(0, TRY_SHOWN);
 ---
 
 <LabLayout
@@ -307,7 +314,24 @@ const FILTERS = [
 
       <!-- The home page's ideas. They also sit under "nothing found", after what to try instead. -->
       <section class="start" id="start" aria-label="Ideas">
-        <p id="try"></p>
+        <p id="try">Try {tryFirst.map((t, n) => (
+          <>{n === 0 ? '' : n === tryFirst.length - 1 ? ' or ' : ', '}<button type="button" data-try={t}>{t}</button></>
+        ))}.</p>
+        <script is:inline define:vars={{ tryable, shown: TRY_SHOWN }}>
+          // A fresh draw on every visit, before the first paint, so the line is there while the
+          // recipes load and nothing moves when they arrive.
+          (() => {
+            const a = [...tryable];
+            for (let i = a.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [a[i], a[j]] = [a[j], a[i]];
+            }
+            // Same markup search.ts writes: each button with the comma after it kept on one line.
+            const picks = a.slice(0, shown).map((t) => `<button type="button" data-try="${t}">${t}</button>`);
+            const list = picks.length < 2 ? picks.join('') : `${picks.slice(0, -1).join(', ')} or ${picks.at(-1)}`;
+            document.getElementById('try').innerHTML = `Try ${list}.`.replace(/(<button[^>]*>[^<]*<\/button>[,.])/g, '<span class="keep">$1</span>');
+          })();
+        </script>
         <p id="popular"></p>
         <p id="creators"></p>
         <p id="kept-line" hidden></p>
@@ -1054,6 +1078,19 @@ const FILTERS = [
     margin: calc(-1 * var(--space-3)) 0 var(--space-4);
   }
 
+  /* On a phone the lines above the first recipe add up: tighter lines here, so the first
+     result starts on the first screen (usability pass, 2026-12-08). The choices are words in
+     a sentence, which WCAG 2.5.8 exempts from the 24px target size. */
+  @media (max-width: 40rem) {
+    .narrow {
+      line-height: 1.5;
+    }
+
+    .count-line .status {
+      margin-top: 0;
+    }
+  }
+
   .related {
     margin: var(--space-8) 0 0;
   }
@@ -1348,7 +1385,7 @@ const FILTERS = [
     gap: var(--space-2);
     padding: 0 var(--space-4) 0 var(--space-3);
     border: 1px solid var(--field-rule);
-    border-radius: 999px;
+    border-radius: 0.35rem; /* the field's own corner, not a pill (usability pass, 2026-12-08) */
     background: var(--bg-raised);
     color: var(--ink);
     font-size: var(--step-0);
@@ -1938,6 +1975,44 @@ const FILTERS = [
     color: var(--ink);
   }
 
+  /* "Ingredients" under a recipe: folded away, lifted above the row's stretched link like
+     "Save", so it opens on its own. The list is a plain sentence of names. */
+  :global(.row .ings) {
+    position: relative;
+    z-index: 1;
+    margin: var(--space-1) 0 0;
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+
+  :global(.row .ings summary) {
+    display: inline-block;
+    min-height: 1.5rem;
+    padding: 0.2rem 0;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--field-rule);
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  :global(.row .ings summary::-webkit-details-marker) {
+    display: none;
+  }
+
+  :global(.row .ings summary::after) {
+    content: ' +';
+  }
+
+  :global(.row .ings[open] summary::after) {
+    content: ' −';
+  }
+
+  :global(.row .ings p) {
+    max-width: 40em;
+    margin: var(--space-1) 0 0;
+  }
+
   /* The creator's name in the line under a recipe opens their page. Like "Save" beside it,
      it's lifted above the row's stretched recipe link so it can be pressed on its own. */
   :global(.row .meta a),
@@ -2089,6 +2164,17 @@ const FILTERS = [
     color: var(--ink-muted);
   }
 
+  .also :global(button) {
+    min-height: 1.5rem;
+    padding: 0.2rem 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
   :global(.support) {
     max-width: 32em;
     margin: var(--space-1) 0 0;
@@ -2129,9 +2215,10 @@ const FILTERS = [
     padding: 0.2rem 0;
     border: 0;
     background: none;
-    color: var(--accent-ink);
+    /* Muted and plain since the usability pass (2026-12-08): it shows once per list, under the
+       first main, and was reading as part of every recipe in bold tomato. */
+    color: var(--ink-muted);
     font: inherit;
-    font-weight: 700;
     /* A button centres its words; these start at the left like the lines around them when they wrap. */
     text-align: left;
     text-decoration: underline;

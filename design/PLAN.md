@@ -428,3 +428,14 @@ Kyle: videos should be "more core on the discovery page", they are recipe videos
 - **Browse:** the week's shelves are "This week", recipes and recipe videos together. A video shelf follows the recipe shelf it goes with (new, curries, soups, weeknight, holidays, the creator of the week), drawn by Watch's own `VideoShelf`, and is listed under "On the shelves" with its count. No separate "New on Watch" block under them.
 - **Search:** "Recipes 234" and "Videos 35" are two words over the count with a thick tomato rule under the one showing, the header's current-place mark, not pills or a segmented control. They replace the "Show" filter. Under Recipes, one sideways row, "Recipe videos", sits after the fourth recipe at full width (Watch's cards), with "All 35 videos" switching tabs. Videos is the old video list, a page at a time.
 - **Header:** Browse, Watch and Creators, on every page; on the search page they sit right of the wordmark once you search, and under the box on the home page.
+
+## The usability pass (2026-12-08)
+
+From the December Mobbin comparison and mock tests. Nothing new to look at, only less in the way:
+
+- One "sides to go with it" per list, in muted ink. The tomato is for doing, and it was reading as part of every recipe.
+- "Ingredients" under a recipe: a plain underlined word with a + that becomes −, opening a sentence of names. No chips, no list of bullets; it reads like the "Uses …" line above it.
+- The Filters button takes the search field's own 0.35rem corner instead of a pill.
+- On a phone, the lines above the first result get tighter (Narrow it, the count), Watch drops its intro and topic line once there are results, and Browse's list of shelves becomes a wrapped run of links.
+- Cuisine pages open with the cuisine's own cooks and their plainly-of-the-cuisine dishes; roundups never lead a page.
+

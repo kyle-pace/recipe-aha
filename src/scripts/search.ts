@@ -32,6 +32,7 @@ import { knownTerm } from '../lib/known-term.mjs';
 import * as core from '../lib/search-core.mjs';
 import type { Creator, Hit, Ready, Recipe, Understood } from '../lib/search-core.mjs';
 import { looksLikeAsk, words } from '../lib/search-core.mjs';
+import { TRY, TRY_MIN, TRY_SHOWN } from '../lib/try-dishes.mjs';
 import { snapTime, timeWords, underBox, cleanQ, completions, coverLabel, dishName, filtersLabel, goesToAsk, ignoredSentence, linkOnlyTyped, narrowFacets, setFilters, showLabel, soleQuery, sortHits, tagOrder, titleFor } from '../lib/page-state.mjs';
 import { KEEP, dropFrom, keysFromHash, listHash, putFirst, readList, recentKey, rememberOpened, rememberSearch, searchLabel } from '../lib/kept.mjs';
 import { relatedDishes } from '../lib/related.mjs';
@@ -87,18 +88,6 @@ const TITLE_NAMES_SEARCH = false;
 const HOME_TITLE = document.title;
 const phone = () => matchMedia('(max-width: 40rem)').matches;
 const TIMES = [15, 30, 45, 60];
-// The home page's ideas are drawn at random from these on every visit, so a refresh brings
-// new ones. Dishes are specific (not "salad" or "soup"), from many cuisines and courses;
-// one only shows when it finds at least TRY_MIN recipes, so an idea never lands on a thin page.
-const TRY = [
-  'mapo tofu', 'pad thai', 'dumplings', 'green curry', 'fried rice', 'scones', 'ramen', 'noodle soup',
-  'meatballs', 'pancakes', 'cheesecake', 'udon', 'teriyaki', 'katsu', 'tacos', 'tom yum', 'chow mein',
-  'miso soup', 'mochi', 'bao', 'kimchi', 'lasagna', 'congee', 'risotto', 'brownies', 'lo mein',
-  'spring rolls', 'satay', 'pho', 'granola', 'massaman', 'roast chicken', 'banana bread', 'galette',
-  'larb', 'focaccia', 'dal', 'shakshuka', 'carbonara', 'enchiladas', 'chili', 'stir fry', 'cookies',
-];
-const TRY_SHOWN = 4;
-const TRY_MIN = 5;
 const POPULAR_SHOWN = 5;
 
 /** A few picked at random, in a random order (a Fisher–Yates shuffle, cut short). */
@@ -455,10 +444,29 @@ function saveButton(r: Recipe, from: string): string {
 /**
  * Under a main dish: sides from the same cuisine, so a Thai curry gets Thai sides, not a
  * Caesar salad. Only when there are a few to pick from, and not under the sides themselves.
+ * In a list of results only under the first main that can have it (`sidesUsed`, reset by
+ * each draw): under every main it read as part of each recipe and crowded the list
+ * (usability pass, 2026-12-08).
  */
+let sidesUsed = false;
 function sidesLine(r: Recipe, from: string): string {
   if (r.course !== 'main' || !r.cuisine || (sideCount.get(r.cuisine) || 0) < 3 || from === 'sides') return '';
+  if (from === 'results') {
+    if (sidesUsed) return '';
+    sidesUsed = true;
+  }
   return `<p class="sides"><button type="button" data-sides="${r.i}">${esc(r.cuisine)} sides to go with it</button></p>`;
+}
+
+/**
+ * What's in it, folded away: the ingredient names the recipe lists, leaving out pantry basics
+ * (oil, salt, water). Never amounts or steps, which stay on the recipe's own site. Lets
+ * someone check a recipe before leaving the page (usability pass, 2026-12-08).
+ */
+function ingredientsLine(r: Recipe, position: number, from: string): string {
+  if (!r.own.length) return '';
+  const names = r.own.map((p) => esc(ingName(p)));
+  return `<details class="ings" data-ings="${esc(r.key)}" data-pos="${position}" data-from="${from}"><summary>Ingredients<span class="visually-hidden"> in ${esc(r.name)}</span></summary><p>${andList(names)}, plus pantry basics. Amounts and steps are on ${esc(r.src.name)}.</p></details>`;
 }
 
 /** "Uses ginger and tofu, plus 3 more things" / "Uses ginger, not tofu" */
@@ -487,7 +495,7 @@ function row(h: Hit, position: number, terms: unknown[], from = 'results', suppo
   return `<article class="row">
     <div class="text">
       <h${level}><a href="${esc(r.url)}" data-pos="${position}" data-src-id="${esc(r.src.id)}" data-key="${esc(r.key)}" data-from="${from}">${esc(r.name)}</a></h${level}>
-      <p class="meta">${metaLine(r, from)} ${saveButton(r, from)}</p>${usesLine(h, terms)}${sidesLine(r, from)}${support}
+      <p class="meta">${metaLine(r, from)} ${saveButton(r, from)}</p>${usesLine(h, terms)}${ingredientsLine(r, position, from)}${sidesLine(r, from)}${support}
     </div>
     <div class="photo">${photo}</div>
   </article>`;
@@ -512,6 +520,7 @@ function render() {
   if (TITLE_NAMES_SEARCH) document.title = titleFor([state.q, ...tagList().map((t) => t.label)], HOME_TITLE);
   $('empty').hidden = true;
   $('also').hidden = true;
+  alsoAll = false;
   $('videos').hidden = true;
 
   $('narrow').hidden = true;
@@ -562,6 +571,7 @@ function render() {
   // so a page of Woks of Life results doesn't repeat the same line twenty times.
   const supported = new Set<string>();
   let group = -1;
+  sidesUsed = false;
   resultsEl.innerHTML = shown
     .map((h, n) => {
       const first = !supported.has(h.r.src.id);
@@ -589,8 +599,14 @@ function render() {
   else if (state.show === 'videos' && !videos.length) statusEl.textContent = videosMissing ? 'The videos didn’t load this time. Refresh the page to try again.' : 'No videos match all of that.';
   else if (!hits.length && videos.length) statusEl.innerHTML = `<strong>${videos.length.toLocaleString()}</strong> ${videos.length === 1 ? 'video' : 'videos'} on YouTube.`;
   else if (!hits.length) statusEl.textContent = 'Nothing matches all of that.';
-  else if (state.with.length > 1)
-    statusEl.innerHTML = `${count} ${hits.length === 1 ? 'recipe uses' : 'recipes use'} at least one of them${vids}. The ones that use the most come first.`;
+  else if (state.with.length > 1) {
+    // Lead with what was asked for: how many use every one. The looser count follows.
+    const all = hits.filter((h) => h.used.length === state.with.length).length;
+    const every = state.with.length === 2 ? 'both' : `all ${state.with.length}`;
+    statusEl.innerHTML = all
+      ? `<strong>${all.toLocaleString()}</strong> ${all === 1 ? 'recipe uses' : 'recipes use'} ${every}${vids}, of ${hits.length.toLocaleString()} that use at least one.`
+      : `None use ${every}. ${count} ${hits.length === 1 ? 'recipe uses' : 'recipes use'} at least one${vids}, the ones that use the most first.`;
+  }
   else statusEl.innerHTML = `${count} ${hits.length === 1 ? 'recipe' : 'recipes'}${vids}.`;
 
   if (state.sidesFor && hits.length && state.course === 'side')
@@ -632,6 +648,8 @@ function render() {
     moreV.hidden = videos.length <= state.shown;
     moreV.textContent = `Show ${Math.min(PAGE, videos.length - state.shown)} more of ${(videos.length - state.shown).toLocaleString()}`;
   }
+  // Nothing to share or pick from on an empty list.
+  $('share').hidden = $('lucky-results').hidden = !hits.length && !videos.length;
   renderAlso();
 }
 
@@ -894,6 +912,20 @@ function fitRow() {
 }
 addEventListener('resize', fitRow, { passive: true });
 
+// Opening a recipe's ingredients: whether people check before they leave. `toggle` doesn't
+// bubble, so it's caught on the way down. The random pick's card sits outside the list.
+for (const list of [resultsEl, $('picked')])
+  list.addEventListener(
+    'toggle',
+    (e) => {
+      const d = e.target as HTMLDetailsElement;
+      if (!d.matches?.('details.ings') || !d.open) return;
+      const key = d.dataset.ings!;
+      track('Opened Ingredients', { source: key.split(':')[0], recipe_key: key, position: Number(d.dataset.pos) || 0, opened_from: d.dataset.from || 'results' });
+    },
+    true,
+  );
+
 resultsEl.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.vrow .vnav');
   if (b) {
@@ -1074,15 +1106,20 @@ function renderKeptLine() {
   if (n) $('kept-line').innerHTML = `Or go back to <a href="/?saved=1" data-saved-view="home">your ${n === 1 ? 'saved recipe' : `${n.toLocaleString()} saved recipes`}</a>.`;
 }
 
+/** The sites to search elsewhere: three, then "More places to look" for the rest. */
+let alsoAll = false;
+const ALSO_FIRST = 3;
 function renderAlso() {
   const term = state.q || state.with.map(ingName).join(' ');
   if (!term || !data.linkOnly.length) return;
-  const links = data.linkOnly.map(
+  const sites = alsoAll ? data.linkOnly : data.linkOnly.slice(0, ALSO_FIRST);
+  const links = sites.map(
     (l) => `<a href="${esc(l.search.replace('{q}', encodeURIComponent(term)))}" data-other="${esc(l.name)}">${esc(l.name)}</a>`,
   );
   const also = $('also');
   also.hidden = false;
-  also.innerHTML = `Not here? Search ${orList(links)} for “${esc(term)}”.`;
+  const rest = data.linkOnly.length - sites.length;
+  also.innerHTML = `Not here? Search ${orList(links)} for “${esc(term)}”.${rest ? ` <button type="button" data-also-more="1">${plural(rest, 'more place', 'more places')} to look</button>` : ''}`;
 }
 
 /**
@@ -1449,12 +1486,18 @@ const keepPunct = (html: string) => html.replace(/(<button[^>]*>[^<]*<\/button>[
 function buildStart() {
   // Every line is a fresh draw on each visit: four dishes, five of the 18 most-used
   // ingredients and two creators. New this week moved to the footer (Kyle, 2026-11-16).
-  const tries: string[] = [];
-  for (const t of pickSome(TRY, TRY.length)) {
-    if (tries.length === TRY_SHOWN) break;
-    if (search({ q: t, with: [] }).length >= TRY_MIN) tries.push(`<button type="button" data-try="${esc(t)}">${esc(t)}</button>`);
+  // The dishes were drawn before the first paint (index.astro); draw again only if one of them
+  // no longer finds enough, or the line is empty.
+  const drawn = [...$('try').querySelectorAll<HTMLElement>('[data-try]')].map((b) => b.dataset.try!);
+  const enough = (t: string) => search({ q: t, with: [] }).length >= TRY_MIN;
+  if (!drawn.length || !drawn.every(enough)) {
+    const tries: string[] = [];
+    for (const t of pickSome(TRY, TRY.length)) {
+      if (tries.length === TRY_SHOWN) break;
+      if (enough(t)) tries.push(`<button type="button" data-try="${esc(t)}">${esc(t)}</button>`);
+    }
+    $('try').innerHTML = keepPunct(`Try ${orList(tries)}.`);
   }
-  $('try').innerHTML = keepPunct(`Try ${orList(tries)}.`);
   const pop = pickSome(data.popular, POPULAR_SHOWN).map((p) => `<button type="button" data-add="${p}">${esc(ingName(p))}</button>`);
   $('popular').innerHTML = keepPunct(`Or start with what you have: ${orList(pop)}.`);
   // Two creators, not all of them: the full list (with ways to support each) is on About.
@@ -2344,6 +2387,12 @@ app.addEventListener('click', (e) => {
     return;
   }
   if (el.id === 'share') return void shareSearch(el);
+  if (el.dataset.alsoMore) {
+    alsoAll = true;
+    renderAlso();
+    $('also').querySelector<HTMLAnchorElement>(`a:nth-of-type(${ALSO_FIRST + 1})`)?.focus();
+    return;
+  }
   if (el.dataset.add) addIngredient(Number(el.dataset.add), 'popular');
   else if (el.dataset.creator) addCreator(el.dataset.creator, 'home');
   else if (el.dataset.try) {

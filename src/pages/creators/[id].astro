@@ -235,9 +235,6 @@ const ownShorts = watch.shorts.length >= MIN_SHELF ? watch.shorts : [];
       }
     </section>
 
-    {ownVideos.length > 0 && <VideoShelf id="watch" title={`Watch ${c.name}`} sub="Their newest full-length videos. They play right on this page." videos={ownVideos} from="creator" hideCreator link={{ href: '/watch/', label: 'More on Watch', data: { watchLink: 'creator' } }} />}
-    {ownShorts.length > 0 && <VideoShelf id="shorts" title={`Shorts from ${c.name}`} videos={ownShorts} from="creator" hideCreator />}
-
     {
       c.picks.length > 0 && (
         <section class="picks" aria-labelledby="picks">
@@ -275,6 +272,11 @@ const ownShorts = watch.shorts.length >= MIN_SHELF ? watch.shorts : [];
         </section>
       )
     }
+
+    {/* Their recipes before their videos (usability pass, 2026-12-08): on a phone the two
+        video shelves had pushed the recipes to the fourth screen. */}
+    {ownVideos.length > 0 && <VideoShelf id="watch" title={`Watch ${c.name}`} sub="Their newest full-length videos. They play right on this page." videos={ownVideos} from="creator" hideCreator link={{ href: '/watch/', label: 'More on Watch', data: { watchLink: 'creator' } }} />}
+    {ownShorts.length > 0 && <VideoShelf id="shorts" title={`Shorts from ${c.name}`} videos={ownShorts} from="creator" hideCreator />}
 
     {
       c.videoPicks.length > 0 && ownVideos.length === 0 && (

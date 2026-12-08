@@ -47,6 +47,44 @@
   margin-top: 0;
 }
 
+/* On a phone the list of shelves, one ruled row each, put the first photo on the third
+   screen. There it is a wrapped run of links with no counts, so the shelves start sooner
+   (usability pass, 2026-12-08). Each link keeps a finger-sized height. */
+@media (max-width: 47.99rem) {
+  .discover .contents {
+    margin-top: var(--space-4);
+  }
+
+  .discover .contents h3 {
+    margin-bottom: var(--space-1);
+    font-size: var(--step-0);
+  }
+
+  .discover .contents .list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+    padding: 0;
+    border: 0;
+  }
+
+  .discover .contents .list li {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .discover .contents .list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .discover .contents .has {
+    display: none;
+  }
+}
+
 @media (min-width: 48rem) {
   .discover .contents .list {
     grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
