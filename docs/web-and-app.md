@@ -74,6 +74,13 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
+### 2026-12-08: Creators first, in the welcome and the words around the site
+
+- **Decision (Kyle):** "really emphasize the creator support side of things… leaning into the independent creator side… putting creators first."
+- **Web:** a first-visit welcome is back on the home page (kp-design's LabWelcome, once per browser): "Recipes from the people who make them", who the cooks are, that a recipe is never copied and every result opens on the cook's own site, and that each cook has a page with ways to back them; "Start cooking" and "Meet the creators" (sends "Opened Creators", `opened_from: welcome`). The home line is "Find a dish from independent cooks worth knowing." (was "…recipe sites worth trusting."), and the title, description, manifest and share card say "independent cooks". About's "What it is", the Creators page's lede, each creator page's "How to back them" and Watch's lede lead with the cooks. Creators is first in the footer.
+- **App:** later. The app's own onboarding and home line should carry the same message and the same words ("Recipes from the people who make them", "independent cooks", "never copies a recipe"); app builds run on the Mac mini, so it's a follow-up there.
+- **Same or different:** later.
+
 ### 2026-12-08: The usability pass
 
 - **Decision (Kyle):** "do all the fixes you can" from the December usability pass (Mobbin comparison and mock testing), leaving the creators-first copy and the video tabs to their own changes.

@@ -42,9 +42,14 @@ import { ADD_TO_CLAUDE, ASSISTANTS_PAGE, PRIVACY_PAGE } from '../lib/assistants'
     <section aria-labelledby="what">
       <h2 id="what">What it is</h2>
       <p>
-        I cook from a handful of sites I trust, and searching them one at a time got old.{' '}
-        <a href="/">Recipe Aha</a> looks through all of them at once, by dish, by what’s in the fridge or by who made it, and sends you to the
-        creator’s own page for the recipe.
+        <a href="/">Recipe Aha</a> searches the recipes and videos of {n(rows.length, 'independent cook')} at once: bloggers,
+        YouTubers and small shops from around the world who share their cooking for free. I cook from sites like theirs, and
+        searching them one at a time got old. Search by dish, by what’s in the fridge or by who made it.
+      </p>
+      <p>
+        It’s built to send you to them, not to stand in for them. Recipe Aha never copies a recipe or its method: every result
+        opens on the cook’s own page, where your visit counts for them, and every cook has a page with
+        <a href="/creators/">ways to back them</a>. Nobody pays to be listed, and nothing is ranked for money.
       </p>
       <p>
         Not sure what to search for? <a href="/explore/">Browse</a> has shelves of recipes picked for the week and every
@@ -62,8 +67,8 @@ import { ADD_TO_CLAUDE, ASSISTANTS_PAGE, PRIVACY_PAGE } from '../lib/assistants'
         and “from Maangchi” narrows to one creator: each becomes a tag you can remove.
       </p>
       <p>
-        Pick a cuisine from the suggestions (or type “thai food”) to see that cuisine’s recipes, with a link to explore that
-        cuisine on <a href="https://kylepace.dev/world-cuisine/">World cuisine</a>.
+        Pick a cuisine from the suggestions (or type “thai food”) to see that cuisine’s recipes, with a link to how that
+        cuisine is cooked on <a href="https://cooking.kylepace.net/">Kyle’s cooking reference</a>.
       </p>
       <p>
         After a search, the words under the box narrow it down: what to show, the course (mains, sides, soups, desserts and so on),
@@ -120,9 +125,10 @@ import { ADD_TO_CLAUDE, ASSISTANTS_PAGE, PRIVACY_PAGE } from '../lib/assistants'
     <section aria-labelledby="who">
       <h2 id="who">Where the data comes from</h2>
       <p>
-        {n(total.recipes, 'recipe')} and {n(total.videos, 'video')} from {n(rows.length, 'creator')}. Their recipes are free because
-        they put in the work. If one becomes a favorite, back them: <a href="/creators/">every creator has a page</a> with their
-        ways, from memberships to cookbooks. Book links go to Bookshop.org, which pays the author and an independent bookstore.
+        {n(total.recipes, 'recipe')} and {n(total.videos, 'video')} from {n(rows.length, 'creator')}, each one picked by hand for
+        food worth making. Their recipes are free because they put in the work. If one becomes a favorite, back them:
+        <a href="/creators/">every creator has a page</a> with their ways, from memberships to cookbooks. Book links go to
+        Bookshop.org, which pays the author and an independent bookstore.
       </p>
       {
         linkOnly.length > 0 && (
