@@ -81,6 +81,20 @@ it rather than adding a contradicting one below it.
 - **App:** later. The app's own onboarding and home line should carry the same message and the same words ("Recipes from the people who make them", "independent cooks", "never copies a recipe"); app builds run on the Mac mini, so it's a follow-up there.
 - **Same or different:** later.
 
+### 2026-12-08: The usability pass
+
+- **Decision (Kyle):** "do all the fixes you can" from the December usability pass (Mobbin comparison and mock testing), leaving the creators-first copy and the video tabs to their own changes.
+- **Web:** a result row has a closed "Ingredients" toggle listing the recipe's own ingredient names (never amounts or steps; event "Opened Ingredients"); "<Cuisine> sides to go with it" shows once per list, muted; an ingredient search's count leads with how many use them all; an empty search hides Share and names three other sites plus "more places to look"; the home page's dish ideas are drawn before the recipes load; cuisine pages lead with the cuisine's own cooks and dishes and leave roundups out of their picks; creator pages put recipes before videos; Watch search no longer counts a cook's name word that many titles use ("thai"); phone layouts are tighter above the first result.
+- **App:** later for the Ingredients toggle (same word and event; the app already has each recipe's ingredients in the index) and the one-sides-line rule. The "Best" and "Famous…" cuisine labels drop out of the index, so the app's Browse loses them by itself. The rest is web layout.
+- **How they relate:** *same* for the cuisine labels, *later* for the toggle and sides line, *web only* for the layout changes.
+
+### 2026-12-06: Videos closer to recipes, and Creators in the header
+
+- **Decision (Kyle):** videos should be "more core on the discovery page", and they are recipe videos (not "watch it get made"); the video toggle on search should be easier to use; the creators page should be easier to find. He turned down a line of videos on the home page.
+- **Web:** Browse's week of shelves ("This week") puts a shelf of recipe videos after the shelf it goes with: new recipe videos after "New this week", curry videos after the curries, soup and stew videos after the soups, quick recipe videos after the weeknight mains, holiday cooking videos after the holiday shelf, and the creator of the week's own videos after theirs (`src/lib/browse-videos.ts`); "New on Watch" under the shelves is gone. Search results have two tabs over the count, "Recipes 234" and "Videos 35", in place of the "Show" filter; Recipes has a sideways row, "Recipe videos", after the fourth recipe, with "All 35 videos" opening the Videos tab. The header of every page, and the search page after a search, says Browse, Watch and Creators; the home page's links under the box are Browse, Watch and Creators.
+- **App:** later. Its Watch view in the Browse tab is being built (decided the same day); search keeps its six videos under the recipes until then. Creators is already a tab.
+- **How they relate:** *adapted* for the header (the app has its Creators tab), *later* for the tabs and the row (same words, "Recipes", "Videos", "Recipe videos", and the same event, "Changed Results Tab").
+
 ### 2026-12-06: "American" is only for American dishes
 
 - **Decision (Kyle):** American was "a general catch all and not very accurate"; "Just fix it."
@@ -253,9 +267,9 @@ everything else: the week's shelves, cuisines, ingredients, courses, creators an
   (`/watch/shorts/`; called Quick tips for its first night) on shelves of their own. Food and cooking only, a best guess
   from titles (`scripts/watch.mjs`). A video plays in YouTube's privacy-enhanced player in a
   dialog, never by itself. Creator pages get "Watch <cook>" and "Shorts from <cook>",
-  cuisine pages "Watch <cuisine> cooking", Browse "New on Watch", and a video in search results
+  cuisine pages "Watch <cuisine> cooking", Browse "New on Watch" (video shelves among the week's shelves since 2026-12-06), and a video in search results
   opens the same player. "Shuffle Shorts" opens a random Short with Next Short and Previous
-  (arrow keys, swipe), each waiting for a tap to play. The header of every page but the search says Browse and Watch; the
+  (arrow keys, swipe), each waiting for a tap to play. The header of every page but the search says Browse and Watch (and Creators since 2026-12-06); the
   home page's links are Browse and Watch (the globe moved off the home page, and stays on
   Browse).
 - **App:** nothing yet.
@@ -281,13 +295,14 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Feature | Web | App | Notes |
 | --- | --- | --- | --- |
 | Search by dish words and ingredients | Yes | Yes | Same `search-core.mjs` |
+| A recipe's ingredient names on its result row ("Ingredients" toggle) | Yes (2026-12-08) | Not yet | See the decision log, 2026-12-08 |
 | Typo fixing, plurals, dish-first ranking | Yes | Yes | Comes with the bundle |
 | Filters: cuisine, time, sites | Yes | Yes | |
 | Filter: course | Yes | Yes | App added in 0.6.0 |
 | Vegetarian | Yes | Yes | |
 | Vegan, "no dairy" and other groups | Yes | Yes | App: Diet and Leave out in the Edit sheet |
 | Leave out an ingredient | Yes | Yes | |
-| Videos from creators' channels | Yes | Yes | Both show six under the recipes with "Show all N videos"; the app plays them in an in-app browser |
+| Videos from creators' channels | Yes | Yes | Web (2026-12-06): Recipes and Videos tabs, and a row of recipe videos after the fourth recipe. App: six under the recipes with "Show all N videos", played in an in-app browser; tabs and the row later |
 | Ways to back each creator | Yes (creator pages) | Yes (Creators tab) | Same `support` data |
 | A page per creator | Yes | Partly | App has a row per creator in Creators, not a full page |
 | Starred creators ranked first | No | Yes | App only for now: stars live on the device |
@@ -313,7 +328,7 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Assistants (MCP) | Yes | No | Web only: it's a server |
 | Recipes for a shopping list (`/api/with`) | Yes | No | Web only: used by the Grocery Deals app |
 | Send feedback (email to Kyle) | Yes (footer) | Yes (Settings) | Same words, "Send feedback", and the same event, "Opened Feedback Link" (`opened_from`: welcome, footer, settings). Added 2026-11-23 |
-| Watch: cooking videos and Shorts, playing in the page | Yes (`/watch/`, `/watch/shorts/`, shelves on creator, cuisine and Browse pages; search, topics and "See all" since 2026-12-04) | No | Added 2026-12-03 |
+| Watch: cooking videos and Shorts, playing in the page | Yes (`/watch/`, `/watch/shorts/`, shelves on creator and cuisine pages, and among Browse's week of shelves since 2026-12-06; search, topics and "See all" since 2026-12-04) | No | Added 2026-12-03 |
 | About (what finDish is) | Yes (the About page, linked from the footer; the short "About this site" dialog was removed 2026-11-26) | Yes (Settings has an About section) | Web only: the page. |
 
 **Search terms (2026-11-26, web only so far):** the web's "Searched Recipes" now carries `term_kind`, `term`, `ingredient_ids`, `creator_ids`, `cuisine`, `course` and `diet`, all values from finDish's own lists (`src/lib/known-term.mjs`), never typed text. The app should send the same properties with the same rule before the two are compared in one chart.

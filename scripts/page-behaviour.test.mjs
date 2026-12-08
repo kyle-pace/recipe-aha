@@ -218,7 +218,7 @@ check('Surprise me is a die in the box on the home page, named for screen reader
   await phone.context().close();
   const wide = await open('/', { width: 1280, height: 800 });
   assert.ok((await wide.locator('.dice-words').boundingBox()).width > 40);
-  assert.deepEqual(await wide.locator('.home-actions a').allTextContents(), ['Browse', 'Watch']);
+  assert.deepEqual(await wide.locator('.home-actions a').allTextContents(), ['Browse', 'Watch', 'Creators']);
   await wide.context().close();
 });
 
@@ -423,4 +423,75 @@ check('Watch: "More shelves" adds shelves, "Different shelves" draws again, and 
   assert.equal(again.dupes, 0);
   assert.equal(new Set(again.names).size, again.names.length, 'a shelf shows once');
   await page.context().close();
+});
+
+// 2026-12-06: Recipes and Videos are tabs over the count (the Show filter is gone); with
+// recipes, a row of recipe videos sits after the fourth; the header has Creators.
+check('search: Recipes and Videos tabs with counts, a row of recipe videos, and Creators in the header', async () => {
+  const page = await open('/?q=chicken+curry', { width: 1280, height: 900 });
+  const tabs = await page.evaluate(() => [...document.querySelectorAll('[data-kind-tab]')].map((b) => [b.textContent.replace(/\s+/g, ' ').trim(), b.getAttribute('aria-pressed')]));
+  assert.match(tabs[0][0], /^Recipes \d/);
+  assert.match(tabs[1][0], /^Videos \d/);
+  assert.deepEqual(tabs.map((t) => t[1]), ['true', 'false']);
+  assert.equal(await page.locator('#f-show-btn').count(), 0, 'the Show filter is gone');
+  // The row comes after the fourth recipe, and its cards open the player.
+  const after = await page.evaluate(() => [...document.querySelectorAll('#results > li')].findIndex((li) => li.classList.contains('vrow-item')));
+  assert.equal(after, 4);
+  assert.ok((await page.locator('.vrow .vcard').count()) > 0);
+  assert.equal(await page.locator('#videos').isVisible(), false);
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.top-nav a')].map((a) => a.textContent)), ['Browse', 'Watch', 'Creators']);
+  await page.click('[data-kind-tab="videos"]');
+  assert.match(await page.evaluate(() => location.search), /show=videos/);
+  assert.equal(await page.locator('#results > li').count(), 0);
+  assert.ok((await page.locator('#video-results li').count()) > 0);
+  await page.goBack();
+  await page.waitForFunction(() => !location.search.includes('show='));
+  assert.ok((await page.locator('.vrow').count()) === 1);
+  await page.context().close();
+});
+
+check('Browse has recipe video shelves among its recipe shelves, and Creators in the header', async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await context.newPage();
+  await page.route((url) => url.hostname !== '127.0.0.1', (route) => route.abort());
+  await page.goto(origin + '/explore/');
+  const order = await page.evaluate(() => [...document.querySelectorAll('#shelves .shelf-of, #shelves .shelf-videos')].map((s) => s.id));
+  assert.ok(order.includes('v-new'), 'new recipe videos');
+  assert.equal(order[order.indexOf('new') + 1], 'v-new', 'right after the new recipes');
+  assert.ok(await page.locator('a[href="#v-new"]').count(), 'listed under "On the shelves"');
+  assert.equal(await page.locator('.site-head a[data-head="creators"]').count(), 1);
+  await context.close();
+});
+
+// 2026-12-08, the usability pass: the dish ideas are there before the recipes load, the sides
+// line shows once, a row's ingredients open in place, the ingredient count leads with "both",
+// and an empty search offers three other sites (and a button for the rest), no Share.
+check('usability pass: ideas before load, one sides line, ingredients in place, a short empty state', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.route((url) => url.hostname !== '127.0.0.1', (route) => route.abort());
+  // Hold the recipes back: the ideas line is already drawn.
+  await page.route('**/i/recipes.*', () => {});
+  await page.goto(origin + '/');
+  assert.equal(await page.locator('#try [data-try]').count(), 4);
+  await context.close();
+
+  const p = await open('/?q=chicken');
+  assert.ok((await p.locator('#results .sides').count()) <= 1, 'at most one sides line');
+  const ings = p.locator('#results details.ings').first();
+  assert.equal(await ings.locator('p').isVisible(), false);
+  await ings.locator('summary').click();
+  assert.match(await ings.locator('p').textContent(), /plus pantry basics\. Amounts and steps are on /);
+
+  await p.goto(origin + '/?with=tofu,ginger');
+  await p.waitForSelector('#app[data-state="ready"]');
+  assert.match(await p.locator('#status').textContent(), /^\d[\d,]* recipes use both, of [\d,]+ that use at least one\./);
+
+  await p.goto(origin + '/?q=xyzzy+plugh');
+  await p.waitForSelector('#app[data-state="ready"]');
+  assert.equal(await p.locator('#share').isVisible(), false, 'nothing to share');
+  assert.equal(await p.locator('#also a').count(), 3);
+  await p.click('#also [data-also-more]');
+  assert.ok((await p.locator('#also a').count()) > 3);
+  await p.context().close();
 });

@@ -442,8 +442,18 @@
 
 /* Shelves or results: the inline script at the top of the page picks before it paints. */
 [data-mode='results'] .w-shelves,
-[data-mode='results'] .watch-tabs {
+[data-mode='results'] .watch-tabs,
+[data-mode='results'] header .lede {
   display: none;
+}
+
+/* On a phone the topic line pushed the first result below the first screen; with results up it
+   goes (the box is still there, and Back brings the shelves and topics). Usability pass,
+   2026-12-08. */
+@media (max-width: 40rem) {
+  [data-mode='results'] .w-topics {
+    display: none;
+  }
 }
 
 [data-mode='results'] #w-results[hidden] {

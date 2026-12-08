@@ -12,8 +12,6 @@ import LabLayout from 'kp-design/layouts/LabLayout.astro';
 import { SITE, EXPLORE_LISTED } from '../../lib/site';
 import SiteHead from '../../components/SiteHead.astro';
 import DiscoverShelves from '../../components/DiscoverShelves.astro';
-import VideoShelf from '../../components/VideoShelf.astro';
-import { newest } from '../../lib/watch';
 import '../../styles/watch.css';
 import { n, CREATORS } from '../../lib/creators';
 import { CUISINES, COURSES, INGREDIENTS, nested, type Browse } from '../../lib/browse';
@@ -58,7 +56,7 @@ const groups: { id: string; name: string; kind: string; items: Item[]; turns: bo
   lab={{ name: 'the search', href: '/' }}
   about="/about/"
   title="Browse this week’s recipes, cuisines and ingredients: Recipe Aha"
-  description={`Recipes picked for this week, then ${CUISINES.length} cuisines and ${INGREDIENTS.length} ingredients to browse. Every recipe opens on its creator’s own site.`}
+  description={`Recipes and recipe videos picked for this week, then ${CUISINES.length} cuisines and ${INGREDIENTS.length} ingredients to browse. Every recipe opens on its creator’s own site.`}
   image="/explore/share.png"
   imageAlt="A dark globe with countries colored by continent and thin routes arcing between them."
   themeColor={{ light: '#fbf5ec', dark: '#1d1714' }}
@@ -73,8 +71,6 @@ const groups: { id: string; name: string; kind: string; items: Item[]; turns: bo
     </header>
 
     <DiscoverShelves />
-
-    <VideoShelf id="watch" title="New on Watch" sub="Full-length cooking videos from the cooks here." videos={newest(10)} from="browse" link={{ href: '/watch/', label: 'Go to Watch', data: { watchLink: 'browse' } }} />
 
     <section class="creators-page browse explore-browse" id="browse" aria-labelledby="browse-h">
       <h2 id="browse-h" class="shelves-h">Cuisines, ingredients and courses</h2>
