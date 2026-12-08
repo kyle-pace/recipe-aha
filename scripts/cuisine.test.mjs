@@ -93,3 +93,28 @@ test('broad labels are not cuisines: the name, the dish or a fitting site defaul
   assert.equal(cuisineOf('Central Asian, Kazakh, Russian, Uzbek', '', 'Manti'), 'Kazakh');
   assert.equal(cuisineOf('Central Asian', '', 'Samsa'), '', 'a broad label alone');
 });
+
+test('"American" never decides alone: the dish does, else no cuisine', () => {
+  // 2026-12-06 (Kyle: "a general catch all"): recipe plugins label everything American.
+  assert.equal(cuisineOf('American', '', 'Greek Chicken Bowls'), 'Greek'); // Half Baked Harvest
+  assert.equal(cuisineOf('American', '', 'Instant Pot Sticky Korean Chicken'), 'Korean'); // the name, anywhere in it
+  assert.equal(cuisineOf('American', '', 'Chicken Katsu'), 'Japanese'); // a dish that belongs to one place
+  assert.equal(cuisineOf('American', '', 'Banana Muffins'), ''); // nothing to go on: none, not a guess
+  assert.equal(cuisineOf('American', '', 'Baked Sweet Potato'), ''); // Rasa Malaysia's "anything Western"
+  assert.equal(cuisineOf('American, Italian', '', 'Butternut Squash Lasagna'), 'Italian'); // the other label stands
+  assert.equal(cuisineOf('American', 'Mexican', 'Overloaded Double Baked Mexican Potatoes'), 'Mexican');
+  assert.equal(cuisineOf('American', '', 'Chocolate Chip Pancakes with Mexican Chocolate'), 'American'); // an ingredient, not the dish
+  assert.equal(cuisineOf('American', '', 'French Fry Cheese Pizza'), '');
+  assert.equal(cuisineOf('American', '', 'Lemon Butter Chicken Piccata'), ''); // not the Indian dish
+});
+
+test('an American dish goes to its sub-cuisine where one fits, else American', () => {
+  assert.equal(cuisineOf('American', '', "Mrs. Mooney's Secret Gumbo"), 'Cajun');
+  assert.equal(cuisineOf('American', '', 'Skillet Green Chile Chicken Fajitas'), 'Tex-Mex');
+  assert.equal(cuisineOf('American', '', 'Hawaiian Spam and Egg Musubi'), 'Hawaiian');
+  assert.equal(cuisineOf('American', '', 'Biscuits and Gravy Recipe'), 'Southern');
+  assert.equal(cuisineOf('American', '', 'Beef Salisbury Steak Recipe'), 'American');
+  assert.equal(cuisineOf('American', '', 'Easy Brownies'), 'American');
+  assert.equal(cuisineOf('American', '', 'Strawberry Poke Cake'), 'American'); // poke cake isn't Hawaiian poke
+  assert.equal(cuisineOf('American', '', 'American Goulash'), 'American');
+});
