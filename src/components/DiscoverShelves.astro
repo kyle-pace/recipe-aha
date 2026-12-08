@@ -18,11 +18,17 @@ import '../styles/discover.css';
 
 const { shelves } = DISCOVER;
 const videoShelf = (s: (typeof shelves)[number]) => videosAfter(s.id, s.creator ? { id: s.creator, name: s.rows[0]?.creator || '' } : undefined);
+// A week when the cooks published too few recipes for "New this week" (it goes by the date
+// each site gives) still leads with the newest recipe videos.
+const lead = shelves.some((s) => s.id === 'new') ? null : videosAfter('new');
 // The contents list: each recipe shelf, then its videos.
-const contents = shelves.flatMap((s) => {
-  const v = videoShelf(s);
-  return [{ id: s.id, title: s.title, has: n(s.count, 'recipe') }, ...(v ? [{ id: v.id, title: v.title, has: n(v.seeAll.count, 'video') }] : [])];
-});
+const contents = [
+  ...(lead ? [{ id: lead.id, title: lead.title, has: n(lead.seeAll.count, 'video') }] : []),
+  ...shelves.flatMap((s) => {
+    const v = videoShelf(s);
+    return [{ id: s.id, title: s.title, has: n(s.count, 'recipe') }, ...(v ? [{ id: v.id, title: v.title, has: n(v.seeAll.count, 'video') }] : [])];
+  }),
+];
 ---
 
 <section class="creators-page browse discover" id="shelves" data-page="discover" aria-labelledby="shelves-h">
@@ -44,6 +50,12 @@ const contents = shelves.flatMap((s) => {
         }
       </ul>
     </nav>
+
+    {lead && (
+      <div class="shelf-videos" id={lead.id}>
+        <VideoShelf {...lead} level={3} from="browse" />
+      </div>
+    )}
 
     {
       shelves.map((s) => (

@@ -74,6 +74,13 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
+### 2026-12-08: "New this week" is what the cooks published this week
+
+- **Decision (Kyle):** "the new this week section should only be recipes actually published this week not new ones from the crawl". Until now it was what the crawler first found that week, so a newly added creator's back catalogue filled it.
+- **Web:** the index's `fresh` is the recipes whose site dates them in the six days up to the latest crawl (the recipe's `datePublished` and the like, a feed's `pubDate`); a site that gives no date is never in it. The count line says "N recipes published this week, up to <day>". Browse's shelf reads "What the cooks published this week." and, in a week with too few for it, "New recipe videos" leads the shelves instead.
+- **App:** nothing to change: it reads `fresh` from `index.json` for its Browse shelf, shortcut and filter, so it shows the same recipes from the next build. Its wording ("New this week") still fits.
+- **How they relate:** *same*.
+
 ### 2026-12-08: The app's usability pass: save from results, a count line, creator pages, a welcome
 
 - **Decision (Kyle):** after a Mobbin pass and mock user tests on the app, "Let's do all the fixes you can". Report: the Claude Doc "Recipe Aha! iPhone app usability pass, December 2026".

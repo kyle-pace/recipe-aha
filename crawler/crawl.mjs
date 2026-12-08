@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { robotsForNames } from './lib/robots.mjs';
 import { onSite, readSitemaps, shortSitemap } from './lib/sitemap.mjs';
 import { extractRecipe } from './lib/extract.mjs';
+import { needsDate, DATE_REFETCH_LIMIT } from './lib/published.mjs';
 import { parseFeed } from './lib/feed.mjs';
 import { recipeFromPost } from './lib/post.mjs';
 import { fetchChannelVideos } from './lib/youtube.mjs';
@@ -145,6 +146,17 @@ async function crawlSite(src) {
     else if (lastmod && (!seen.m || lastmod > seen.m)) todo.push({ u, lastmod });
     else if (!lastmod && daysSince(seen.f) > REFETCH_WITHOUT_LASTMOD_DAYS) todo.push({ u, lastmod });
   }
+  // Recipes found lately, before the crawler read publish dates, are read once more for theirs
+  // (lib/published.mjs), so "New this week" doesn't miss what was published this week.
+  const queued = new Set(todo.map((x) => x.u));
+  const undated = [];
+  for (const [u, recipe] of recipes) {
+    const lastmod = inSitemap.get(u);
+    if (!queued.has(u) && inSitemap.has(u) && robots.allowed(u) && needsDate(recipe, lastmod, today)) undated.push({ u, lastmod });
+  }
+  undated.sort((a, b) => String(b.lastmod || '').localeCompare(String(a.lastmod || '')));
+  if (undated.length) log(`${undated.length} recent recipes without a publish date; reading up to ${DATE_REFETCH_LIMIT} again`);
+  todo.push(...undated.slice(0, DATE_REFETCH_LIMIT));
   todo.sort((a, b) => String(b.lastmod || '').localeCompare(String(a.lastmod || '')));
   out.waiting = todo.length;
   log(`${todo.length} new or changed; fetching ${Math.min(todo.length, limit)}`);
@@ -194,7 +206,7 @@ async function crawlSite(src) {
       state[u] = { m: lastmod, r: 0, f: today };
       continue;
     }
-    const recipe = extractRecipe(res.text, u, { format: src.format, defaultCuisine: src.default_cuisine, nameSplit: src.name_split });
+    const recipe = extractRecipe(res.text, u, { format: src.format, defaultCuisine: src.default_cuisine, nameSplit: src.name_split, today });
     if (recipe?.img && src.mirror) recipe.img = onSite(recipe.img, src.mirror, src.site);
     state[u] = { m: lastmod, r: recipe ? 1 : 0, f: today };
     if (!recipe) {
@@ -206,6 +218,7 @@ async function crawlSite(src) {
     else out.added++;
     // a: the day we first found it, kept across refetches, for "New this week".
     recipe.a = recipes.get(u)?.a || today;
+    if (recipe.p) out.dated = (out.dated || 0) + 1;
     recipes.set(u, recipe);
   }
 
@@ -267,6 +280,9 @@ async function crawlFeed(src) {
     if (recipes.has(post.link)) out.updated++;
     else out.added++;
     recipe.a = recipes.get(post.link)?.a || today;
+    // p: the feed's own date for the post (pubDate), for "New this week".
+    recipe.p = post.date || '';
+    if (recipe.p) out.dated = (out.dated || 0) + 1;
     recipes.set(post.link, recipe);
     fresh.push(recipe);
   }

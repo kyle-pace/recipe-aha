@@ -57,7 +57,7 @@ export function toolsFor(ready) {
     cuisine: { type: 'string', enum: index.cuisines.map(([c]) => c), description: 'A cuisine the index has. Many recipes have no cuisine and are left out when one is set.' },
     max_minutes: { type: 'integer', minimum: 5, maximum: 600, description: 'Only recipes ready in at most this many minutes. Recipes with no time are left out.' },
     creator: { type: 'string', description: `Only one creator, by name, when the person asks for one. The creators here: ${creators.join(', ')}. "Videos only" creators have YouTube videos here and no written recipes.` },
-    new_only: { type: 'boolean', description: 'Only recipes found in the last week ("what\'s new").' },
+    new_only: { type: 'boolean', description: 'Only recipes published in the last week ("what\'s new").' },
     show: { type: 'string', enum: SHOW, description: "Only written recipes ('recipes') or only YouTube videos ('videos'). Leave out for both." },
   };
   tools = [
@@ -367,7 +367,7 @@ function dropped(ready, input, query) {
   }
   const unknown = (Array.isArray(input?.ingredients) ? input.ingredients : []).filter((i) => typeof i === 'string' && ingredientFor(ready, i) == null && !ingredientsIn(ready, i).found.length);
   if (unknown.length) notes.push(`Not ingredients the index knows by that name: ${unknown.join(', ').slice(0, 120)}. They were searched as words in names instead.`);
-  if (input?.new_only === true && !p.get('new')) notes.push('Nothing new was found this week, so this is not limited to new recipes.');
+  if (input?.new_only === true && !p.get('new')) notes.push('Nothing was published this week, so this is not limited to new recipes.');
   if (notes.length) out.notes = notes;
   return out;
 }

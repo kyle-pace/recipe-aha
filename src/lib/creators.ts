@@ -46,7 +46,7 @@ export type Creator = {
   buy: SupportLink[];
   follow: SupportLink[];
   picks: Pick[];
-  /** Their recipes the latest crawl's week found (the index's `fresh`), newest first. Often none. */
+  /** Their recipes published this week (the index's `fresh`), newest first. Often none. */
   fresh: Pick[];
   videoPicks: VideoPick[];
 };
@@ -98,7 +98,6 @@ function build(): Creator[] {
     counts.set(id, m);
   };
   const rows = new Map<string, any[]>();
-  const isFresh = new Set<any>((index.fresh || []).map((i: number) => index.recipes[i]));
   for (const r of index.recipes) {
     const id = index.sources[r[0]].id;
     bump(id, r[4]);
@@ -135,11 +134,8 @@ function build(): Creator[] {
       .sort((a, b) => (b[9] || 0) - (a[9] || 0) || Number(!!b[7]) - Number(!!a[7]) || String(b[11] || '').localeCompare(String(a[11] || '')))
       .slice(0, 8)
       .map(pick);
-    // What the latest crawl's week found from them, newest first: their page leads with it.
-    c.fresh = (rows.get(c.id) || [])
-      .filter((r) => isFresh.has(r))
-      .sort((a, b) => String(b[11] || '').localeCompare(String(a[11] || '')))
-      .map(pick);
+    // What they published this week, newest first (the index's own order): their page leads with it.
+    c.fresh = (index.fresh || []).map((i: number) => index.recipes[i]).filter((r: any) => index.sources[r[0]].id === c.id).map(pick);
     // With no recipes here (a channel alone, or a site on hold), their newest videos instead.
     if (!c.recipes)
       c.videoPicks = (vids.get(c.id) || [])

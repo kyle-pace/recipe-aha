@@ -30,6 +30,7 @@ import { KINDS, supportKind } from './support.mjs';
 import { dishPhrases } from './phrases.mjs';
 import { allowedHosts, heldBack, heldBackNote, photoHost, secure } from './photo-hosts.mjs';
 import { buildWatch, buildCatalog, specialistCuisine } from './watch.mjs';
+import { freshRows, dateCoverage } from './fresh.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'public/index.json');
@@ -78,6 +79,8 @@ const ing = []; // [id, name, recipeCount, parent positions, ...other names]
 const cuisineCount = new Map();
 const courseCount = new Map();
 const recipes = [];
+const published = new Map(); // row -> the day its site says it was published ('' for none)
+const dateSeen = new Map(); // source name -> { looked, dated }, for the build log
 const seenName = new Map(); // "<source>|<name>" -> position in recipes, to fold twins
 let folded = 0;
 const leftOut = {};
@@ -178,6 +181,14 @@ for (const s of sources.recipes) {
     // Position 12, the flags, is left off when there are none.
     const row = [srcIdx, name, url, minutes(r.t), cuisine, pos, own, img, kw.join(' · '), popularity[`${s.id}:${url}`] || 0, course, r.a || ''];
     if (flags) row.push(flags);
+    // The day the site says it was published, for "New this week" (scripts/fresh.mjs). Kept
+    // beside the row, not in it: the index doesn't carry it.
+    published.set(row, r.p || '');
+    if (r.p !== undefined) {
+      const seen = dateSeen.get(s.name) || dateSeen.set(s.name, { looked: 0, dated: 0 }).get(s.name);
+      seen.looked++;
+      if (r.p) seen.dated++;
+    }
     // A site that posts a dish twice under one name (a "v2" page beside the old one) shows
     // once: the one opened more, then the one with a photo, then the one found last.
     const twin = seenName.get(`${srcIdx}|${name.toLowerCase()}`);
@@ -285,17 +296,14 @@ const diet = {
   vegan: ing.map((_, p) => p).filter((p) => flagOf[p] & (VEGETARIAN | 4 | 8 | 16)),
 };
 
-// "New this week": recipes the latest crawl's week found, leaving out a creator's first
-// crawl (adding a whole site isn't news about its recipes, and would flood the list).
+// "New this week": recipes their cook published in the week up to the latest crawl, by the
+// site's own date (scripts/fresh.mjs). A site that gives no date is left out, never guessed.
 const crawled = (status.run || '').slice(0, 10);
-const weekStart = crawled ? new Date(Date.parse(crawled) - 6 * 864e5).toISOString().slice(0, 10) : '';
-const firstSeen = new Map();
-for (const r of recipes) if (r[11] && (!firstSeen.has(r[0]) || r[11] < firstSeen.get(r[0]))) firstSeen.set(r[0], r[11]);
-const fresh = recipes
-  .map((r, i) => [r, i])
-  .filter(([r]) => weekStart && r[11] >= weekStart && r[11] > firstSeen.get(r[0]))
-  .sort(([a], [b]) => b[11].localeCompare(a[11]) || Number(!!b[7]) - Number(!!a[7]))
-  .map(([, i]) => i);
+const fresh = freshRows(recipes.map((r, i) => ({ i, p: published.get(r) || '', photo: !!r[7] })), crawled);
+{
+  const { checked, undated } = dateCoverage(dateSeen);
+  if (checked.length) console.log(`Publish dates: ${checked.length - undated.length} of ${checked.length} sites read so far give one${undated.length ? `; none from ${undated.join(', ')}, so nothing of theirs is ever "new this week"` : ''}`);
+}
 const courses = COURSES.filter(([id]) => courseCount.get(id)).map(([id, label]) => [id, label, courseCount.get(id)]);
 
 const cuisines = [...cuisineCount].filter(([, n]) => n >= 5).sort((a, b) => b[1] - a[1]);
