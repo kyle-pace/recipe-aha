@@ -21,6 +21,7 @@ import '../styles/watch.css';
 // first paint and nothing moves when the index arrives (search.ts writes the same words).
 import indexJson from '../../public/index.json';
 import { prepare } from '../lib/search-core.mjs';
+import { CREATORS } from '../lib/creators';
 
 const index: any = indexJson;
 const count = (n: number, one: string) => `${n.toLocaleString('en-US')} ${n === 1 ? one : one + 's'}`;
@@ -28,9 +29,26 @@ const creators = prepare(index).creators;
 // It starts with "Find a dish" so the name's two words are spelled out next to it, here and
 // in the snippet search engines show (Kyle, 2026-11-22).
 // The home page's one line. No totals: those are on the About page (Kyle, 2026-11-26).
-// "Recipe sites worth trusting", not "independent cooks", since the same day: the sources
-// include a shop (The Mala Market) and a company (King Arthur Baking), and brands may follow.
-const fromLine = 'Find a dish from recipe sites worth trusting.';
+// Creators first (Kyle, 2026-12-08: "really leaning into the independent creator side of
+// things, what sets our site apart"): "independent cooks" again, after a spell of "recipe
+// sites worth trusting" (2026-11-26 to 2026-12-08). Every crawled source is a person or a
+// small shop; King Arthur Baking and Serious Eats are only links to their own search.
+const fromLine = 'Find a dish from independent cooks worth knowing.';
+// The first-visit welcome (kp-design's LabWelcome, once per browser, never to bots): who
+// the recipes come from and why every result opens on their own site. It was taken out on
+// 2026-11-26 and came back on 2026-12-08 to carry that message. "Meet the creators" sends
+// "Opened Creators" with opened_from: welcome.
+const welcome = {
+  name: 'Recipe Aha!',
+  heading: 'Recipes from the people who make them',
+  text: [
+    `Recipe Aha! searches ${CREATORS.length} independent cooks at once: bloggers, YouTubers and small shops from around the world who share their cooking for free.`,
+    'It never copies a recipe. Every result opens on the cook’s own site, so the visit and the credit go to the person who did the work.',
+    'Found someone you love? Each cook has a page with ways to back them, from memberships to their cookbooks.',
+  ],
+  closeLabel: 'Start cooking',
+  aboutLabel: 'Meet the creators',
+};
 // Creator names by id, for the tags a link to a search shows before the index has loaded.
 const shelfNames = JSON.stringify(Object.fromEntries(DISCOVER.shelves.map((x) => [x.id, x.title[0].toLowerCase() + x.title.slice(1)])));
 const creatorNames = JSON.stringify(Object.fromEntries(creators.map((c: { id: string; name: string }) => [c.id, c.name])));
@@ -50,11 +68,12 @@ const FILTERS = [
   site={SITE}
   bar={false}
   lab={{ name: 'the search', href: '/' }}
-  about="/about/"
-  title="Recipe Aha!: find a dish from recipe sites worth trusting"
-  description="Find a dish from The Woks of Life, Hot Thai Kitchen, Smitten Kitchen and more at once, by dish, by what you have or by creator. Every recipe opens on its own site."
+  about="/creators/"
+  welcome={welcome}
+  title="Recipe Aha!: find a dish from independent cooks worth knowing"
+  description={`Search ${CREATORS.length} independent cooks at once, from The Woks of Life and Hot Thai Kitchen to Smitten Kitchen. Every recipe opens on the cook’s own site, with ways to back them.`}
   image="/og.png"
-  imageAlt="Recipe Aha: a search box holding ginger and tofu. Recipes from The Woks of Life, Hot Thai Kitchen, Smitten Kitchen and more."
+  imageAlt="Recipe Aha: a search box holding ginger and tofu. Recipes from The Woks of Life, Hot Thai Kitchen and more independent cooks."
   themeColor={{ light: '#fbf5ec', dark: '#1d1714' }}
 >
   <!-- Verifies findish.now in Google Search Console (2026-11-16). Keep it while findish.now is a property there. -->
@@ -68,7 +87,7 @@ const FILTERS = [
     name: 'Recipe Aha!',
     alternateName: ['Recipe Aha', 'RecipeAha', 'finDish', 'Findish'],
     url: 'https://recipeaha.com/',
-    description: 'One search box across hand-picked recipe sites worth trusting. Every result opens on the creator’s own site.',
+    description: 'One search box across hand-picked independent cooks. Every result opens on the cook’s own site, with ways to back them.',
     potentialAction: { '@type': 'SearchAction', target: 'https://recipeaha.com/?q={search_term_string}', 'query-input': 'required name=search_term_string' },
     publisher: { '@type': 'Person', '@id': 'https://kylepace.net/#kyle', name: 'Kyle Pace', url: 'https://kylepace.net/' },
   })} />
@@ -325,6 +344,9 @@ const FILTERS = [
 
   <script>
     import '../scripts/search.ts';
+    import { track } from 'kp-design/analytics';
+    // The first-visit welcome's "Meet the creators" (the dialog is kp-design's LabWelcome).
+    document.querySelector('.lab-welcome a[href="/creators/"]')?.addEventListener('click', () => track('Opened Creators', { opened_from: 'welcome' }));
   </script>
 </LabLayout>
 

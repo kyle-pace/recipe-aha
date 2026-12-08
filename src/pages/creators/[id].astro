@@ -151,6 +151,15 @@ const ownShorts = watch.shorts.length >= MIN_SHELF ? watch.shorts : [];
     <section class="back" aria-labelledby="back">
       <h2 id="back">How to back them</h2>
       {
+        backs && (
+          <p class="why">
+            {c.recipes
+              ? 'Every recipe of theirs on Recipe Aha opens on their own site, so the visit is theirs. To do more:'
+              : 'Their videos play here through YouTube, so every view counts for them. To do more:'}
+          </p>
+        )
+      }
+      {
         !backs && (
           <p class="why">
             Nothing listed yet. Cooking from <a href={c.url} data-support={c.id} data-kind="site">their own site</a> is still the best thanks: it’s

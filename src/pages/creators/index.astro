@@ -28,8 +28,8 @@ const cooks = (c: (typeof CREATORS)[number]) =>
   bar={false}
   lab={{ name: 'the search', href: '/' }}
   about="/about/"
-  title="Creators: the people behind Recipe Aha’s recipes"
-  description={`All ${CREATORS.length} creators whose recipes and videos Recipe Aha searches, grouped by cuisine, each with ways to back them: memberships, cookbooks and more.`}
+  title="Creators: the independent cooks behind Recipe Aha’s recipes"
+  description={`All ${CREATORS.length} independent cooks whose recipes and videos Recipe Aha searches, grouped by where their food is from, each with ways to back them: memberships, cookbooks and more.`}
   image="/og-creators.png"
   imageAlt="Recipe Aha creators: the people behind the recipes, and how to back them."
   themeColor={{ light: '#fbf5ec', dark: '#1d1714' }}
@@ -52,8 +52,8 @@ const cooks = (c: (typeof CREATORS)[number]) =>
   <article class="creators-page" data-page="creators">
     <h1>Creators</h1>
     <p class="lede">
-      {n(totals.recipes, 'recipe')} and {n(totals.videos, 'video')} from {n(CREATORS.length, 'creator')}. Their recipes are free because they put
-      in the work; each page has their ways to back them.
+      Every recipe and video on Recipe Aha comes from one of these {n(CREATORS.length, 'independent cook')}. Their {n(totals.recipes, 'recipe')} and {n(totals.videos, 'video')} are free because they put in the work, so each page here
+      has their ways to back them.
     </p>
 
     <div class="filter">
