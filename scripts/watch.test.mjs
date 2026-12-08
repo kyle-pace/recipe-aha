@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { buildWatch, cleanTitle, notCooking, HIDE, PER_CHANNEL } from './watch.mjs';
+import { buildWatch, cleanTitle, notCooking, HIDE, PER_CHANNEL, channelUrl } from './watch.mjs';
 
 test('cooking videos pass; trailers, vlogs, Q&As, podcasts, promos and greetings do not', () => {
   for (const t of ['How to Make Any Thai Curry Like A Pro', 'Restaurant Quality Mapo Tofu!', 'Multipurpose Onion Chutney | Travel Friendly', 'How to Make the Best Greek Tsoureki Easter Bread (all of your questions answered!)', 'The Easiest Noodle Soup You\'ll Ever Make'])
@@ -52,6 +52,20 @@ test('watch.json keeps each channel\'s newest cooking uploads, Shorts apart, new
   assert.deepEqual(w.videos.map((v) => v[2]), ['bbbbbbbbbb1', 'aaaaaaaaaa1']);
   assert.deepEqual(w.shorts, [[0, 'Quick tip', 'aaaaaaaaaa3', '2026-11-03']]);
   assert.deepEqual(w.left, { trailer: 1 });
+});
+
+test("a channel's YouTube address rides along for the Shorts viewer, and nothing else does", () => {
+  const w = buildWatch(
+    [
+      { id: 'a', name: 'A', url: 'https://www.youtube.com/@Thewoksoflife1' },
+      { id: 'b', name: 'B', url: 'javascript:alert(1)' },
+      { id: 'c', name: 'C', url: 'https://example.com/@c' },
+    ],
+    () => [],
+  );
+  assert.deepEqual(w.channels.map((c) => c.url), ['https://www.youtube.com/@Thewoksoflife1', undefined, undefined]);
+  assert.equal(channelUrl('https://youtube.com/channel/UC123'), 'https://youtube.com/channel/UC123');
+  assert.equal(channelUrl('https://www.youtube.com/@a"onclick=x'), '');
 });
 
 test('a channel is capped at its newest few', () => {

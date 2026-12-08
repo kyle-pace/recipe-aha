@@ -276,7 +276,7 @@
 }
 
 /* Shuffle (2026-12-03): the Shorts page's one ink button, square-shouldered like the search
-   button, and the Next and Previous steps under a Short in the player. */
+   button. Next and Previous now live in the Shorts viewer, below. */
 .shuffle-row {
   display: flex;
   flex-wrap: wrap;
@@ -306,51 +306,6 @@
 
 .vshelf-ctl .shuffle-link {
   font-weight: 700;
-}
-
-.player .steps {
-  display: flex;
-  gap: var(--space-3);
-  margin: 0 0 var(--space-4);
-}
-
-/* "Previous" and "Next Short" are for Shorts only: the script hides them for a full-length
-   video, and display: flex above would otherwise win over [hidden]. */
-.player .steps[hidden] {
-  display: none;
-}
-
-.player .steps button {
-  flex: 1;
-  min-block-size: 3rem;
-  border: 1.5px solid var(--field-rule);
-  border-radius: 0.5rem;
-  background: var(--bg-raised);
-  color: var(--ink);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.player .steps .next {
-  flex: 2;
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--bg);
-}
-
-.player .steps .next:hover {
-  background: var(--accent-ink);
-  border-color: var(--accent-ink);
-}
-
-.player .steps button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.player.tall .frame {
-  max-block-size: calc(100dvh - 17rem);
 }
 
 /*
@@ -752,4 +707,207 @@
 /* A video already on a shelf higher up the page (the inline script in watch/index.astro). */
 .vshelf li[data-dupe] {
   display: none;
+}
+
+/*
+  The Shorts viewer (2026-12-08, design/PLAN.md, "Shorts viewer"): one Short to a screen,
+  full screen, on the dark theater ground whatever the page's mode, so the picture is the
+  brightest thing. Slides snap; the credit sits under the video (never over it, where
+  YouTube's own controls are). The bold thing is the cook's name, large, in warm off-white.
+*/
+html.reel-open {
+  overflow: hidden;
+}
+
+.reel {
+  --reel-bg: #1d1714;
+  --reel-ink: #f1e6df;
+  --reel-muted: #c9b7ae;
+  --reel-link: #ff8a70;
+  --reel-rule: #7d6a61;
+  position: fixed;
+  inset: 0;
+  inline-size: 100vw;
+  max-inline-size: none;
+  block-size: 100dvh;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--reel-bg);
+  color: var(--reel-ink);
+  color-scheme: dark;
+  overflow: hidden;
+}
+
+.reel::backdrop {
+  background: var(--reel-bg);
+}
+
+.reel-track {
+  block-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+
+.reel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.reel-track:focus {
+  outline: none;
+}
+
+.reel-slide {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: var(--space-3);
+  block-size: 100dvh;
+  padding: max(3.75rem, env(safe-area-inset-top)) var(--space-3) max(var(--space-4), env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* The video: as tall as the screen allows at 9:16, never wider than it. */
+.reel-frame {
+  position: relative;
+  align-self: center;
+  block-size: 100%;
+  max-inline-size: 100%;
+  aspect-ratio: 9 / 16;
+  min-block-size: 0;
+  border-radius: 0.6rem;
+  overflow: hidden;
+  background: #000;
+}
+
+.reel-frame img,
+.reel-frame iframe {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+}
+
+.reel-frame img {
+  object-fit: cover;
+}
+
+.reel-info {
+  inline-size: min(100%, 30rem);
+}
+
+.reel-title {
+  margin: var(--space-1) 0 0;
+  font-size: var(--step-0);
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.reel-who {
+  margin: 0;
+  font-size: var(--step-1);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.reel-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+  margin: var(--space-1) 0 0;
+}
+
+.reel-links a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  color: var(--reel-link);
+  font-weight: 600;
+}
+
+.reel-links a[data-kind='yt'] {
+  color: var(--reel-muted);
+}
+
+.reel :focus-visible {
+  outline: 3px solid var(--reel-link);
+  outline-offset: 2px;
+}
+
+.reel-close {
+  position: absolute;
+  inset-block-start: max(var(--space-3), env(safe-area-inset-top));
+  inset-inline-start: var(--space-3);
+  z-index: 1;
+  min-block-size: 2.75rem;
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--reel-rule);
+  border-radius: 0.5rem;
+  background: var(--reel-bg);
+  color: var(--reel-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Up and down: beside the video on a wide screen, small at the top right on a phone, where
+   the swipe does the work. */
+.reel-steps {
+  position: absolute;
+  inset-block-start: max(var(--space-3), env(safe-area-inset-top));
+  inset-inline-end: var(--space-3);
+  display: flex;
+  gap: var(--space-2);
+}
+
+.reel-steps button {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: 1.5px solid var(--reel-rule);
+  border-radius: 0.5rem;
+  background: var(--reel-bg);
+  color: var(--reel-ink);
+  font: inherit;
+  font-size: var(--step-1);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reel-steps button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (min-width: 48rem) {
+  .reel-steps {
+    inset-block-start: 50%;
+    inset-inline-end: var(--space-6);
+    flex-direction: column;
+    gap: var(--space-3);
+    transform: translateY(-50%);
+  }
+
+  .reel-steps button {
+    inline-size: 3.5rem;
+    block-size: 3.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reel-track {
+    scroll-behavior: smooth;
+  }
 }

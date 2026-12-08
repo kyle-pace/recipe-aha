@@ -70,15 +70,20 @@ export const PER_CHANNEL = { videos: 24, shorts: 30 };
  * watch.json from the channels and each one's data file rows ({ id, n, p, sh? }, newest
  * first or not). Channels are { id, name, creator, cuisine }; `creator` is the creator id the
  * channel belongs to (its site's, or its own for a channel alone).
- *   { version: 1, built, channels: [{ id, name, creator, cuisine }],
+ *   { version: 1, built, channels: [{ id, name, creator, cuisine, url }],
  *     videos: [[channel, title, id, date]], shorts: [[channel, title, id, date]],
  *     left: { [why]: count } }
  * Rows are newest first across all channels. One bad row is skipped, not fatal.
  */
+/** A channel's own address on YouTube (for the Shorts viewer's "Their channel" link), or ''. */
+export function channelUrl(u) {
+  return typeof u === 'string' && /^https:\/\/(www\.)?youtube\.com\/[\w@./-]+$/.test(u) ? u : '';
+}
+
 export function buildWatch(channels, rowsFor, { built = '', decode = (s) => s } = {}) {
   const out = { version: 1, built, channels: [], videos: [], shorts: [], left: {} };
   channels.forEach((ch, ci) => {
-    out.channels.push({ id: ch.id, name: ch.name, creator: ch.creator || ch.id, ...(ch.cuisine ? { cuisine: ch.cuisine } : {}) });
+    out.channels.push({ id: ch.id, name: ch.name, creator: ch.creator || ch.id, ...(ch.cuisine ? { cuisine: ch.cuisine } : {}), ...(channelUrl(ch.url) ? { url: channelUrl(ch.url) } : {}) });
     const rows = (rowsFor(ch.id) || [])
       .filter((r) => r && typeof r.id === 'string' && /^[\w-]{11}$/.test(r.id) && typeof r.n === 'string')
       .sort((a, b) => String(b.p || '').localeCompare(String(a.p || '')));
@@ -111,7 +116,7 @@ export function buildWatch(channels, rowsFor, { built = '', decode = (s) => s } 
  * (public/watch-all.json, fetched by src/scripts/watch-search.ts only when someone searches,
  * and read at build time by src/lib/watch.ts for the topic shelves). Added 2026-12-03, when
  * watch.json's newest two dozen per channel made Watch look far smaller than it is.
- *   { version: 1, built, channels: [{ id, name, creator, cuisine }],
+ *   { version: 1, built, channels: [{ id, name, creator, cuisine, url }],
  *     rows: [[channel, title, id, date, short (1 or 0)]], left: { [why]: count } }
  * Newest first; a video id is kept once; one bad row is skipped, not fatal.
  */
@@ -124,7 +129,7 @@ export function buildCatalog(channels, rowsFor, { built = '', decode = (s) => s 
   };
   const seen = new Set();
   channels.forEach((ch, ci) => {
-    out.channels.push({ id: ch.id, name: ch.name, creator: ch.creator || ch.id, ...(ch.cuisine ? { cuisine: ch.cuisine } : {}) });
+    out.channels.push({ id: ch.id, name: ch.name, creator: ch.creator || ch.id, ...(ch.cuisine ? { cuisine: ch.cuisine } : {}), ...(channelUrl(ch.url) ? { url: channelUrl(ch.url) } : {}) });
     for (const r of rowsFor(ch.id) || []) {
       if (!r || typeof r.id !== 'string' || !/^[\w-]{11}$/.test(r.id) || typeof r.n !== 'string' || seen.has(r.id)) continue;
       const title = decode(r.n);

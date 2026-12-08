@@ -4,22 +4,19 @@
 // itself, because YouTube doesn't count an autoplayed embed as a view, and the views are the
 // creator's. Without this script every card is a plain link to the video on YouTube.
 //
-// Shuffle (2026-12-03, Kyle's call over a swipe feed that autoplays): when a Short is open,
-// "Next Short" brings up a random Short from any cook on Recipe Aha (from /watch.json,
-// fetched the first time), and "Previous" goes back through the ones seen. The arrow keys and
-// a swipe on the player's own space do the same. Each one still waits for a tap on play, so
-// every view counts for the cook. No Short comes round twice until all of them have. A
-// "Shuffle Shorts" button (data-shuffle) starts it from a random one.
+// Shorts open full screen in the Shorts viewer instead (src/scripts/shorts-viewer.ts,
+// 2026-12-08), where a swipe brings the next one. It replaced the dialog's "Next Short" and
+// "Previous" (2026-12-03).
 //
 // Events (nothing typed):
-//   Opened Video             video_kind (video, short), source, opened_from (shuffle when it
-//                            came from Next Short or Shuffle Shorts), position (in its shelf,
-//                            or how far into the shuffle), shelf
+//   Opened Video             video_kind (video, short), source, opened_from (shuffle for
+//                            Shuffle Shorts), position (in its shelf), shelf
 //   Started Shorts Shuffle   opened_from: the page the Shuffle Shorts button was on
 //   Opened Video On YouTube  video_kind, source (the player's own "Watch on YouTube")
 //   Opened Creator Page      source, opened_from: player
 //   Opened Watch             opened_from: the page a shelf's "More on Watch" was on (cuisine, creator, browse)
 import { track } from 'kp-design/analytics';
+import { openViewer, shuffleShorts, type Short } from './shorts-viewer';
 
 type Clip = { id: string; title: string; name: string; source: string; page: string; short: boolean };
 
@@ -27,60 +24,7 @@ let dialog: HTMLDialogElement | null = null;
 let last: HTMLElement | null = null;
 let current: Clip | null = null;
 
-// The shuffle: every Short in random order (the deck), and the ones seen so far this time.
-let deck: Clip[] | null = null;
-let deckLoading: Promise<Clip[]> | null = null;
-let seen: Clip[] = [];
-let at = -1;
-
 const hrefOf = (c: Clip) => (c.short ? `https://www.youtube.com/shorts/${c.id}` : `https://www.youtube.com/watch?v=${c.id}`);
-
-function shuffle<T>(xs: T[]): T[] {
-  for (let i = xs.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [xs[i], xs[j]] = [xs[j], xs[i]];
-  }
-  return xs;
-}
-
-/** Every Short on Recipe Aha, from /watch.json (scripts/watch.mjs), in random order. */
-function loadDeck(): Promise<Clip[]> {
-  deckLoading ||= fetch('/watch.json')
-    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-    .then((w: any) => {
-      const chans: any[] = Array.isArray(w?.channels) ? w.channels : [];
-      const rows: any[] = Array.isArray(w?.shorts) ? w.shorts : [];
-      return shuffle(
-        rows
-          .filter((r) => Array.isArray(r) && chans[r[0]] && /^[\w-]{11}$/.test(String(r[2])))
-          .map((r): Clip => {
-            const ch = chans[r[0]];
-            const source = String(ch.creator || ch.id);
-            return { id: String(r[2]), title: String(r[1]), name: String(ch.name), source, page: `/creators/${source.replace(/-yt$/, '')}/`, short: true };
-          }),
-      );
-    })
-    .catch(() => {
-      deckLoading = null; // try again next time
-      return [] as Clip[];
-    });
-  return deckLoading;
-}
-
-/** A Short not seen yet this time round; a fresh round once every one has been. */
-async function nextFromDeck(): Promise<Clip | null> {
-  deck ||= await loadDeck();
-  if (!deck.length) return null;
-  const shown = new Set(seen.map((c) => c.id));
-  let pick = deck.find((c) => !shown.has(c.id));
-  if (!pick) {
-    seen = current ? [current] : [];
-    at = seen.length - 1;
-    shuffle(deck);
-    pick = deck.find((c) => c.id !== current?.id) || deck[0];
-  }
-  return pick;
-}
 
 function build(): HTMLDialogElement {
   const d = document.createElement('dialog');
@@ -89,11 +33,6 @@ function build(): HTMLDialogElement {
   d.innerHTML = `<div class="frame"></div>
     <h2 id="player-title"></h2>
     <p class="who"></p>
-    <div class="steps" hidden>
-      <button type="button" class="prev" aria-keyshortcuts="ArrowUp ArrowLeft">Previous</button>
-      <button type="button" class="next" aria-keyshortcuts="ArrowDown ArrowRight">Next Short</button>
-      <p class="said visually-hidden" role="status" aria-live="polite"></p>
-    </div>
     <div class="acts">
       <a class="yt" href="#">Watch on YouTube</a>
       <a class="back" href="#"></a>
@@ -106,22 +45,6 @@ function build(): HTMLDialogElement {
   d.addEventListener('close', () => {
     d.querySelector('.frame')!.replaceChildren(); // stops the video
     if (last?.isConnected) last.focus();
-  });
-  d.querySelector('.next')!.addEventListener('click', () => step(1));
-  d.querySelector('.prev')!.addEventListener('click', () => step(-1));
-  // The arrow keys step through Shorts while focus is on the player's own controls (inside
-  // the video they belong to YouTube's player, which this page can't see into).
-  d.addEventListener('keydown', (e) => {
-    if (!current?.short) return;
-    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') step(1, e);
-    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') step(-1, e);
-  });
-  // A swipe up or down on the player's own space (the video keeps its own touches).
-  let y0 = 0;
-  d.addEventListener('touchstart', (e) => (y0 = e.touches[0].clientY), { passive: true });
-  d.addEventListener('touchend', (e) => {
-    const dy = e.changedTouches[0].clientY - y0;
-    if (current?.short && Math.abs(dy) > 60) step(dy < 0 ? 1 : -1);
   });
   d.querySelector('.yt')!.addEventListener('click', () => track('Opened Video On YouTube', { video_kind: current?.short ? 'short' : 'video', source: current?.source || '' }));
   d.querySelector('.back')!.addEventListener('click', () => track('Opened Creator Page', { source: current?.source || '', opened_from: 'player' }));
@@ -151,34 +74,6 @@ function show(c: Clip) {
     back.href = c.page;
     back.textContent = `Ways to back ${c.name}`;
   }
-  dialog.querySelector<HTMLElement>('.steps')!.hidden = !c.short;
-  dialog.querySelector<HTMLButtonElement>('.prev')!.disabled = at <= 0;
-}
-
-let stepping = false;
-async function step(dir: 1 | -1, e?: Event) {
-  e?.preventDefault();
-  if (!dialog || !current || stepping) return;
-  let c: Clip | null = null;
-  if (dir < 0) {
-    if (at <= 0) return;
-    c = seen[--at];
-  } else if (at < seen.length - 1) {
-    c = seen[++at];
-  } else {
-    stepping = true;
-    c = await nextFromDeck();
-    stepping = false;
-    if (!c) {
-      dialog.querySelector('.said')!.textContent = 'No more Shorts could be loaded just now.';
-      return;
-    }
-    seen.push(c);
-    at = seen.length - 1;
-    track('Opened Video', { video_kind: 'short', source: c.source, opened_from: 'shuffle', position: at });
-  }
-  show(c);
-  dialog.querySelector('.said')!.textContent = `${c.title}, from ${c.name}.`;
 }
 
 function fromCard(a: HTMLAnchorElement): Clip | null {
@@ -198,35 +93,30 @@ export function openVideo(a: HTMLAnchorElement, from: string) {
   const c = fromCard(a);
   if (!c) return false;
   last = a;
-  seen = c.short ? [c] : [];
-  at = c.short ? 0 : -1;
+  const shelf = a.closest<HTMLElement>('[data-shelf]')?.dataset.shelf;
+  track('Opened Video', { video_kind: c.short ? 'short' : 'video', source: c.source, opened_from: from, position: Number(a.dataset.pos || 0), ...(shelf ? { shelf } : {}) });
+  if (c.short) {
+    // The Shorts in the same row or grid, in order, that are showing: the viewer starts at
+    // this one and goes on to the rest.
+    const row = a.closest('ol, ul');
+    const cards = row ? [...row.querySelectorAll<HTMLAnchorElement>('a.vcard[data-kind="short"]')].filter((x) => !x.closest('[hidden], [data-dupe]') || x === a) : [a];
+    const shorts = cards.map(fromCard).filter((x): x is Clip => !!x).map(({ short, ...s }): Short => s);
+    openViewer(shorts, Math.max(0, cards.indexOf(a)), from, a);
+    return true;
+  }
   show(c);
   dialog!.showModal();
   dialog!.querySelector<HTMLElement>('.close')!.focus();
-  const shelf = a.closest<HTMLElement>('[data-shelf]')?.dataset.shelf;
-  track('Opened Video', { video_kind: c.short ? 'short' : 'video', source: c.source, opened_from: from, position: Number(a.dataset.pos || 0), ...(shelf ? { shelf } : {}) });
-  if (c.short) loadDeck(); // so Next Short is quick
   return true;
 }
 
-/** "Shuffle Shorts": a random Short from any cook, with Next Short from there. */
+/** "Shuffle Shorts": the viewer on Shorts from every cook, in random order. */
 async function startShuffle(button: HTMLElement) {
-  last = button;
-  seen = [];
-  at = -1;
-  current = null;
-  const c = await nextFromDeck();
-  if (!c) {
+  if (!(await shuffleShorts('shuffle', button))) {
     location.href = (button as HTMLAnchorElement).href || '/watch/shorts/'; // no list: just go to the page
     return;
   }
-  seen = [c];
-  at = 0;
-  show(c);
-  dialog!.showModal();
-  dialog!.querySelector<HTMLElement>('.next')!.focus();
   track('Started Shorts Shuffle', { opened_from: button.dataset.shuffle || 'page' });
-  track('Opened Video', { video_kind: 'short', source: c.source, opened_from: 'shuffle', position: 0 });
 }
 
 /** Wire every shelf on the page: cards open the player, Back and Forward scroll the row. */
