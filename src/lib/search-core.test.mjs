@@ -535,3 +535,15 @@ test('a question’s own words are not searched for: steps, instructions, "goes 
   assert.deepEqual(mom.words, ['chicken', 'soup']);
   assert.deepEqual(mom.fixes, []);
 });
+
+test('a dish search leads with the dish, not desserts, unless something sweet is asked for', () => {
+  const top = (q, f = {}) => search(ready, { q, ...f }).slice(0, 5).map((h) => h.r.course);
+  // "vegetarian dumplings" led with sweet zongzi and apple dumplings, tied on the name.
+  assert.ok(!top('dumplings', { diet: 'vegetarian' }).includes('dessert'), 'no dessert in the top five vegetarian dumplings');
+  assert.ok(!top('dumplings').includes('dessert'), 'no dessert in the top five dumplings');
+  // Asking for something sweet, by a sweet word or the course, keeps them where they were.
+  assert.ok(top('apple dumplings').includes('dessert'), 'apple dumplings still finds the dessert');
+  assert.deepEqual(search(ready, { q: 'dumplings', course: 'dessert' }).length > 0, true);
+  const mochi = search(ready, { q: 'mochi' }).slice(0, 5);
+  assert.ok(mochi.length && mochi.every((h) => /mochi/i.test(h.r.name)), 'a dish that is a dessert still finds itself');
+});
