@@ -268,8 +268,8 @@ everything else: the week's shelves, cuisines, ingredients, courses, creators an
   from titles (`scripts/watch.mjs`). A video plays in YouTube's privacy-enhanced player in a
   dialog, never by itself. Creator pages get "Watch <cook>" and "Shorts from <cook>",
   cuisine pages "Watch <cuisine> cooking", Browse "New on Watch" (video shelves among the week's shelves since 2026-12-06), and a video in search results
-  opens the same player. "Shuffle Shorts" opens a random Short with Next Short and Previous
-  (arrow keys, swipe), each waiting for a tap to play. The header of every page but the search says Browse and Watch (and Creators since 2026-12-06); the
+  opens the same player. "Shuffle Shorts" opened a random Short with Next Short and Previous
+  (arrow keys, swipe), each waiting for a tap to play (the Shorts viewer, 2026-12-08, replaced it). The header of every page but the search says Browse and Watch (and Creators since 2026-12-06); the
   home page's links are Browse and Watch (the globe moved off the home page, and stays on
   Browse).
 - **App:** nothing yet.
@@ -278,6 +278,22 @@ everything else: the week's shelves, cuisines, ingredients, courses, creators an
   ("Opened Video", "Opened Video On YouTube", "Opened Watch", "Opened Shorts",
   "Started Shorts Shuffle"). Probably a
   third view in the Browse tab rather than a new tab, so recipes stay first.
+
+### Shorts viewer (2026-12-08)
+
+- **Web:** a tapped Short opens full screen, one Short to a screen. Swipe up for the next and
+  down for the one before (or the arrow keys, or the up and down buttons). It starts with the
+  Shorts in the row that was tapped, then carries on with Shorts from every cook in random
+  order. "Shuffle Shorts" opens it on a random one. Each Short names its cook first, with
+  "Ways to back them" (their page here), "Their channel" (YouTube) and "Open on YouTube".
+  Only the Short in view has YouTube's player, and it waits for a tap to play: Kyle kept the
+  no-autoplay rule on 2026-12-08 so every view counts for the cook. Full-length videos keep
+  the dialog. It replaced the dialog's "Next Short" and "Previous".
+- **App:** nothing yet (it has no Watch).
+- **How they relate:** *later* for the app, and *adapted* when it comes: a full-screen,
+  vertically paged view of Shorts in the app's Watch, the same credit line and words, the same
+  rule (no autoplay), and the same events ("Opened Video" with `opened_from: viewer`,
+  "Opened Creator Channel", "Closed Shorts Viewer").
 
 ## Checklist for a change to either side
 
@@ -328,6 +344,7 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Assistants (MCP) | Yes | No | Web only: it's a server |
 | Recipes for a shopping list (`/api/with`) | Yes | No | Web only: used by the Grocery Deals app |
 | Send feedback (email to Kyle) | Yes (footer) | Yes (Settings) | Same words, "Send feedback", and the same event, "Opened Feedback Link" (`opened_from`: welcome, footer, settings). Added 2026-11-23 |
+| Shorts viewer: full screen, swipe for the next, the cook credited on each | Yes (2026-12-08) | No | See the decision log, 2026-12-08 |
 | Watch: cooking videos and Shorts, playing in the page | Yes (`/watch/`, `/watch/shorts/`, shelves on creator and cuisine pages, and among Browse's week of shelves since 2026-12-06; search, topics and "See all" since 2026-12-04) | No | Added 2026-12-03 |
 | About (what finDish is) | Yes (the About page, linked from the footer; the short "About this site" dialog was removed 2026-11-26) | Yes (Settings has an About section) | Web only: the page. |
 

@@ -396,7 +396,29 @@ and The globe. Mocked up as option 3 of three on 2026-11-26.
   shuffle mark and one line beside it, and as a plain link on Watch's Shorts shelf. In the
   player, "Previous" (outline) and "Next Short" (filled) sit under the video, side by side; the
   video still waits for a tap. Not a feed that plays by itself: views from autoplay don't count
-  for the cook.
+  for the cook. (Replaced by the Shorts viewer, below, on 2026-12-08.)
+
+## Shorts viewer (2026-12-08)
+
+- **Subject and who it's for:** people who flick through short cooking clips on a phone, and
+  the cooks who made them. Kyle: "a full screen swipable thing for the shorts to make that a bit
+  more engaging."
+- **The one bold element:** the Short itself, as tall as the screen allows, on a dark theater
+  ground (#1d1714, the site's own dark mode) whatever the page's mode, so the picture is the
+  brightest thing. Under it, the cook's name, large and bold, before the title: creators first.
+- **Colors:** theater #1d1714, warm off-white #f1e6df, muted #c9b7ae for the title-free
+  "Open on YouTube", bright tomato #ff8a70 for the cook's links, rule #7d6a61 around the
+  buttons. All above AA on the theater ground.
+- **Layout:** one Short to a screen, snapping. Close at the top left; up and down buttons at
+  the top right on a phone (where the swipe does the work) and on the right edge, stacked and
+  larger, on a wide screen. Under the video: the cook, the title in two lines at most, then
+  "Ways to back them", "Their channel" and "Open on YouTube". Nothing over the video, where
+  YouTube's own controls are.
+- **Rules:** never autoplays (Kyle, 2026-12-08: tap to play, so the view counts); only the Short
+  in view has a player, so one scrolled away stops; no
+  progress dots, no hearts or counts copied from other apps.
+- **Checked against the defaults:** no pills (0.5rem corners like the search button), no
+  overlay gradient, no eyebrow labels, no middle dots.
 
 
 ## Watch: search and more (2026-12-04)

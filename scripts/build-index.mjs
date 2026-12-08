@@ -423,7 +423,7 @@ if (existsSync(notesFile)) {
 }
 // Watch (/watch/, scripts/watch.mjs): each channel's newest cooking videos and Shorts, read
 // from the same data files, for src/lib/watch.ts at build time (and later the app).
-const watchChannels = channels.map((ch) => ({ id: ch.id, name: ch.name, creator: ch.site || ch.id, cuisine: ch.cuisine }));
+const watchChannels = channels.map((ch) => ({ id: ch.id, name: ch.name, creator: ch.site || ch.id, cuisine: ch.cuisine, url: ch.channel }));
 const watchRows = (id) => {
   const file = join(root, 'data', `${id}.json`);
   try {

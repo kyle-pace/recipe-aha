@@ -351,17 +351,49 @@ check('Watch opens a video in the privacy-enhanced player, never autoplaying, an
   const frame = page.locator('dialog.player[open] iframe');
   assert.equal(await frame.getAttribute('src'), `https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1`);
   assert.ok(!/autoplay/.test(await frame.getAttribute('src')));
-  // A full-length video has no "Next Short" (2026-12-06: the buttons' display: flex beat [hidden]).
-  assert.equal(await page.locator('dialog.player .steps').isVisible(), false);
   assert.equal(await page.evaluate(() => document.activeElement?.className), 'close');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(100);
   assert.equal(await page.locator('dialog.player iframe').count(), 0);
   assert.equal(await page.evaluate(() => document.activeElement?.dataset?.video), id);
-  // A Short does get them.
-  await page.locator('[data-shelf="shorts"] .vcard[data-kind="short"]').first().click();
-  assert.equal(await page.locator('dialog.player[open] .steps').isVisible(), true);
+  await page.context().close();
+});
+
+// The Shorts viewer (2026-12-08): a Short opens full screen, one to a screen; swiping or the
+// arrow keys bring the next, only the one in view has YouTube's player, it never autoplays
+// (Kyle kept the rule the same day), and every Short credits its cook with their page and
+// channel.
+check('A Short opens the full-screen viewer, steps to the next without autoplaying, and credits the cook', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  await page.route((url) => url.hostname !== '127.0.0.1', (route) => route.abort());
+  await page.goto(origin + '/watch/shorts/');
+  const cards = page.locator('[data-shelf="shorts-new"] .vcard[data-kind="short"]');
+  const ids = await cards.evaluateAll((as) => as.map((a) => a.dataset.video));
+  await cards.nth(1).click();
+  const reel = page.locator('dialog.reel[open]');
+  await reel.waitFor();
+  const box = await reel.boundingBox();
+  assert.ok(box.width >= 389 && box.height >= 843, 'full screen');
+  const frames = () => page.locator('dialog.reel iframe').evaluateAll((fs) => fs.map((f) => f.getAttribute('src')));
+  assert.deepEqual(await frames(), [`https://www.youtube-nocookie.com/embed/${ids[1]}?rel=0&playsinline=1`]);
+  const slide = page.locator('.reel-slide[data-i="1"]');
+  assert.ok((await slide.locator('.reel-who').textContent()).length > 0);
+  assert.match(await slide.locator('a[data-kind="page"]').getAttribute('href'), /^\/creators\/[\w-]+\/$/);
+  await page.waitForSelector('.reel-slide[data-i="1"] a[data-kind="channel"]');
+  assert.match(await slide.locator('a[data-kind="channel"]').getAttribute('href'), /^https:\/\/(www\.)?youtube\.com\//);
+  assert.equal(await page.evaluate(() => document.activeElement?.className), 'reel-close');
+  await page.keyboard.press('ArrowDown');
+  await page.waitForFunction((id) => [...document.querySelectorAll('dialog.reel iframe')].some((f) => f.src.includes(id)), ids[2]);
+  const after = await frames();
+  assert.equal(after.length, 1, 'only the Short in view has a player');
+  assert.ok(!after.some((s) => /autoplay/.test(s)));
+  await page.keyboard.press('ArrowUp');
+  await page.waitForFunction((id) => [...document.querySelectorAll('dialog.reel iframe')].some((f) => f.src.includes(id)), ids[1]);
   await page.keyboard.press('Escape');
+  await page.waitForTimeout(100);
+  assert.equal(await page.locator('dialog.reel iframe').count(), 0);
+  assert.equal(await page.evaluate(() => document.activeElement?.dataset?.video), ids[1]);
   await page.context().close();
 });
 
