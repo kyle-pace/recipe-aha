@@ -21,7 +21,6 @@ import '../styles/watch.css';
 // first paint and nothing moves when the index arrives (search.ts writes the same words).
 import indexJson from '../../public/index.json';
 import { prepare, search } from '../lib/search-core.mjs';
-import { CREATORS } from '../lib/creators';
 import { TRY, TRY_MIN, TRY_SHOWN } from '../lib/try-dishes.mjs';
 
 const index: any = indexJson;
@@ -42,10 +41,16 @@ const fromLine = 'Find a dish from independent cooks worth knowing.';
 const welcome = {
   name: 'Recipe Aha!',
   heading: 'Recipes from the people who make them',
+  // Trimmed for phones (Kyle, 2026-12-08: the dialog was too tall), with no count (Kyle: "a
+  // hand curated selection… not a specific number"). The last line is the
+  // maker line in Kyle's words; kp-design's own ("…designs and builds small, free things
+  // after hours") is hidden on this page by the styles at the end of this file, since
+  // LabWelcome has no way to change it yet.
   text: [
-    `Recipe Aha! searches ${CREATORS.length} independent cooks at once: bloggers, YouTubers and small shops from around the world who share their cooking for free.`,
-    'It never copies a recipe. Every result opens on the cook’s own site, so the visit and the credit go to the person who did the work.',
-    'Found someone you love? Each cook has a page with ways to back them, from memberships to their cookbooks.',
+    'Recipe Aha! searches a hand-picked selection of independent cooks, bloggers, YouTubers and small shops from around the world who share their cooking for free.',
+    'It never copies a recipe. It keeps only a recipe’s name, ingredients and link, follows each site’s wishes, and sends you to the cook’s own site, so the visit and the credit go to them.',
+    'Each cook has a page with ways to back them, from memberships to cookbooks.',
+    'Made by Kyle Pace, a product manager who loves food and cooking and builds things like this after hours.',
   ],
   closeLabel: 'Start cooking',
   aboutLabel: 'Meet the creators',
@@ -79,7 +84,7 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
   about="/creators/"
   welcome={welcome}
   title="Recipe Aha!: find a dish from independent cooks worth knowing"
-  description={`Search ${CREATORS.length} independent cooks at once, from The Woks of Life and Hot Thai Kitchen to Smitten Kitchen. Every recipe opens on the cook’s own site, with ways to back them.`}
+  description="Search a hand-picked selection of independent cooks at once, from The Woks of Life and Hot Thai Kitchen to Smitten Kitchen. Every recipe opens on the cook’s own site, with ways to back them."
   image="/og.png"
   imageAlt="Recipe Aha: a search box holding ginger and tofu. Recipes from The Woks of Life, Hot Thai Kitchen and more independent cooks."
   themeColor={{ light: '#fbf5ec', dark: '#1d1714' }}
@@ -2287,5 +2292,51 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
   /* The cuisine line is fetched after the results: it holds its place meanwhile. */
   .note[data-waiting] {
     visibility: hidden;
+  }
+</style>
+
+<style is:global>
+  /* The first-visit welcome (kp-design's LabWelcome). `:root` lifts these over the
+     component's own scoped rules. The last paragraph is the maker line written above, so
+     kp-design's is hidden; it reads small and muted, as kp-design's did. */
+  :root .lab-welcome .lab-welcome-by {
+    display: none;
+  }
+  :root .lab-welcome .lab-welcome-text:has(+ .lab-welcome-by) {
+    margin-bottom: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--line);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  /* On a phone: less padding, a smaller heading, tighter paragraphs, and the actions as a
+     full-width button with the two links on one line under it. */
+  @media (max-width: 36rem) {
+    :root .lab-welcome form {
+      padding: var(--space-6) var(--space-4) var(--space-4);
+    }
+    :root .lab-welcome h2 {
+      font-size: var(--step-1);
+      margin-bottom: var(--space-3);
+    }
+    :root .lab-welcome .lab-welcome-text {
+      margin-bottom: var(--space-3);
+      line-height: 1.45;
+    }
+    :root .lab-welcome .lab-welcome-actions {
+      display: grid;
+      grid-template-columns: auto auto;
+      justify-content: space-between;
+      gap: var(--space-3) var(--space-4);
+    }
+    :root .lab-welcome .lab-welcome-actions button {
+      grid-column: 1 / -1;
+      width: 100%;
+    }
+    :root .lab-welcome .lab-welcome-actions a {
+      min-height: 2.75rem;
+      display: inline-flex;
+      align-items: center;
+    }
   }
 </style>
