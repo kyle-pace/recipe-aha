@@ -1,17 +1,25 @@
 // Reads the recipe facts we keep from a page: JSON-LD (most sites) or
 // schema.org microdata (Smitten Kitchen). Returns null when the page has
-// no recipe. Only the fields in KEEP below ever leave this file.
+// no recipe. Only the fields in KEEP below, and the publish date (p), ever leave this file.
 
 import { clean, decodeEntities, toMinutes } from './text.mjs';
 import { ingredientNames } from './ingredients.mjs';
 import { recipeFromPage } from './page.mjs';
+import { publishedDate } from './published.mjs';
 
 // n: name, u: link, t: total minutes, c: cuisine, k: course, y: yield,
 // i: ingredient names, img: photo link, kw: a few keywords (for recipes
-// whose ingredient list is empty, like Maangchi's older ones).
+// whose ingredient list is empty, like Maangchi's older ones), p: the day the site says
+// it was published (lib/published.mjs; '' when it gives none), for "New this week".
 const KEEP = ['n', 'u', 't', 'c', 'k', 'y', 'i', 'img', 'kw'];
 
-export function extractRecipe(html, pageUrl, { format = 'json-ld', defaultCuisine, nameSplit } = {}) {
+export function extractRecipe(html, pageUrl, options = {}) {
+  const recipe = readRecipe(html, pageUrl, options);
+  if (recipe) recipe.p = publishedDate(html, null, options.today);
+  return recipe;
+}
+
+function readRecipe(html, pageUrl, { format = 'json-ld', defaultCuisine, nameSplit } = {}) {
   // A site whose recipe data is broken (Pardon Your French runs each group of ingredients
   // into one line): read the page's text and ignore the data.
   if (format === 'text-only') return recipeFromPage(html, pageUrl, { defaultCuisine });
@@ -19,7 +27,7 @@ export function extractRecipe(html, pageUrl, { format = 'json-ld', defaultCuisin
   // does carry recipe data it is used, unless it runs the ingredients into one or two lines
   // (Le Chef's Wife's "turkey stock 1 cup of water1 stick of butter…"); then the text wins.
   if (format === 'text') {
-    const data = fromJsonLd(html) || fromMicrodata(html) ? extractRecipe(html, pageUrl, { defaultCuisine, nameSplit }) : null;
+    const data = fromJsonLd(html) || fromMicrodata(html) ? readRecipe(html, pageUrl, { defaultCuisine, nameSplit }) : null;
     if (data && (data.i || []).length >= 3) return data;
     return recipeFromPage(html, pageUrl, { defaultCuisine }) || data;
   }

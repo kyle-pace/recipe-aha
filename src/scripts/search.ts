@@ -612,7 +612,7 @@ function render() {
   if (state.sidesFor && hits.length && state.course === 'side')
     statusEl.innerHTML = `${count} ${state.cuisine ? esc(state.cuisine) + ' ' : ''}${hits.length === 1 ? 'side' : 'sides'} to go with ${esc(state.sidesFor)}.`;
   if (state.fresh && hits.length)
-    statusEl.innerHTML = `${count} ${hits.length === 1 ? 'recipe' : 'recipes'} new this week, from the crawl on ${esc(fmtDay(data.crawled))}.`;
+    statusEl.innerHTML = `${count} ${hits.length === 1 ? 'recipe' : 'recipes'} published this week, up to ${esc(fmtDay(data.crawled))}.`;
   // The saved view, or a list someone shared, with nothing else asked for.
   const onlyKept = state.keep && hits.length && !q.length && isBlank2();
   if (onlyKept && state.keep === 'saved')

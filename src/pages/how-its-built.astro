@@ -90,7 +90,7 @@ const creators: number = index.sources.length;
           ingredient line to KitchenCatalog, the grocery list the food projects share, so "scallions" and "green onions" are one thing.
           It also sorts each recipe into a course (<code>scripts/course.mjs</code>): sites label courses about 185 ways, so their
           labels fold into nine plain ones, a clear dish name decides when there's no label, and anything unclear stays unlabeled
-          rather than guessed. Each recipe also keeps the day the crawler first found it, which is how "New this week" knows what's new.
+          rather than guessed. Each recipe also keeps the day its site says it was published, which is how "New this week" knows what's new: a site that gives no date is left out of it rather than guessed.
           If the index comes out with far fewer recipes or videos than the last crawl counted, or with one of its sites or channels missing, the build stops and the site keeps the one it has.
         </li>
         <li>

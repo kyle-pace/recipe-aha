@@ -14,7 +14,7 @@
 //   maxOwn      it has this many ingredients or fewer, not counting pantry basics
 //   staples     every ingredient (beyond the basics) is something a kitchen keeps on hand
 //   season      its name says something in season this month (SEASONS)
-//   fresh       found by this week's crawl (index.fresh)
+//   fresh       published this week, by the site's own date (index.fresh)
 //   spotlight   one creator, a different one each week
 //   when        only shown on these dates: a function of the build date (see thanksgiving)
 //
@@ -82,7 +82,7 @@ export const COLLECTIONS = [
   {
     id: 'new',
     title: 'New this week',
-    blurb: 'What this week’s look around the sites turned up.',
+    blurb: 'What the cooks published this week.',
     fresh: true,
     min: 4,
     search: '/?new=1',

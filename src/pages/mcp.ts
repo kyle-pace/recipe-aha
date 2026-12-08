@@ -17,7 +17,7 @@ export const prerender = false;
 
 // Bump this when the tools, their arguments or their answers change, so assistants that
 // remember a server by version notice.
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 const ROUTE = '/mcp';
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
@@ -142,7 +142,7 @@ function createServer(origin: string) {
           .describe("Which part of a meal: 'main', 'side' (sides and salads), 'soup', 'starter', 'breakfast', 'dessert', 'bread', 'sauce' (sauces and pantry) or 'drink'. Recipes no site labels are left out. For sides to go with a dish, ask for course 'side' with the dish's cuisine."),
         max_minutes: z.number().int().min(1).max(1440).optional().describe('Only recipes whose total time is known and at most this many minutes.'),
         creator: z.string().max(80).optional().describe("Only one creator, by name: 'The Woks of Life', 'Kenji', 'Maangchi'. A creator with only a YouTube channel returns videos."),
-        new_only: z.boolean().optional().describe('Only recipes first found in the last week. Default false.'),
+        new_only: z.boolean().optional().describe('Only recipes their site says were published in the last week. Sites that give no date are never included. Default false.'),
         show: z.enum(['both', 'recipes', 'videos']).optional().describe("Written recipes, YouTube videos, or both. Default 'both'."),
         sort: z.enum(['best', 'quickest', 'newest', 'random']).optional().describe("Order: 'best' match (default), 'quickest' first, 'newest' found first, or 'random' for ideas."),
         videos: z.boolean().optional().describe("Set false to leave YouTube videos out (the same as show 'recipes'). Default true."),
@@ -201,8 +201,8 @@ function createServer(origin: string) {
     },
     ({ dish }) => say(`Use Recipe Aha's search_recipes to find recipes and videos for ${dish}. Give a few from different creators, each with its link and the site it is from. Don't write out the method.`),
   );
-  server.registerPrompt('whats_new', { title: 'New this week', description: 'The recipes Recipe Aha found in the last week.' }, () =>
-    say("Use Recipe Aha's search_recipes with new_only true to show me the recipes found this week, each with its link and the site it is from."),
+  server.registerPrompt('whats_new', { title: 'New this week', description: 'The recipes published in the last week by the cooks Recipe Aha searches.' }, () =>
+    say("Use Recipe Aha's search_recipes with new_only true to show me the recipes published this week, each with its link and the site it is from."),
   );
 
   return server;

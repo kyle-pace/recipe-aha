@@ -87,7 +87,8 @@ test('every dish search finds the same recipes and videos in the same order', ()
 
 test('ingredient, diet, cuisine, course and “new this week” searches are the same', () => {
   for (const f of TAGS) {
-    assert.ok(found(old, f).length > 0, JSON.stringify(f));
+    // Some weeks nothing is published (or no crawl has read dates yet): only then may "new" be empty.
+    if (!f.fresh || index.fresh?.length) assert.ok(found(old, f).length > 0, JSON.stringify(f));
     assert.deepStrictEqual(found(page, f), found(old, f), JSON.stringify(f));
     assert.deepStrictEqual(videosFound(page, f), videosFound(old, f), JSON.stringify(f));
   }

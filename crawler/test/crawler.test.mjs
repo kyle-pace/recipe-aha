@@ -85,7 +85,7 @@ test('JSON-LD: WP Recipe Maker graph, names only, no method', () => {
   assert.deepEqual(r.i, ['oil', 'fresh thai bird chili peppers', 'dried red chilies', 'ginger', 'garlic', 'ground pork', 'silken tofu', 'sichuan peppercorn powder', 'salt', 'scallions']);
   assert.deepEqual(r.kw, ['mapo tofu', 'sichuan']);
   assert.ok(!JSON.stringify(r).includes('SECRET'));
-  assert.deepEqual(Object.keys(r).sort(), ['c', 'i', 'img', 'k', 'kw', 'n', 't', 'u', 'y']);
+  assert.deepEqual(Object.keys(r).sort(), ['c', 'i', 'img', 'k', 'kw', 'n', 'p', 't', 'u', 'y']);
 });
 
 test('JSON-LD: default cuisine, prep+cook when no total, empty ingredients kept out', () => {

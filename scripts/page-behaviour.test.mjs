@@ -457,7 +457,9 @@ check('Browse has recipe video shelves among its recipe shelves, and Creators in
   await page.goto(origin + '/explore/');
   const order = await page.evaluate(() => [...document.querySelectorAll('#shelves .shelf-of, #shelves .shelf-videos')].map((s) => s.id));
   assert.ok(order.includes('v-new'), 'new recipe videos');
-  assert.equal(order[order.indexOf('new') + 1], 'v-new', 'right after the new recipes');
+  // Right after the new recipes, or first when too few were published this week for that shelf.
+  if (order.includes('new')) assert.equal(order[order.indexOf('new') + 1], 'v-new', 'right after the new recipes');
+  else assert.equal(order[0], 'v-new', 'first, with no new recipes this week');
   assert.ok(await page.locator('a[href="#v-new"]').count(), 'listed under "On the shelves"');
   assert.equal(await page.locator('.site-head a[data-head="creators"]').count(), 1);
   await context.close();
