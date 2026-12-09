@@ -178,3 +178,15 @@ test('an untitled Blogger post is not named after the blog', () => {
   assert.notEqual(r?.n, 'The Iraqi Family Cookbook');
   assert.ok(r === null || r.n, 'never a recipe with no name');
 });
+
+test('recipe data with no ingredients is a theme stamp, not a recipe, on a text-read site', () => {
+  // Polish Your Kitchen's rating plugin marks shop, tour and news posts as a Recipe with only a name, photo and rating.
+  const stamp = `<script type="application/ld+json">{"@context":"http://schema.org","@type":"Recipe","aggregateRating":{"@type":"AggregateRating","ratingValue":"5"},"image":"https://example.com/tour.jpg","name":"UPCOMING: Easter 2027 Poland Tour"}</script>`;
+  const news = `<html><head>${stamp}</head><body><div class="entry-content"><p>Join us for a week of cooking in Kraków.</p></div></body></html>`;
+  assert.equal(extractRecipe(news, 'https://www.polishyourkitchen.com/upcoming-easter-2027-poland-tour/', { format: 'text' }), null);
+  // A real recipe post on the same site carries full recipe data, which is read as usual.
+  const full = `<script type="application/ld+json">{"@context":"http://schema.org","@type":"Recipe","name":"Polish Fish Stew","recipeIngredient":["1 whole fish","4 oz smoked bacon","2 red bell peppers","3 carrots","4 potatoes"]}</script>`;
+  const r = extractRecipe(`<html><head>${stamp}${full}</head><body></body></html>`.replace(stamp, ''), 'https://www.polishyourkitchen.com/polish-fish-stew/', { format: 'text' });
+  assert.equal(r.n, 'Polish Fish Stew');
+  assert.equal(r.i.length, 5);
+});

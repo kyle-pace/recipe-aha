@@ -193,3 +193,19 @@ amiraspantry.com
 xawaash.com
 www.crumbsnatched.com
 cdn.prod.website-files.com
+# Recipe photos from the European sources Kyle kept on 2026-12-08, each on its own results, lazily
+# and with no referrer. Added under the content-image rule, 2026-12-08. Helvetic Kitchen's and
+# Slovenian Kitchen's come from static1.squarespace.com, Zsuzsa Is in the Kitchen's from
+# blogger.googleusercontent.com and Polish Your Kitchen's through i0.wp.com (all listed above).
+balkanlunchbox.com
+www.byandreajanssen.com
+www.cooklikeczechs.com
+dirndlkitchen.com
+www.kopiaste.org
+latvianeats.com
+nordicfoodliving.com
+northwildkitchen.com
+www.quick-german-recipes.com
+scottishscran.com
+www.the-pasta-project.com
+www.vienna-sunday.kitchen

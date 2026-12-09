@@ -3744,24 +3744,6 @@
       }
     },
     {
-      "id": "byandreajanssen",
-      "name": "Andrea Janssen: Surinamese Recipes",
-      "url": "https://www.byandreajanssen.com/dutch-recipes/surinamese-recipes/",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Surinamese cuisine",
-        "Dutch cuisine"
-      ],
-      "note": "Surinamese recipes section on a Dutch food blogger's site.",
-      "region": "americas",
-      "collect": {
-        "status": "ready",
-        "reason": "First pass as FindishBot: robots.txt allows us, 4 of 4 sampled pages carried recipe data, and nothing against indexing was found on its policy pages. Read its terms by hand and test-crawl before adding.",
-        "checked": "2026-11-18"
-      }
-    },
-    {
       "id": "multiculticooking",
       "name": "Multiculticooking: Suriname",
       "url": "https://multiculticooking.com/category/cuisines/americas/suriname/page/4/",
@@ -4959,21 +4941,6 @@
       }
     },
     {
-      "id": "pastagrannies",
-      "name": "Pasta Grannies",
-      "url": "https://pastagrannies.substack.com/p/pasta-grannies-is-now-on-substack",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Italian cuisine"
-      ],
-      "note": "Vicky Bennison's long-running video series filming Italian grandmothers making regional pasta by hand.",
-      "region": "europe",
-      "collect": {
-        "status": "not-checked"
-      }
-    },
-    {
       "id": "manusmenu",
       "name": "Manu's Menu",
       "url": "https://www.manusmenu.com/about/about-this-site",
@@ -5048,56 +5015,6 @@
       }
     },
     {
-      "id": "quick-german-recipes",
-      "name": "Quick German Recipes",
-      "url": "https://www.quick-german-recipes.com/about-me.html",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "German cuisine",
-        "German cuisine#Thuringia"
-      ],
-      "note": "Long-running site by German-born cook Gerhild Fulson (Oma) with traditional German home recipes.",
-      "region": "europe",
-      "collect": {
-        "status": "not-checked"
-      }
-    },
-    {
-      "id": "dirndlkitchen",
-      "name": "Dirndl Kitchen",
-      "url": "https://dirndlkitchen.com",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "German cuisine"
-      ],
-      "note": "Blog of German and Bavarian recipes, from main dishes to holiday baking.",
-      "region": "europe",
-      "collect": {
-        "status": "ready",
-        "reason": "First pass as FindishBot: robots.txt allows us, 4 of 4 sampled pages carried recipe data, and nothing against indexing was found on its policy pages. Read its terms by hand and test-crawl before adding.",
-        "checked": "2026-11-18"
-      }
-    },
-    {
-      "id": "foodfromportugal",
-      "name": "Food From Portugal",
-      "url": "https://www.foodfromportugal.com/",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Portuguese cuisine"
-      ],
-      "note": "Portuguese-run recipe site and video channel of traditional Portuguese dishes.",
-      "region": "europe",
-      "collect": {
-        "status": "ready",
-        "reason": "First pass as FindishBot: robots.txt allows us, 4 of 4 sampled pages carried recipe data, and nothing against indexing was found on its policy pages. Read its terms by hand and test-crawl before adding.",
-        "checked": "2026-11-18"
-      }
-    },
-    {
       "id": "greatbritishchefs",
       "name": "Great British Chefs: traditional British recipes",
       "url": "https://www.greatbritishchefs.com/features/our-most-popular-traditional-british-recipes",
@@ -5107,36 +5024,6 @@
         "British cuisine"
       ],
       "note": "UK chef-driven recipe site with a large section of classic British dishes.",
-      "region": "europe",
-      "collect": {
-        "status": "not-checked"
-      }
-    },
-    {
-      "id": "polonist",
-      "name": "Polonist",
-      "url": "https://www.polonist.com/about/",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Polish cuisine"
-      ],
-      "note": "Polish recipes and food culture from a Polish-born writer living abroad.",
-      "region": "europe",
-      "collect": {
-        "status": "not-checked"
-      }
-    },
-    {
-      "id": "polishyourkitchen",
-      "name": "Polish Your Kitchen",
-      "url": "https://polishyourkitchen.com",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Polish cuisine"
-      ],
-      "note": "Long-running blog of traditional Polish home recipes.",
       "region": "europe",
       "collect": {
         "status": "not-checked"
@@ -5157,21 +5044,6 @@
         "status": "ready",
         "reason": "Kyle to decide: Terms say not to reproduce, distribute or republish any content without permission. robots.txt allows us and pages carry recipe data.",
         "checked": "2026-11-18"
-      }
-    },
-    {
-      "id": "zsuzsaisinthekitchen",
-      "name": "Zsuzsa Is in the Kitchen",
-      "url": "https://zsuzsaisinthekitchen.blogspot.com/2010/01",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Hungarian cuisine"
-      ],
-      "note": "Hungarian-born home cook's blog of traditional Hungarian recipes.",
-      "region": "europe",
-      "collect": {
-        "status": "not-checked"
       }
     },
     {
@@ -5205,23 +5077,6 @@
       }
     },
     {
-      "id": "vienna-sunday",
-      "name": "Vienna Sunday Kitchen",
-      "url": "https://www.vienna-sunday.kitchen/newest-recipes/",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Austrian cuisine"
-      ],
-      "note": "Viennese food blog of Austrian home cooking and pastries, with English-language recipes.",
-      "region": "europe",
-      "collect": {
-        "status": "ready",
-        "reason": "First pass as FindishBot: robots.txt allows us, 4 of 4 sampled pages carried recipe data, and nothing against indexing was found on its policy pages. Read its terms by hand and test-crawl before adding.",
-        "checked": "2026-11-18"
-      }
-    },
-    {
       "id": "lilvienna",
       "name": "Lil Vienna",
       "url": "https://www.lilvienna.com/?p=1366",
@@ -5236,38 +5091,6 @@
         "status": "ready",
         "reason": "Kyle to decide: Its FAQ says recipes may not be republished without prior consent. robots.txt allows us and pages carry recipe data.",
         "checked": "2026-11-18"
-      }
-    },
-    {
-      "id": "cooklikeczechs",
-      "name": "Cook Like Czechs",
-      "url": "https://cooklikeczechs.com/about/",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Czech cuisine"
-      ],
-      "note": "English-language blog of traditional Czech home recipes by a Czech cook.",
-      "region": "europe",
-      "collect": {
-        "status": "ready",
-        "reason": "First pass as FindishBot: robots.txt allows us, 4 of 4 sampled pages carried recipe data, and no terms or policy page was found. Read its terms by hand and test-crawl before adding.",
-        "checked": "2026-11-18"
-      }
-    },
-    {
-      "id": "helvetickitchen",
-      "name": "Helvetic Kitchen",
-      "url": "https://www.helvetickitchen.com/recipes/retrospective",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Swiss cuisine"
-      ],
-      "note": "Andie Pilot's blog of Swiss home cooking and baking, with notes on Swiss cookbooks.",
-      "region": "europe",
-      "collect": {
-        "status": "not-checked"
       }
     },
     {
@@ -5303,43 +5126,6 @@
       }
     },
     {
-      "id": "balkanlunchbox",
-      "name": "Balkan Lunchbox: Serbian recipes",
-      "url": "https://balkanlunchbox.com/category/country/serbian-recipes/page/3",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Serbian cuisine",
-        "Bosnian cuisine",
-        "Montenegrin cuisine",
-        "Kosovan cuisine"
-      ],
-      "note": "Balkan home cooking blog with a section of Serbian dishes.",
-      "region": "europe",
-      "collect": {
-        "status": "ready",
-        "reason": "First pass as FindishBot: robots.txt allows us, 4 of 4 sampled pages carried recipe data, and nothing against indexing was found on its policy pages. Read its terms by hand and test-crawl before adding.",
-        "checked": "2026-11-18"
-      }
-    },
-    {
-      "id": "kopiaste",
-      "name": "Kopiaste",
-      "url": "https://www.kopiaste.org/about/",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Cypriot cuisine"
-      ],
-      "note": "Long-running blog of Greek and Cypriot home recipes.",
-      "region": "europe",
-      "collect": {
-        "status": "ready",
-        "reason": "First pass as FindishBot: robots.txt allows us, 2 of 4 sampled pages carried recipe data, and nothing against indexing was found on its policy pages. Read its terms by hand and test-crawl before adding.",
-        "checked": "2026-11-18"
-      }
-    },
-    {
       "id": "myalbanianfood",
       "name": "My Albanian Food",
       "url": "https://www.myalbanianfood.com/?p=936",
@@ -5352,23 +5138,6 @@
       "region": "europe",
       "collect": {
         "status": "not-checked"
-      }
-    },
-    {
-      "id": "latvianeats",
-      "name": "Latvian Eats",
-      "url": "https://latvianeats.com",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Latvian cuisine"
-      ],
-      "note": "English-language blog of traditional Latvian recipes, including a project cooking through old Latvian cookbooks.",
-      "region": "europe",
-      "collect": {
-        "status": "ready",
-        "reason": "First pass as FindishBot: robots.txt allows us, 4 of 4 sampled pages carried recipe data, and no terms or policy page was found. Read its terms by hand and test-crawl before adding.",
-        "checked": "2026-11-18"
       }
     },
     {
@@ -5416,23 +5185,6 @@
       "region": "europe",
       "collect": {
         "status": "not-checked"
-      }
-    },
-    {
-      "id": "scottishscran",
-      "name": "Scottish Scran",
-      "url": "https://scottishscran.com",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Scottish cuisine"
-      ],
-      "note": "Blog working through traditional Scottish dishes one recipe at a time.",
-      "region": "europe",
-      "collect": {
-        "status": "ready",
-        "reason": "First pass as FindishBot: robots.txt allows us, 3 of 4 sampled pages carried recipe data, and no terms or policy page was found. Read its terms by hand and test-crawl before adding.",
-        "checked": "2026-11-18"
       }
     },
     {
@@ -5600,23 +5352,6 @@
       "region": "europe",
       "collect": {
         "status": "not-checked"
-      }
-    },
-    {
-      "id": "the-pasta-project",
-      "name": "The Pasta Project: Abruzzo",
-      "url": "https://www.the-pasta-project.com/abruzzo/",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Cuisine of Abruzzo"
-      ],
-      "note": "Italy-based pasta blog's section on regional pasta dishes from Abruzzo.",
-      "region": "europe",
-      "collect": {
-        "status": "ready",
-        "reason": "Kyle to decide: Its copyright page prohibits reproduction, adaptation or translation without permission. robots.txt allows us and pages carry recipe data.",
-        "checked": "2026-11-18"
       }
     },
     {
@@ -6179,6 +5914,464 @@
           }
         ],
         "books": []
+      }
+    },
+    {
+      "id": "balkanlunchbox",
+      "name": "Balkan Lunchbox",
+      "url": "https://balkanlunchbox.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Bosnian cuisine",
+        "Serbian cuisine",
+        "Montenegrin cuisine"
+      ],
+      "note": "Bosnian home cooking and baking from a Bosnian-born cook: pies, dumplings, stews and cakes.",
+      "region": "europe",
+      "collect": {
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-08: robots.txt allows everyone, only a privacy policy, and 6 of 6 sampled posts carry recipe data labeled Bosnian. Kyle kept it in the 2026-12-08 review.",
+        "checked": "2026-12-08"
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "format": "json-ld",
+        "default_cuisine": "Bosnian",
+        "size": "about 200 posts"
+      }
+    },
+    {
+      "id": "byandreajanssen",
+      "name": "By Andrea Janssen",
+      "url": "https://www.byandreajanssen.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Dutch cuisine",
+        "Surinamese cuisine"
+      ],
+      "note": "Dutch blogger Andrea Janssen: Dutch home cooking alongside slow cooker meals, 30-minute dinners and baking.",
+      "region": "americas",
+      "collect": {
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-08: robots.txt allows us, only allergy and advertorial disclaimers, and sampled posts carry recipe data with their own cuisine (Dutch, American). Whole site, each recipe under its own label (Kyle, 2026-12-08); about 45 posts are clearly Dutch. Kyle kept it in the 2026-12-08 review.",
+        "checked": "2026-12-08"
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "format": "json-ld",
+        "size": "about 990 posts"
+      }
+    },
+    {
+      "id": "cooklikeczechs",
+      "name": "Cook Like Czechs",
+      "url": "https://www.cooklikeczechs.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Czech cuisine"
+      ],
+      "note": "Czech recipes written in English: dumplings and sauces, schnitzel, potato pancakes, kolache and sheet cakes.",
+      "region": "europe",
+      "collect": {
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-08: robots.txt allows us, no terms page, and 5 of 6 sampled posts carry recipe data labeled Czech. Kyle kept it in the 2026-12-08 review.",
+        "checked": "2026-12-08"
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "format": "json-ld",
+        "default_cuisine": "Czech",
+        "size": "about 320 posts"
+      }
+    },
+    {
+      "id": "dirndlkitchen",
+      "name": "Dirndl Kitchen",
+      "url": "https://dirndlkitchen.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "German cuisine"
+      ],
+      "note": "Everyday German home cooking and baking, from Berliner to Fleischsalat.",
+      "region": "europe",
+      "collect": {
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-08: robots.txt allows us, no terms page, and 6 of 6 sampled posts carry recipe data labeled German. Kyle kept it in the 2026-12-08 review.",
+        "checked": "2026-12-08"
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "format": "json-ld",
+        "default_cuisine": "German",
+        "size": "about 220 posts"
+      }
+    },
+    {
+      "id": "foodfromportugal",
+      "name": "Food From Portugal",
+      "url": "https://www.foodfromportugal.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Portuguese cuisine"
+      ],
+      "note": "Portuguese-run recipe site and video channel of traditional Portuguese dishes.",
+      "region": "europe",
+      "collect": {
+        "status": "paused",
+        "reason": "Checked as RecipeAhaBot 2026-12-08: robots.txt allows everyone, no terms page, and sampled recipes carry recipe data labeled Portuguese. Every recipe is posted in English (/recipes/) and Portuguese (/pt-pt/receitas/); only the English pages are read. Kyle kept it in the 2026-12-08 review. Paused 2026-12-08: the test crawl got SiteGround's bot check (\"One moment, please... your request is being verified\") instead of the sitemap, the same block Syrian Cooking has. Read it once the site lets RecipeAhaBot through; we don't work around bot checks.",
+        "checked": "2026-12-08"
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "format": "json-ld",
+        "include": "^https?://www\\.foodfromportugal\\.com/recipes/[^/]+/?$",
+        "default_cuisine": "Portuguese",
+        "size": "about 1,000 English recipes"
+      }
+    },
+    {
+      "id": "helvetickitchen",
+      "name": "Helvetic Kitchen",
+      "url": "https://www.helvetickitchen.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Swiss cuisine"
+      ],
+      "note": "Andie Pilot, a Canadian in the Emmental and author of Swiss cookbooks: regional Swiss recipes with their history.",
+      "region": "europe",
+      "collect": {
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-08: robots.txt blocks AI training bots by name, not us; no terms page. Squarespace with no recipe data, so it is read as text; recipes have no Ingredients heading, just amount lines after the story. Kyle kept it in the 2026-12-08 review.",
+        "checked": "2026-12-08"
+      },
+      "crawl": {
+        "sitemap": "/sitemap.xml",
+        "format": "text",
+        "include": "^https?://www\\.helvetickitchen\\.com/recipes/[^/]+/?$",
+        "default_cuisine": "Swiss",
+        "size": "about 880 recipes"
+      }
+    },
+    {
+      "id": "kopiaste",
+      "name": "Kopiaste",
+      "url": "https://www.kopiaste.org",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Cypriot cuisine",
+        "Greek cuisine"
+      ],
+      "note": "Ivy Liacopoulou, Greek cookbook author and cooking teacher: Greek and Cypriot home cooking since 2007.",
+      "region": "europe",
+      "collect": {
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-08: robots.txt allows everyone with a 1-second crawl delay, its copyright page only asks for credit and a link, and sampled recipes carry recipe data labeled Greek Cuisine. Kyle kept it in the 2026-12-08 review.",
+        "checked": "2026-12-08"
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "format": "json-ld",
+        "include": "^https?://www\\.kopiaste\\.org/\\d{4}/\\d{2}/[^/]+/?$",
+        "default_cuisine": "Greek",
+        "size": "about 1,190 posts"
+      }
+    },
+    {
+      "id": "latvianeats",
+      "name": "Latvian Eats",
+      "url": "https://latvianeats.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Latvian cuisine"
+      ],
+      "note": "English-language blog of traditional Latvian recipes, including a project cooking through old Latvian cookbooks.",
+      "region": "europe",
+      "collect": {
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-08: robots.txt allows us, no terms page, about half the posts carry recipe data and the rest are read as text. Quiet since July 2024. Kyle kept it in the 2026-12-08 review.",
+        "checked": "2026-12-08"
+      },
+      "crawl": {
+        "sitemap": "/wp-sitemap.xml",
+        "format": "text",
+        "default_cuisine": "Latvian",
+        "size": "about 80 posts"
+      }
+    },
+    {
+      "id": "nordicfoodliving",
+      "name": "Nordic Food Living",
+      "url": "https://nordicfoodliving.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Danish cuisine",
+        "Nordic cuisine"
+      ],
+      "note": "Danish blogger's recipes for Danish and Nordic home cooking and baking: frikadeller, rye bread, Christmas baking.",
+      "region": "europe",
+      "collect": {
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-08: robots.txt allows everyone, no terms page, about half the posts carry recipe data (labeled Danish or Nordic) and the rest are read as text. Quiet since 2023. Kyle kept it in the 2026-12-08 review.",
+        "checked": "2026-12-08"
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "format": "text",
+        "size": "about 280 posts",
+        "notes": [
+          "default_cuisine: none on purpose; much of the site is everyday cooking from elsewhere, so a recipe takes its cuisine from its own label or name"
+        ]
+      }
+    },
+    {
+      "id": "northwildkitchen",
+      "name": "North Wild Kitchen",
+      "url": "https://northwildkitchen.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Norwegian cuisine"
+      ],
+      "note": "Nevada Berg, an American on a Norwegian mountain farm and author of North Wild Kitchen and My Norwegian Table.",
+      "region": "europe",
+      "collect": {
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-08: robots.txt allows everyone with a 10-second crawl delay, no terms page, and its posts carry no recipe data, so they are read as text. Kyle kept it in the 2026-12-08 review.",
+        "checked": "2026-12-08"
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "format": "text",
+        "default_cuisine": "Norwegian",
+        "delay_seconds": 10,
+        "size": "about 300 posts"
+      }
+    },
+    {
+      "id": "pastagrannies",
+      "name": "Pasta Grannies",
+      "url": "https://www.youtube.com/@pastagrannies",
+      "kind": "channel",
+      "vetted": true,
+      "cuisines": [
+        "Italian cuisine"
+      ],
+      "note": "Vicky Bennison's films and recipes of Italian grandmothers making their regional pasta.",
+      "region": "europe",
+      "collect": {
+        "status": "youtube-only",
+        "reason": "Checked as RecipeAhaBot 2026-12-08: robots.txt allows everyone and the terms say nothing about crawling, but the written recipes at pastagrannies.com/recipe/ are for paying club members only (they redirect to a sign-in page), so only the YouTube channel is read. Kyle kept it in the 2026-12-08 review.",
+        "checked": "2026-12-08"
+      },
+      "support": {
+        "links": [
+          {
+            "label": "Pasta Grannies club and recipes",
+            "url": "https://www.pastagrannies.com"
+          }
+        ]
+      }
+    },
+    {
+      "id": "polonist",
+      "name": "Polonist",
+      "url": "https://www.polonist.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Polish cuisine"
+      ],
+      "note": "Polish recipes in English with full background: pickled herring, sturgeon with sauerkraut, grzaniec.",
+      "region": "europe",
+      "collect": {
+        "status": "paused",
+        "reason": "Checked as RecipeAhaBot 2026-12-08: robots.txt blocks AI bots by name, not us; its copyright page has nothing on crawling; sampled recipes carry recipe data labeled Polish. Mostly posted in 2023. Kyle kept it in the 2026-12-08 review. Paused 2026-12-08: the test crawl got SiteGround's bot check (\"One moment, please... your request is being verified\") instead of the sitemap, the same block Syrian Cooking has. Read it once the site lets RecipeAhaBot through; we don't work around bot checks.",
+        "checked": "2026-12-08"
+      },
+      "crawl": {
+        "sitemap": "/recipe-sitemap1.xml",
+        "format": "json-ld",
+        "default_cuisine": "Polish",
+        "size": "about 130 recipes"
+      }
+    },
+    {
+      "id": "polishyourkitchen",
+      "name": "Polish Your Kitchen",
+      "url": "https://www.polishyourkitchen.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Polish cuisine"
+      ],
+      "note": "Traditional Polish recipes, from fish stew and brined pickles to the Christmas Eve table, plus food tours to Poland.",
+      "region": "europe",
+      "collect": {
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-08: robots.txt allows us and sampled recipes carry recipe data. Its copyright notice prohibits duplication without permission, a generic copyright line: Kyle decided 2026-12-08 that only explicit bans on crawling or scraping rule a site out, since we keep only names, ingredient names and links. Kyle kept it in the 2026-12-08 review.",
+        "checked": "2026-12-08"
+      },
+      "crawl": {
+        "sitemap": "/sitemap-1.xml",
+        "format": "text",
+        "include": "^https?://www\\.polishyourkitchen\\.com/(?!product/)[^/]+/?$",
+        "default_cuisine": "Polish",
+        "size": "about 350 posts",
+        "notes": [
+          "format: text, not json-ld: its shop, tour and news pages carry empty recipe data, and text keeps a page only when it holds an ingredient list"
+        ]
+      }
+    },
+    {
+      "id": "quick-german-recipes",
+      "name": "Quick German Recipes",
+      "url": "https://www.quick-german-recipes.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "German cuisine"
+      ],
+      "note": "Oma-style German home cooking and baking.",
+      "region": "europe",
+      "collect": {
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-08: robots.txt allows us and some pages carry recipe data (labeled German). Its terms ask permission before reuse beyond personal use, a generic copyright line under Kyle's 2026-12-08 rule. Kyle kept it in the 2026-12-08 review.",
+        "checked": "2026-12-08"
+      },
+      "crawl": {
+        "sitemap": "/oLVV0h7X.xml",
+        "format": "text",
+        "default_cuisine": "German",
+        "size": "about 680 pages"
+      }
+    },
+    {
+      "id": "scottishscran",
+      "name": "Scottish Scran",
+      "url": "https://scottishscran.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Scottish cuisine"
+      ],
+      "note": "Scottish home baking and classics: cranachan, Ecclefechan tart, Tantallon cakes.",
+      "region": "europe",
+      "collect": {
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-08: robots.txt allows everyone, no terms, copyright or disclaimer page, and sampled recipes carry recipe data labeled Scottish. Kyle kept it in the 2026-12-08 review.",
+        "checked": "2026-12-08"
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "format": "json-ld",
+        "default_cuisine": "Scottish",
+        "size": "about 160 posts"
+      }
+    },
+    {
+      "id": "slovenian-kitchen",
+      "name": "Slovenian Kitchen",
+      "url": "https://www.slovenian-kitchen.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Slovenian cuisine"
+      ],
+      "note": "Slovenian home cooking and baking in English: štruklji, potica, walnut cakes and Styrian dishes.",
+      "region": "europe",
+      "collect": {
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-08: robots.txt blocks AI training bots by name, not us; no terms page. Squarespace with no recipe data, so posts are read as text (clean Ingredients and Instructions sections). English posts only; the Slovenian-language section is left out. Kyle kept it in the 2026-12-08 review.",
+        "checked": "2026-12-08"
+      },
+      "crawl": {
+        "sitemap": "/sitemap.xml",
+        "format": "text",
+        "include": "^https?://www\\.slovenian-kitchen\\.com/blog-1/(?!tag/|category/)[^/]+/?$",
+        "default_cuisine": "Slovenian",
+        "size": "about 130 posts"
+      }
+    },
+    {
+      "id": "the-pasta-project",
+      "name": "The Pasta Project",
+      "url": "https://www.the-pasta-project.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Italian cuisine",
+        "Cuisine of Abruzzo"
+      ],
+      "note": "Italy-based blog of regional Italian pasta, each recipe labeled with its region.",
+      "region": "europe",
+      "collect": {
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-08: robots.txt allows us and recipes carry recipe data with regional labels. Its copyright page prohibits reproduction without permission, a generic copyright line under Kyle's 2026-12-08 rule. Kyle kept it in the 2026-12-08 review.",
+        "checked": "2026-12-08"
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "format": "json-ld",
+        "default_cuisine": "Italian",
+        "size": "about 550 posts"
+      }
+    },
+    {
+      "id": "vienna-sunday",
+      "name": "Vienna Sunday Kitchen",
+      "url": "https://www.vienna-sunday.kitchen",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Austrian cuisine"
+      ],
+      "note": "Viennese food blog of Austrian home cooking and pastries, with English-language recipes.",
+      "region": "europe",
+      "collect": {
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-08: robots.txt allows everyone, only a German Impressum, and recipes carry recipe data labeled Austrian. About half the posts are in German, mixed into one feed under the same paths, so only English pages are kept (crawl.language). Kyle kept it in the 2026-12-08 review.",
+        "checked": "2026-12-08"
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "format": "json-ld",
+        "default_cuisine": "Austrian",
+        "language": "en",
+        "size": "about 430 posts, about half in English"
+      }
+    },
+    {
+      "id": "zsuzsaisinthekitchen",
+      "name": "Zsuzsa Is in the Kitchen",
+      "url": "https://zsuzsaisinthekitchen.blogspot.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Hungarian cuisine"
+      ],
+      "note": "Hungarian-Canadian home cook's blog: Hungarian classics alongside everyday Canadian cooking, 2008 to 2023.",
+      "region": "europe",
+      "collect": {
+        "status": "crawl",
+        "reason": "Checked as RecipeAhaBot 2026-12-08: robots.txt allows us, no terms. Blogger with no recipe data, so posts are read as text; recipes are amount lines and bullet steps with no Ingredients heading. Kyle kept it in the 2026-12-08 review.",
+        "checked": "2026-12-08"
+      },
+      "crawl": {
+        "sitemap": "/sitemap.xml",
+        "format": "text",
+        "size": "about 1,200 posts, about 120 Hungarian",
+        "notes": [
+          "default_cuisine: none on purpose; much of the site is everyday cooking from elsewhere, so a recipe takes its cuisine from its own label or name"
+        ]
       }
     },
     {

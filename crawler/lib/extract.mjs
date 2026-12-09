@@ -29,7 +29,9 @@ function readRecipe(html, pageUrl, { format = 'json-ld', defaultCuisine, nameSpl
   if (format === 'text') {
     const data = fromJsonLd(html) || fromMicrodata(html) ? readRecipe(html, pageUrl, { defaultCuisine, nameSplit }) : null;
     if (data && (data.i || []).length >= 3) return data;
-    return recipeFromPage(html, pageUrl, { defaultCuisine }) || data;
+    // Recipe data with no ingredients at all is a theme's stamp, not a recipe (Polish Your
+    // Kitchen marks its shop, tour and news posts as Recipe with only a name, photo and rating).
+    return recipeFromPage(html, pageUrl, { defaultCuisine }) || ((data?.i || []).length ? data : null);
   }
   let raw = null;
   if (format === 'microdata') raw = fromMicrodata(html) || fromJsonLd(html);

@@ -20,6 +20,7 @@ import { extractRecipe } from './lib/extract.mjs';
 import { needsDate, DATE_REFETCH_LIMIT } from './lib/published.mjs';
 import { parseFeed } from './lib/feed.mjs';
 import { recipeFromPost } from './lib/post.mjs';
+import { inLanguage } from './lib/language.mjs';
 import { fetchChannelVideos } from './lib/youtube.mjs';
 import { readSources } from './lib/sources.mjs';
 import { afterRefusal, afterSuccess } from './lib/refusals.mjs';
@@ -206,7 +207,11 @@ async function crawlSite(src) {
       state[u] = { m: lastmod, r: 0, f: today };
       continue;
     }
-    const recipe = extractRecipe(res.text, u, { format: src.format, defaultCuisine: src.default_cuisine, nameSplit: src.name_split, today });
+    // A site that mixes languages under the same paths (crawl.language): pages in another
+    // language are passed over like pages with no recipe (lib/language.mjs).
+    const wrongLanguage = src.language && !inLanguage(res.text, src.language);
+    if (wrongLanguage) out.otherLanguage = (out.otherLanguage || 0) + 1;
+    const recipe = wrongLanguage ? null : extractRecipe(res.text, u, { format: src.format, defaultCuisine: src.default_cuisine, nameSplit: src.name_split, today });
     if (recipe?.img && src.mirror) recipe.img = onSite(recipe.img, src.mirror, src.site);
     state[u] = { m: lastmod, r: recipe ? 1 : 0, f: today };
     if (!recipe) {

@@ -18,7 +18,7 @@ export const FORMATS = ["json-ld", "microdata", "text", "text-only"];
 
 const FIELDS = ["id", "name", "url", "kind", "vetted", "cuisines", "note", "region", "youtube", "collect", "crawl", "feed", "search", "search_label", "search_note", "support"];
 const FEED_FIELDS = ["url", "default_cuisine", "photos", "notes"];
-const CRAWL_FIELDS = ["sitemap", "include", "format", "default_cuisine", "name_split", "delay_seconds", "photos", "mirror", "size", "notes"];
+const CRAWL_FIELDS = ["sitemap", "include", "format", "default_cuisine", "name_split", "delay_seconds", "photos", "mirror", "language", "size", "notes"];
 
 export function loadSources(path = SOURCES_PATH) {
   return JSON.parse(readFileSync(path, "utf8"));
@@ -74,6 +74,7 @@ export function validateSources(data) {
       if ("delay_seconds" in k && !(typeof k.delay_seconds === "number" && k.delay_seconds > 0)) bad("crawl.delay_seconds must be a positive number");
       if ("photos" in k && typeof k.photos !== "boolean") bad("crawl.photos must be true or false");
       if ("mirror" in k && !(Array.isArray(k.mirror) && k.mirror.length && k.mirror.every((h) => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(h)))) bad("crawl.mirror must be a list of bare host names, like [\"example.wpenginepowered.com\"]");
+      if ("language" in k && !/^[a-z]{2}$/.test(k.language)) bad("crawl.language must be a two-letter language code, like \"en\"");
       if ("name_split" in k && !text(k.name_split)) bad("crawl.name_split must be the text that separates a name's parts");
       if ("notes" in k && !(Array.isArray(k.notes) && k.notes.every(text))) bad("crawl.notes must be a list of lines");
     }
