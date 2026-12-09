@@ -88,19 +88,49 @@ const FOLD = {
   'chettinad': 'Indian',
   'fushion': 'Fusion', // Hungry Lankan
   'continental': 'Western', // Indian sites' word for European-style food
+  // More of the same (2026-12-09), each from one site; none has a page of its own yet
+  'italian rivera': 'Ligurian',
+  'carlo forte': 'Ligurian',
+  'andhra': 'Indian',
+  'tamil brahmin': 'Indian',
+  'maharashtra special': 'Indian',
+  'hydrabad': 'Indian',
+  'italian-american': 'Italian American',
+  'japanese-american': 'Japanese American',
+  'north american-japanese': 'Japanese American',
+  'japanese & north american': 'Japanese American',
+  'caribbean and latin american': 'Caribbean',
+  'japanaese': 'Japanese',
+  'hawaian': 'Hawaiian',
+  'hawaii': 'Hawaiian',
+  'spansh': 'Spanish',
+  'filippino': 'Filipino',
+  'philippine': 'Filipino',
+  'morrocan': 'Moroccan',
+  'egypttian': 'Egyptian',
+  'sri lanken': 'Sri Lankan',
+  'hongkong': 'Hong Kong',
+  'tex mex': 'Tex-Mex',
+  'wales': 'Welsh',
+  'kazakhstan': 'Kazakh',
+  'uzbekistan': 'Uzbek',
+  'iranian': 'Persian',
+  'nepalese': 'Nepali',
+  'south korean': 'Korean',
+  'austria': 'Austrian',
 };
 // Labels that aren't a cuisine: the recipe is left without one.
-const NOT_A_CUISINE = /^(n|na|n\/a|none|island|baked goodies|christmas|easter|holiday( recipes)?|festive|baking|desserts?|dinner|soups?|dog food|vegan|cookies|cakes?|cheesecake|candy|chocolate|donuts|doughnuts|pies?|cupcakes|muffins|scones|smoothies?|drinks|seafood|instant pot|bread|basics|french toast|breakfast|beef|egg|main course|street food|summer( dessert)?|modern|brownies|pudding|ice cream|waffles|barbecue|lemon|steak|campfire|cinnamon rolls|miscellaneous|universal|anime|bbq|tropical!?|any flavour you want!?|gluten[ -]free|best|famous across multiple cuisines|famous all around the world)$/;
+const NOT_A_CUISINE = /^(n|na|n\/a|n\/s|none|unknown|island|baked goodies|eggless baking|breads|snacks|appetizers?|fish|diet|vegetarian|festival|experimental|pantry|chutney|local|christmas|easter|holiday( recipes)?|festive|baking|desserts?|dinner|soups?|dog food|vegan|cookies|cakes?|cheesecake|candy|chocolate|donuts|doughnuts|pies?|cupcakes|muffins|scones|smoothies?|drinks|seafood|instant pot|bread|basics|french toast|breakfast|beef|egg|main course|street food|summer( dessert)?|modern|brownies|pudding|ice cream|waffles|barbecue|lemon|steak|campfire|cinnamon rolls|miscellaneous|universal|anime|bbq|tropical!?|any flavour you want!?|gluten[ -]free|best|famous across multiple cuisines|famous all around the world)$/;
 // "Thai-ish", "Greek(ish)", "French-style", "Portuguese inspired", "Mediterranean vibes", "Modern Vietnamese".
 const HEDGE = /(\s*\(ish\)|-ish|[\s-]*esque|[\s-]+(style|syle|inspired|influence|vibes))$/;
 
 /** A cuisine name from a site's label, or '' when it isn't one. */
 export function foldCuisine(label) {
   let key = String(label || '').split(/[,;|]/)[0].trim().toLowerCase();
-  key = key.replace(/\s+recipes?$/, '').replace(/\s+cuisine$/, ''); // Rasa Malaysia: "Thai Recipes"; Cooking From Heart: "Andhra Cuisine"
+  key = key.replace(/\s+recipes?$/, '').replace(/\s+cu(i)?sine$/, ''); // Rasa Malaysia: "Thai Recipes"; Cooking From Heart: "Andhra Cuisine"
   if (!key || NOT_A_CUISINE.test(key)) return '';
   if (FOLD[key]) return FOLD[key];
-  key = key.replace(/^(modern|contemporary)\s+/, '').replace(HEDGE, '').replace(/\s+-\s+.*$/, '').trim();
+  key = key.replace(/^(modern|contemporary)\s+/, '').replace(HEDGE, '').replace(/\s+[-–—]\s+.*$/, '').trim();
   if (FOLD[key]) return FOLD[key];
   key = key.split('/')[0].trim();
   if (!key || NOT_A_CUISINE.test(key)) return '';

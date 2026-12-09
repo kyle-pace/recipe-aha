@@ -74,6 +74,13 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
+### 2026-12-09: Junk and split cuisine labels fold into real cuisines
+
+- **Decision (Kyle, 2026-12-08, "clean those up"):** every cuisine page should be a real cuisine. Labels that aren't one ("N/A", "Baked Goodies", "Vegetarian") give no cuisine, and labels that split a cuisine ("Middle East", "Ligure", "Tamilnadu") join it (#57, then a follow-up for what was left).
+- **Web:** `scripts/cuisine.mjs` does it on every build, so weekly crawls keep it. The 24 cuisine pages that went away redirect in `astro.config.mjs`: a label written another way goes to the cuisine it joined (`/cuisine/middle-east` to `/cuisine/middle-eastern/`), and one that isn't a cuisine goes to `/browse/`.
+- **App:** nothing to change: it reads cuisines from `index.json`, so it shows the same list from the next build.
+- **How they relate:** *same*.
+
 ### 2026-12-08: "New this week" is what the cooks published this week
 
 - **Decision (Kyle):** "the new this week section should only be recipes actually published this week not new ones from the crawl". Until now it was what the crawler first found that week, so a newly added creator's back catalogue filled it.
