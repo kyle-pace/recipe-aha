@@ -68,16 +68,36 @@ const FOLD = {
   'south america': 'South American',
   'american-chinese': 'Chinese American',
   'europian': 'European', // Just One Cookbook's "Europian/Japanese"
+  // Cleaned up 2026-12-08 (Kyle: "clean those up"): the same cuisine written two ways, and typos
+  'middle east': 'Middle Eastern', // Jewish Food Society, Amira's Pantry
+  'eastern europe': 'Eastern European', // Jewish Food Society's regions
+  'western europe': 'Western European',
+  'north africa': 'North African',
+  'south asia': 'South Asian',
+  'south and central america': 'Latin American',
+  'south africa': 'South African', // Drizzle and Dip
+  'north america': 'American', // as 'north american' above
+  'ligure': 'Ligurian', // A Small Kitchen in Genoa
+  'liguria': 'Ligurian',
+  'italian riviera': 'Ligurian',
+  'italiana': 'Italian',
+  'american + italian': 'Italian American',
+  'japanese-western': 'Japanese', // No Recipes: yoshoku
+  'japanese-chinese': 'Japanese', // No Recipes: chuka
+  'tamilnadu': 'Indian', // Cooking From Heart, as 'tamil nadu' above
+  'chettinad': 'Indian',
+  'fushion': 'Fusion', // Hungry Lankan
+  'continental': 'Western', // Indian sites' word for European-style food
 };
 // Labels that aren't a cuisine: the recipe is left without one.
-const NOT_A_CUISINE = /^(christmas|easter|holiday( recipes)?|festive|baking|desserts?|dinner|soups?|dog food|vegan|cookies|cakes?|cheesecake|candy|chocolate|donuts|doughnuts|pies?|cupcakes|muffins|scones|smoothies?|drinks|seafood|instant pot|bread|basics|french toast|breakfast|beef|egg|main course|street food|summer( dessert)?|modern|brownies|pudding|ice cream|waffles|barbecue|lemon|steak|campfire|cinnamon rolls|miscellaneous|universal|anime|bbq|tropical!?|any flavour you want!?|gluten[ -]free|best|famous across multiple cuisines|famous all around the world)$/;
+const NOT_A_CUISINE = /^(n|na|n\/a|none|island|baked goodies|christmas|easter|holiday( recipes)?|festive|baking|desserts?|dinner|soups?|dog food|vegan|cookies|cakes?|cheesecake|candy|chocolate|donuts|doughnuts|pies?|cupcakes|muffins|scones|smoothies?|drinks|seafood|instant pot|bread|basics|french toast|breakfast|beef|egg|main course|street food|summer( dessert)?|modern|brownies|pudding|ice cream|waffles|barbecue|lemon|steak|campfire|cinnamon rolls|miscellaneous|universal|anime|bbq|tropical!?|any flavour you want!?|gluten[ -]free|best|famous across multiple cuisines|famous all around the world)$/;
 // "Thai-ish", "Greek(ish)", "French-style", "Portuguese inspired", "Mediterranean vibes", "Modern Vietnamese".
 const HEDGE = /(\s*\(ish\)|-ish|[\s-]*esque|[\s-]+(style|syle|inspired|influence|vibes))$/;
 
 /** A cuisine name from a site's label, or '' when it isn't one. */
 export function foldCuisine(label) {
   let key = String(label || '').split(/[,;|]/)[0].trim().toLowerCase();
-  key = key.replace(/\s+recipes?$/, ''); // Rasa Malaysia: "Thai Recipes", "American Recipes"
+  key = key.replace(/\s+recipes?$/, '').replace(/\s+cuisine$/, ''); // Rasa Malaysia: "Thai Recipes"; Cooking From Heart: "Andhra Cuisine"
   if (!key || NOT_A_CUISINE.test(key)) return '';
   if (FOLD[key]) return FOLD[key];
   key = key.replace(/^(modern|contemporary)\s+/, '').replace(HEDGE, '').replace(/\s+-\s+.*$/, '').trim();
@@ -257,6 +277,7 @@ export const PARENTS = {
   Sichuan: 'Chinese',
   'Italian American': 'Italian',
   Tuscan: 'Italian',
+  Ligurian: 'Italian',
   Southern: 'American',
   'Tex-Mex': 'American',
   Cajun: 'American',

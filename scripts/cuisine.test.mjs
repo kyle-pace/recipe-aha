@@ -1,7 +1,7 @@
 // Which cuisine a recipe is filed under (scripts/cuisine.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cuisineInName, cuisineOf, foldCuisine } from './cuisine.mjs';
+import { cuisineInName, cuisineOf, foldCuisine, parentsAmong } from './cuisine.mjs';
 
 test('labels as sites write them fold into one name', () => {
   // 2026-11-19: Hebbar's Kitchen's states, cities, Hindi and misspellings; baking sites' "Cake" and "Cookies"
@@ -119,4 +119,17 @@ test('an American dish goes to its sub-cuisine where one fits, else American', (
   assert.equal(cuisineOf('American', '', 'Easy Brownies'), 'American');
   assert.equal(cuisineOf('American', '', 'Strawberry Poke Cake'), 'American'); // poke cake isn't Hawaiian poke
   assert.equal(cuisineOf('American', '', 'American Goulash'), 'American');
+});
+
+test('the messy labels cleaned up on 2026-12-08 fold into one name or none', () => {
+  const cases = {
+    'Middle East': 'Middle Eastern', 'Eastern Europe': 'Eastern European', 'Western Europe': 'Western European',
+    'North Africa': 'North African', 'South Asia': 'South Asian', 'South And Central America': 'Latin American',
+    'South Africa': 'South African', Ligure: 'Ligurian', Liguria: 'Ligurian', 'Italian Riviera': 'Ligurian',
+    Italiana: 'Italian', 'American + Italian': 'Italian American', 'Japanese-Western': 'Japanese',
+    'Japanese-Chinese': 'Japanese', Tamilnadu: 'Indian', 'Andhra Cuisine': 'Indian', Chettinad: 'Indian', Fushion: 'Fusion',
+    Continental: 'Western', 'North America': 'American', N: '', Na: '', 'N/A': '', Island: '', 'Baked Goodies': '',
+  };
+  for (const [label, want] of Object.entries(cases)) assert.equal(foldCuisine(label), want, label);
+  assert.deepEqual(parentsAmong(['Ligurian', 'Italian']), { Ligurian: 'Italian' });
 });
