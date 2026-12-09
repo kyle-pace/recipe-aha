@@ -133,3 +133,9 @@ test('the messy labels cleaned up on 2026-12-08 fold into one name or none', () 
   for (const [label, want] of Object.entries(cases)) assert.equal(foldCuisine(label), want, label);
   assert.deepEqual(parentsAmong(['Ligurian', 'Italian']), { Ligurian: 'Italian' });
 });
+
+test('more labels that are not cuisines, and more spellings (2026-12-09)', () => {
+  for (const label of ['N/S', 'Unknown', 'Eggless Baking', 'Vegetarian', 'Diet', 'Snacks', 'Breads', 'Fish', 'Experimental', 'Modern Pantry']) assert.equal(foldCuisine(label), '', label);
+  for (const [label, want] of [['Japanaese', 'Japanese'], ['Hawaian', 'Hawaiian'], ['Morrocan', 'Moroccan'], ['Filippino', 'Filipino'], ['Tex Mex', 'Tex-Mex'],
+    ['Italian Rivera', 'Ligurian'], ['Japanese-American', 'Japanese American'], ['Indian – Rajasthani', 'Indian'], ['Bengali Cuisine', 'Indian'], ['Southern Turkish Cusine', 'Turkish']]) assert.equal(foldCuisine(label), want, label);
+});
