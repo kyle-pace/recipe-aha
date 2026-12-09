@@ -2309,8 +2309,25 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
     font-size: var(--step--1);
     color: var(--ink-muted);
   }
-  /* On a phone: less padding, a smaller heading, tighter paragraphs, and the actions as a
-     full-width button with the two links on one line under it. */
+  /* The actions: the button on its own line, then the two links together on one line under
+     it, at every width. kp-design lays all three out in one wrapping row, which left "Send
+     feedback" beside the button and "Meet the creators" alone under it (Kyle, 2026-12-08). */
+  :root .lab-welcome .lab-welcome-actions {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    gap: var(--space-3) var(--space-6);
+  }
+  :root .lab-welcome .lab-welcome-actions button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  :root .lab-welcome .lab-welcome-actions a {
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+  }
+  /* On a phone: less padding, a smaller heading, tighter paragraphs, and a full-width button. */
   @media (max-width: 36rem) {
     :root .lab-welcome form {
       padding: var(--space-6) var(--space-4) var(--space-4);
@@ -2324,19 +2341,10 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
       line-height: 1.45;
     }
     :root .lab-welcome .lab-welcome-actions {
-      display: grid;
-      grid-template-columns: auto auto;
-      justify-content: space-between;
-      gap: var(--space-3) var(--space-4);
+      gap: var(--space-2) var(--space-4);
     }
     :root .lab-welcome .lab-welcome-actions button {
-      grid-column: 1 / -1;
-      width: 100%;
-    }
-    :root .lab-welcome .lab-welcome-actions a {
-      min-height: 2.75rem;
-      display: inline-flex;
-      align-items: center;
+      justify-self: stretch;
     }
   }
 </style>
