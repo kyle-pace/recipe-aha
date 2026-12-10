@@ -424,7 +424,7 @@ if (existsSync(notesFile)) {
     const k = c.toLowerCase();
     const note = wc.cuisines[NOTE_CUISINE[k] || k];
     const slug = note?.page?.match(/\/cuisine\/([a-z0-9-]+)\/?$/)?.[1];
-    if (slug && refSlugs.has(slug)) notes.cuisines[c] = { name: note.name, page: `https://cooking.kylepace.net/cuisines/${slug}/` };
+    if (slug && refSlugs.has(slug)) notes.cuisines[c] = { name: note.name, page: `https://cookreference.com/cuisines/${slug}/` };
   }
   writeFileSync(join(dirname(out), 'notes.json'), JSON.stringify(notes));
   console.log(`Cooking reference cuisine links: ${Object.keys(notes.cuisines).length} of ${cuisines.length} cuisines`);

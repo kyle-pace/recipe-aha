@@ -1,4 +1,4 @@
-// The cooking reference's cuisine pages (cooking.kylepace.net/cuisines/<slug>/), so a cuisine
+// The cooking reference's cuisine pages (cookreference.com/cuisines/<slug>/), so a cuisine
 // page here can link to "how to cook it" there (Kyle, 2026-12-06, after the globe moved
 // there). Both sites take their cuisine slugs from the world cuisine explorer, so our
 // explorer match (exploreRef in src/lib/explore.ts) gives the reference's slug; this list

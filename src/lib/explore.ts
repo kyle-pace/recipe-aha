@@ -97,7 +97,7 @@ export const CUISINE_PAGES: Record<string, { name: string; page: string; count: 
 );
 
 /** The cooking reference, where the explorer's cuisine, dish and ingredient pages live since 2026-12-06. */
-export const REFERENCE = 'https://cooking.kylepace.net';
+export const REFERENCE = 'https://cookreference.com';
 
 /**
  * An ingredient's page on the cooking reference. The reference's /globe/ingredient/<slug>/

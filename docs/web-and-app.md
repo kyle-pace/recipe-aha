@@ -160,7 +160,7 @@ it rather than adding a contradicting one below it.
 
 ### 2026-12-06: The globe moves to the cooking reference
 
-- **Decision (Kyle):** the world cuisine globe is more reference than recipe search, so it moves to cooking.kylepace.net/globe/, with no redirect from `/explore/globe/` ("so few people use that, it can just move over").
+- **Decision (Kyle):** the world cuisine globe is more reference than recipe search, so it moves to cookreference.com/globe/, with no redirect from `/explore/globe/` ("so few people use that, it can just move over").
 - **Web:** `/explore/globe/` is gone; Browse's "The globe", About, Every ingredient and every "Show on the globe" link go to the cooking reference. The explorer's copy, `/explore/app/` and its data, Explore's item pages and the About sections stay here.
 - **App:** nothing changes: it left the globe out on 2026-11-30, and the data files older builds read stay at `/explore/app/`.
 - **Same or different:** same. Neither has the globe now; both link out to it at most.
@@ -181,7 +181,7 @@ it rather than adding a contradicting one below it.
 
 ### 2026-11-29: "Goes well with" on ingredient pages (pairings moved here from the Cooking reference)
 
-Kyle: pairings should move to finDish. They're counted from finDish's own recipes and are about ingredients, so they now live on each ingredient's page instead of on the Cooking reference (cooking.kylepace.net), which keeps techniques, coffee, fermentation, ratios and blends. The two sites stay separate, with a shared look (Kyle, same day).
+Kyle: pairings should move to finDish. They're counted from finDish's own recipes and are about ingredients, so they now live on each ingredient's page instead of on the Cooking reference (cookreference.com), which keeps techniques, coffee, fermentation, ratios and blends. The two sites stay separate, with a shared look (Kyle, same day).
 
 - **Web:** each `/with/<id>/` page has "Goes well with <ingredient>" (`#pairs`): up to 8 ingredients that turn up with it in these recipes far more often than chance, strongest first, each marked Strong or Good with how many recipes share them, and each linking to a search for recipes with both (`/?with=a,b`). Worked out at build time by `src/lib/pairings.mjs`; nothing new ships to the browser. The Cooking reference's ratio and blend pages link here.
 - **App:** *later*. The app has no ingredient pages yet; when it gets them (with the About sections), it should read the same list, which means publishing it (a small `pairings.json` beside `index.json`, fields only ever added) rather than working it out on the device.
@@ -359,7 +359,7 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Pages for each cuisine, course and ingredient (`/browse/` lists them) | Yes | Browse tab (2026-11-30): cuisines with 5 or more recipes and the popular ingredients have a page of recipes; a course opens Search | See the decision log, 2026-11-30 |
 | Surprise me (a random recipe) | Yes: a die in the home page's box, and in the count line | Yes (findish-app#7, 2026-11-27): a die in the ask box on the home screen | See the decision log, 2026-11-27. The app has no die over results yet |
 | The week's shelves (collections) | Yes, on `/explore/#shelves` since 2026-11-26 (`/discover/` forwards there) | Yes (findish-app#7, 2026-11-27): "Recipes for this week" in Explore's Cuisines, three shelves and "All" | Built from `/discover.json`, which the app reads as is. The app has no "See all" for one shelf yet; "See all" is the search held to a shelf (`collection=`, keys in `/discover/keys.json`); same shelf ids and event names |
-| Explore: a page for every cuisine, dish and ingredient, Every ingredient | No since 2026-12-06: they moved to the cooking reference (cooking.kylepace.net), with the globe; browse pages and one-dish searches link there | No, on purpose since 2026-11-30: the app has Browse instead, and a Browse page links to the website | See the decision log, 2026-11-30 |
+| Explore: a page for every cuisine, dish and ingredient, Every ingredient | No since 2026-12-06: they moved to the cooking reference (cookreference.com), with the globe; browse pages and one-dish searches link there | No, on purpose since 2026-11-30: the app has Browse instead, and a Browse page links to the website | See the decision log, 2026-11-30 |
 | Today's dish on Explore | No (the site still publishes the list, `/explore/app/data/web/daily.json`, for app builds from before 2026-11-30) | No since 2026-11-30 (it went with Explore) | See the decision log, 2026-11-30 |
 | About sections on cuisine and ingredient pages | Yes (2026-11-26) | Not yet | The app has no browse pages |
 | "Goes well with" on ingredient pages | Yes (2026-11-29; moved from the Cooking reference) | Not yet | See the decision log, 2026-11-29 |

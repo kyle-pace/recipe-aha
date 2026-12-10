@@ -92,7 +92,7 @@ very findable, and Explore about finding recipes and creators, with what's in se
 `/explore/` is now the week's shelves and Browse (top cuisines and ingredients, the courses,
 a line to creators), with one ink button at the top, "The globe", which went to `/explore/globe/`
 (the old top of the page) until 2026-12-06, when the globe moved to the cooking reference at
-cooking.kylepace.net/globe/ (Kyle's call; no redirect). Still to think through with Kyle: whether `/browse/` folds in
+cookreference.com/globe/ (Kyle's call; no redirect). Still to think through with Kyle: whether `/browse/` folds in
 fully, how creators show up here beyond one line, and whether the globe also wants a link
 from the home page or footer.
 

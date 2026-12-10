@@ -308,7 +308,7 @@ check('a search that is exactly one dish, or one ingredient, with a page on the 
   await page.waitForTimeout(300);
   await searchFor(page, 'bibimbap');
   const note = page.locator('#note a[data-explore-note="dish"]');
-  assert.equal(await note.getAttribute('href'), 'https://cooking.kylepace.net/dishes/bibimbap/');
+  assert.equal(await note.getAttribute('href'), 'https://cookreference.com/dishes/bibimbap/');
   assert.match(await note.innerText(), /^About Bibimbap$/);
   // One more word and it is no longer exactly that dish
   await searchFor(page, 'easy weeknight bibimbap bowls');
