@@ -2279,6 +2279,12 @@ $('box').addEventListener('click', (e) => {
   if (!(e.target as HTMLElement).closest('button, input')) qInput.focus();
 });
 
+// The switch to the Cooking reference at the top of the home page (2026-12-10). It sits outside
+// the app's column, so it has its own listener.
+document.querySelector('.site-switch')?.addEventListener('click', (e) => {
+  if ((e.target as Element).closest('a[data-switch]')) track('Opened Cooking Reference', { opened_from: 'home_switch' });
+});
+
 app.addEventListener('click', (e) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>('button, a');
   if (!el) return;
