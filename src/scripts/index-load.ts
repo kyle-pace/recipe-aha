@@ -8,7 +8,9 @@
 //                            still loading (the preload link in src/pages/index.astro)
 //   /i/photos.<hash>.json    each recipe's photo, asked for the moment the recipes arrive,
 //                            so it downloads while the recipes are got ready (the slow part
-//                            on a phone), and is nearly always in before the first results
+//                            on a phone). On a fast link it is in before the first results;
+//                            on a slow one the results don't wait for it: rows that have a
+//                            photo hold its place, and it goes in when the file lands
 //   /i/videos.<hash>.json    the video rows, fetched once the recipes are on the page
 //
 // Their names, with the build date and how often each recipe was opened lately (the only
@@ -60,6 +62,12 @@ export type Loaded = {
   /** The index, ready to search (recipes; videos too when `videos` is null). */
   ready: Ready;
   /**
+   * Waits for the photos file and puts the photos in `ready` (call it once the recipes are on
+   * the page), or null when they were already in. Never throws: without the file, the
+   * recipes go without photos. Until then a recipe with a photo has `hasPhoto` and no `img`.
+   */
+  photos: (() => Promise<void>) | null;
+  /**
    * Fetches the video rows and adds them to `ready` (call it once the recipes are on the
    * page), or null when they're already in. Never throws; false means they couldn't be had
    * and this visit goes without videos.
@@ -78,17 +86,26 @@ export async function loadIndex(): Promise<Loaded> {
     try {
       const file = await get(files.recipes);
       // Downloading while the recipes are got ready below.
-      const photos = get(files.photos).catch(() => null);
+      let landed = false;
+      const photos = get(files.photos)
+        .catch(() => null)
+        .finally(() => (landed = true));
       const index = unpack(file, files);
       await breathe();
       // The ingredient list as the file has it: getting ready adds the groups to leave out after it.
       const ing = [...(index as { ing: unknown[] }).ing];
       const ready = await prepareGently(index);
-      addPhotos(ready, photosOf(file, await photos), hasPhoto(file));
+      // Which recipes have a photo is in the recipes file, so the order of results is the
+      // same either way. The photos themselves go in now if they're here, else when they land.
+      const has = hasPhoto(file);
+      const putIn = async () => addPhotos(ready, photosOf(file, await photos), has);
+      if (landed) await putIn();
+      else addPhotos(ready, [], has);
       const url = files.videos;
       return {
         index,
         ready,
+        photos: landed ? null : putIn,
         videos: async () => {
           // Never the rows of a different index: see videoRowsFor.
           const { rows, missed } = await videoRowsFor(index, ing, () => get(url), everything);
@@ -102,5 +119,5 @@ export async function loadIndex(): Promise<Loaded> {
     }
   }
   const index = await everything();
-  return { index, ready: await prepareGently(index), videos: null };
+  return { index, ready: await prepareGently(index), photos: null, videos: null };
 }

@@ -197,45 +197,51 @@ export function* prepareSteps(index, every = Infinity) {
   const count = (w, n = 1) => vocab.set(w, (vocab.get(w) || 0) + n);
 
   const recipes = [];
+  const cuisineWords = new Map();
   for (let i = 0; i < index.recipes.length; i++) {
     if (i && i % every === 0) yield i;
+    // Read by position, not destructured: this runs 40,000 times on a phone before the first search.
     const row = index.recipes[i];
-    const [s, name, url, min, cuisine, pos, own, img, kw, opens = 0, course = '', added = '', flags = 0] = row;
-    const src = index.sources[s];
-    for (const p of pos) ingUsed[p]++;
+    const name = row[1], url = row[2], cuisine = row[4], pos = row[5], kw = row[8];
+    const src = index.sources[row[0]];
+    for (let k = 0; k < pos.length; k++) ingUsed[pos[k]]++;
     const title = words(name);
     // The name without its bracketed parts and filler: "Mapo Tofu (麻婆豆腐)" is "mapo tofu".
     const outside = name.includes('(') ? words(name.replace(/\([^)]*\)/g, ' ')) : title;
     const core = outside.filter((w) => !STOP.has(w));
-    const other = [...new Set([...words(kw), ...words(cuisine)])];
-    for (const w of new Set(title)) count(w);
+    let cw = cuisineWords.get(cuisine);
+    if (!cw) cuisineWords.set(cuisine, (cw = words(cuisine)));
+    const other = kw ? [...new Set([...words(kw), ...cw])] : cw;
+    for (let k = 0; k < title.length; k++) if (title.indexOf(title[k]) === k) count(title[k]);
     for (const w of other) if (!title.includes(w)) count(w);
-    const text = fold(`${name} ${kw}`);
+    // Only a name or keywords with a script written without spaces need the folded text.
+    const text = unspaced(name) || unspaced(kw) ? fold(`${name} ${kw}`) : '';
+    const howTo = /^how to\b/i.test(name);
     recipes.push({
       i,
       src,
       name,
       url: url.startsWith('http') ? url : src.site + url,
-      min,
+      min: row[3],
       cuisine,
-      course,
+      course: row[10] ?? '',
       isNew: fresh.has(i),
-      added,
+      added: row[11] ?? '',
       pos: new Set(pos),
-      own,
-      img,
-      hasPhoto: Boolean(img),
+      own: row[6],
+      img: row[7],
+      hasPhoto: Boolean(row[7]),
       key: `${src.id}:${url}`,
-      opens,
-      flags,
+      opens: row[9] ?? 0,
+      flags: row[12] ?? 0,
       title,
       // A how-to keeps all its words, so "How to Cook Dumplings" isn't just "dumplings".
-      core: /^how to\b/i.test(name) || !core.length ? outside : core,
+      core: howTo || !core.length ? outside : core,
       phrase: ` ${title.filter((w) => !STOP.has(w)).join(' ')} `,
       other,
       // Only kept when the name has Chinese, Japanese, Korean or Thai in it.
       raw: unspaced(text) ? text : '',
-      howTo: /^how to\b/i.test(name),
+      howTo,
     });
   }
   // A site's own name finds its recipes too, a long way down the list.

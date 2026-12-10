@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist/client');
 const built = join(dist, 'index.html');
-const sources = ['src/scripts/search.ts', 'src/pages/index.astro', 'src/lib/page-state.mjs', 'src/lib/search-core.mjs'];
+const sources = ['src/scripts/search.ts', 'src/scripts/index-load.ts', 'src/pages/index.astro', 'src/lib/page-state.mjs', 'src/lib/search-core.mjs'];
 const fresh = existsSync(built) && sources.every((f) => statSync(join(root, f)).mtimeMs <= statSync(built).mtimeMs);
 
 let browser = null;
@@ -528,4 +528,46 @@ check('usability pass: ideas before load, one sides line, ingredients in place, 
   await p.click('#also [data-also-more]');
   assert.ok((await p.locator('#also a').count()) > 3);
   await p.context().close();
+});
+
+// 2026-12-10: on a slow link the results don't wait for the photos file. A row with a photo
+// holds its place, the photo goes in when the file lands, and the order is the same as when
+// the file was already in. Without the file, those rows get the empty plate.
+check('results come before the photos file, and the photos go in where their places were held', async () => {
+  const keys = (page) => page.locator('#results .row [data-key]').evaluateAll((as) => as.map((a) => a.dataset.key));
+  const settled = await open('/?q=tofu');
+  const want = await keys(settled);
+  await settled.context().close();
+
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.route((url) => url.hostname !== '127.0.0.1', (route) => route.abort());
+  let release;
+  const held = new Promise((done) => (release = done));
+  await page.route('**/i/photos.*', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto(origin + '/?q=tofu');
+  await page.waitForSelector('#app[data-state="ready"]');
+  await page.waitForSelector('#results .row');
+  assert.deepEqual(await keys(page), want, 'the same order without the photos');
+  const waiting = await page.locator('#results .photo-wait').count();
+  assert.ok(waiting > 0, 'places held for photos');
+  release();
+  await page.waitForFunction(() => !document.querySelector('#results .photo-wait'));
+  // Every held place took its photo (photos from other sites can't load here, so they become the plate).
+  assert.equal(await page.locator('#results .photo-wait').count(), 0, 'the photos went in');
+  assert.deepEqual(await keys(page), want, 'nothing was drawn again');
+  await context.close();
+
+  const gone = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await gone.newPage();
+  await p.route((url) => url.hostname !== '127.0.0.1' || url.pathname.startsWith('/i/photos.'), (route) => route.abort());
+  await p.goto(origin + '/?q=tofu');
+  await p.waitForSelector('#app[data-state="ready"]');
+  await p.waitForFunction(() => document.querySelector('#results .row') && !document.querySelector('#results .photo-wait'));
+  assert.equal(await p.locator('#results .row img').count(), 0);
+  assert.deepEqual(await keys(p), want, 'the same order without the file');
+  await gone.close();
 });

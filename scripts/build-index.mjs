@@ -25,6 +25,7 @@ import { cuisineOf, parentsAmong } from './cuisine.mjs';
 import { ALL, GROUPS, VEGETARIAN, itemFlags, lineFlags, nameFlags, titleFlags } from './diet.mjs';
 import { isNotRecipe } from './not-recipes.mjs';
 import { pack } from '../src/lib/index-format.mjs';
+import { newKeywords } from './keywords.mjs';
 import { floorProblems } from './index-floor.mjs';
 import { KINDS, supportKind } from './support.mjs';
 import { dishPhrases } from './phrases.mjs';
@@ -179,7 +180,7 @@ for (const s of sources.recipes) {
     // Which part of a meal it is (scripts/course.mjs), and the day the crawler first found it.
     const course = courseOf(decode(r.k || ''), name);
     // Position 12, the flags, is left off when there are none.
-    const row = [srcIdx, name, url, minutes(r.t), cuisine, pos, own, img, kw.join(' · '), popularity[`${s.id}:${url}`] || 0, course, r.a || ''];
+    const row = [srcIdx, name, url, minutes(r.t), cuisine, pos, own, img, newKeywords(name, kw.join(' · ')), popularity[`${s.id}:${url}`] || 0, course, r.a || ''];
     if (flags) row.push(flags);
     // The day the site says it was published, for "New this week" (scripts/fresh.mjs). Kept
     // beside the row, not in it: the index doesn't carry it.

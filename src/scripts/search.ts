@@ -182,6 +182,7 @@ async function load() {
   data = loaded.index as Index;
   ready = loaded.ready;
   videosPending = !!loaded.videos;
+  photosPending = !!loaded.photos;
   // The groups you can leave out ("dairy") sit after the real ingredients from here on.
   data.ing = ready.ing as Ing[];
   recipes = ready.recipes;
@@ -219,6 +220,8 @@ async function load() {
     render();
     restoreScroll();
   }
+  // On a slow link the photos come after the first results, into the places held for them.
+  loaded.photos?.().then(photosLanded);
   // The videos come second, so recipe search doesn't wait for them.
   loaded
     .videos?.()
@@ -485,13 +488,39 @@ function usesLine(h: Hit, terms: unknown[] = []): string {
   return `<p class="uses">Uses ${used}${not.length && n > 1 ? ` (not ${orList(not)})` : ''}${plus}</p>`;
 }
 
+const photoTag = (img: string) =>
+  `<img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="480" height="360">`;
+
+/**
+ * The photos file is in (on a slow link the results are drawn before it): each row that held
+ * a place for its photo gets it, in place, so nothing moves and nothing is drawn again. A
+ * recipe whose photo still isn't known (the file couldn't be had) gets the empty plate.
+ */
+/** The photos file is still on its way (on a slow link the first results come before it). */
+let photosPending = false;
+
+function photosLanded() {
+  photosPending = false;
+  const waiting = app.querySelectorAll<HTMLElement>('.photo-wait');
+  if (!waiting.length) return;
+  const byKey = new Map(ready!.recipes.map((r) => [r.key, r]));
+  for (const el of waiting) {
+    const key = el.closest('.row')?.querySelector<HTMLElement>('[data-key]')?.dataset.key;
+    const img = (key && byKey.get(key)?.img) || '';
+    if (img) el.outerHTML = photoTag(img);
+    else el.className = 'no-photo';
+  }
+}
+
 // Result names aren't highlighted: every result matches, so marking the words again is
 // noise. Suggestions still highlight, since there it shows what you've typed so far.
 function row(h: Hit, position: number, terms: unknown[], from = 'results', support = '', level = 3): string {
   const { r } = h;
   const photo = r.img
-    ? `<img src="${esc(r.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="480" height="360">`
-    : `<span class="no-photo" aria-hidden="true"></span>`;
+    ? photoTag(r.img)
+    : r.hasPhoto && photosPending
+      ? `<span class="photo-wait" aria-hidden="true"></span>` // the photos file is still on its way: photosLanded()
+      : `<span class="no-photo" aria-hidden="true"></span>`;
   // The name comes first in the page so screen readers hear it first; CSS puts the photo on the left.
   return `<article class="row">
     <div class="text">
