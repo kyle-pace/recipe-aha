@@ -117,9 +117,14 @@ export function recipeFromPage(html, pageUrl, { defaultCuisine } = {}) {
   const fromTag = decodeEntities(tag).split(/\s+[|–—]\s+/)[0];
   let title = clean(meta('og:title') || (h1 && h1[1]) || (heading && heading[1].replace(/<[^>]+>/g, '')) || fromTag || '');
   // An untitled Blogger post is titled with the blog's name, which its masthead <h1> also
-  // carries: that isn't the dish, so let the post's own heading name it instead.
+  // carries: that isn't the dish, so let the post's own heading name it instead. Only when
+  // that <h1> is the blog's name (the whole <title>, or og:site_name): a WordPress theme puts
+  // the post's own <h1> just above `entry-content`, and that one is the dish (theGundruk,
+  // whose every recipe lost its name this way until 2026-12-10).
   const masthead = /<h1\b[^>]*>([\s\S]*?)<\/h1>/i.exec(html);
-  if (masthead && !h1 && clean(masthead[1].replace(/<[^>]+>/g, '')) === title) title = '';
+  const mastText = masthead ? clean(masthead[1].replace(/<[^>]+>/g, '')) : '';
+  const blogName = Boolean(mastText) && (mastText === clean(tag) || mastText === clean(site));
+  if (masthead && !h1 && blogName && mastText === title) title = '';
   if (site) title = title.replace(new RegExp(`\\s*[|:–—-]\\s*${site.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'i'), '');
   // Squarespace adds the section: "Afghan Lamb Kebab — Blog".
   title = title.replace(/\s+[—|]\s+(?:blog|recipes?|home|journal|news)$/i, '');

@@ -179,6 +179,26 @@ test('an untitled Blogger post is not named after the blog', () => {
   assert.ok(r === null || r.n, 'never a recipe with no name');
 });
 
+test("a WordPress post's own <h1> above entry-content names the dish, not nothing (theGundruk)", () => {
+  // theGundruk's shape: the post's <h1> sits above `entry-content`, the ingredients are one
+  // paragraph split by <br>, and the <title> carries the blog's name after a dash.
+  const html = `<html><head><title>Aalu Tama (Potato Bamboo Shoot Soup) &#8211; The Nepali Food Blog | theGundruk.com</title>
+<meta property="og:title" content="Aalu Tama (Potato Bamboo Shoot Soup)" />
+<meta property="og:site_name" content="The Nepali Food Blog | theGundruk.com" /></head><body>
+<main><article class="post"><h1 class="entry-title">Aalu Tama (Potato Bamboo Shoot Soup)</h1>
+<div class="entry-content"><p>A sour and spicy soup.</p><p><strong>Ingredients</strong></p>
+<p>3-4 medium potatoes<br />
+1 cup fermented bamboo shoots<br />
+1 cup black-eyed beans<br />
+2 medium tomatoes<br />
+1 tsp red chilli powder<br />
+½ tsp turmeric powder</p><p><strong>Method</strong></p>
+<p>Soak the beans overnight. Boil the beans and potatoes until cooked.</p></div></article></main></body></html>`;
+  const r = extractRecipe(html, 'https://www.thegundruk.com/aalo-tama-soup/', { format: 'text' });
+  assert.equal(r?.n, 'Aalu Tama (Potato Bamboo Shoot Soup)');
+  assert.ok(r.i.length >= 5);
+});
+
 test('recipe data with no ingredients is a theme stamp, not a recipe, on a text-read site', () => {
   // Polish Your Kitchen's rating plugin marks shop, tour and news posts as a Recipe with only a name, photo and rating.
   const stamp = `<script type="application/ld+json">{"@context":"http://schema.org","@type":"Recipe","aggregateRating":{"@type":"AggregateRating","ratingValue":"5"},"image":"https://example.com/tour.jpg","name":"UPCOMING: Easter 2027 Poland Tour"}</script>`;
