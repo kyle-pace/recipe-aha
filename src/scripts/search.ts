@@ -983,7 +983,7 @@ function loadLinks() {
       for (const [ref, d] of Object.entries(l.dishes as Record<string, { name?: unknown }>)) {
         if (typeof d?.name !== 'string' || !/^dish\/[a-z0-9-]+$/.test(ref)) continue;
         const key = words(d.name).join(' ');
-        if (key && !dishes.has(key)) dishes.set(key, { name: d.name, page: `https://cooking.kylepace.net/dishes/${ref.slice(5)}/` });
+        if (key && !dishes.has(key)) dishes.set(key, { name: d.name, page: `https://cookreference.com/dishes/${ref.slice(5)}/` });
       }
       const ingredients: Record<string, Note> = {};
       for (const [id, n] of Object.entries(l.ingredients as Record<string, Partial<Note>>))
