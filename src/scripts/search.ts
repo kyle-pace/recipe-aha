@@ -2279,12 +2279,6 @@ $('box').addEventListener('click', (e) => {
   if (!(e.target as HTMLElement).closest('button, input')) qInput.focus();
 });
 
-// The switch to the Cooking reference at the top of the home page (2026-12-10). It sits outside
-// the app's column, so it has its own listener.
-document.querySelector('.site-switch')?.addEventListener('click', (e) => {
-  if ((e.target as Element).closest('a[data-switch]')) track('Opened Cooking Reference', { opened_from: 'home_switch' });
-});
-
 app.addEventListener('click', (e) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>('button, a');
   if (!el) return;
@@ -2458,6 +2452,9 @@ app.addEventListener('click', (e) => {
     // Browse, Watch and Creators beside the wordmark after a search (2026-12-06).
     const head = el.dataset.head;
     track(head === 'watch' ? 'Opened Watch' : head === 'creators' ? 'Opened Creators' : 'Opened Explore', { opened_from: 'results' });
+  } else if (el.dataset.switch) {
+    // "Cooking reference" under the box, the way over to the reference (2026-12-10).
+    track('Opened Cooking Reference', { opened_from: 'home' });
   } else if (el.dataset.creators === 'home') {
     track('Opened Creators', { opened_from: 'home' });
   } else if (el.dataset.explore === 'home') {

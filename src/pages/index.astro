@@ -124,13 +124,6 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
       if (/[?&](q|with|site|time|cuisine|course|new|show|without|not|diet|pick|saved|collection)=[^&]/.test(location.search) || /^#list=./.test(location.hash))
         document.getElementById('page').dataset.mode = 'results';
     </script>
-    <!-- The two cooking sites, side by side (Kyle, 2026-12-10: "a clear toggle to get back and
-         forth between cooking reference and recipe aha on their home pages"). The Cooking
-         reference's home page has the same switch, in the same order. Home page only. -->
-    <nav class="site-switch" aria-label="Switch site">
-      <a href="/" aria-current="page">Recipes</a>
-      <a href="https://cooking.kylepace.net/" data-switch="cooking_reference">Cooking reference</a>
-    </nav>
     <div class="app" id="app" data-state="loading">
       <header class="top">
         <h1><a href="/" id="home-link"><Wordmark /></a></h1>
@@ -245,6 +238,9 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
           {EXPLORE_LISTED && <a class="lucky" href="/explore/" data-explore="home">Browse</a>}
           <a class="lucky" href="/watch/" data-watch="home">Watch</a>
           <a class="lucky" href="/creators/" data-creators="home">Creators</a>
+          <!-- The way over to the Cooking reference (Kyle, 2026-12-10: an easy way back and forth
+               that blends in). The reference's home page links back beside "What is this?". -->
+          <a class="lucky" href="https://cooking.kylepace.net/" data-switch="cooking_reference">Cooking reference</a>
         </p>
       </form>
 
@@ -495,43 +491,6 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
   /* The footer: one quiet line along the bottom, clear of the display settings button. */
   :global(body:has(#page[data-mode='home']) > .lab-foot) {
     padding: var(--space-3) calc(var(--gutter) + 4rem) var(--space-4) var(--gutter);
-  }
-
-  /* The switch between the two cooking sites, at the top of the home page: two joined
-     ink-edged links, the one you're on filled with ink. The Cooking reference has its twin. */
-  .site-switch {
-    display: inline-flex;
-    align-self: center;
-    border: 2px solid var(--ink);
-    border-radius: 0.35rem;
-    overflow: hidden;
-  }
-
-  [data-mode='results'] .site-switch {
-    display: none;
-  }
-
-  .site-switch a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    padding: 0 var(--space-4);
-    color: var(--ink);
-    font-weight: 700;
-    text-decoration: none;
-  }
-
-  .site-switch a + a {
-    border-inline-start: 2px solid var(--ink);
-  }
-
-  .site-switch a[aria-current='page'] {
-    background: var(--ink);
-    color: var(--bg);
-  }
-
-  .site-switch a:not([aria-current]):hover {
-    text-decoration: underline;
   }
 
   [data-mode='home'] .top,
