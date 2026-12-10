@@ -36,7 +36,7 @@ import { TRY, TRY_MIN, TRY_SHOWN } from '../lib/try-dishes.mjs';
 import { snapTime, timeWords, underBox, cleanQ, completions, coverLabel, dishName, filtersLabel, goesToAsk, ignoredSentence, linkOnlyTyped, narrowFacets, setFilters, showLabel, soleQuery, sortHits, tagOrder, titleFor } from '../lib/page-state.mjs';
 import { KEEP, dropFrom, keysFromHash, listHash, putFirst, readList, recentKey, rememberOpened, rememberSearch, searchLabel } from '../lib/kept.mjs';
 import { relatedDishes } from '../lib/related.mjs';
-import { loadIndex } from './index-load.ts';
+import { loadIndex, loadQuick, type Quick } from './index-load.ts';
 import { openVideo } from './player';
 
 type Source = { id: string; name: string; site: string; host: string; count: number };
@@ -168,31 +168,99 @@ const creatorOfChannel = (k: number) => data.videos.sources[k].site || data.vide
 // ---------------------------------------------------------------------------------------
 // Loading
 
+/**
+ * Takes in an index got ready to search: the page's lists and maps all come from it. Run
+ * once for the ready-made first results (when there are some, see preview()) and again for
+ * the whole index, so each starts from empty.
+ */
+function adopt(index: Index, got: Ready, sides?: Record<string, number>) {
+  data = index;
+  ready = got;
+  // The groups you can leave out ("dairy") sit after the real ingredients from here on.
+  data.ing = ready.ing as Ing[];
+  recipes = ready.recipes;
+  creators = ready.creators;
+  creatorById.clear();
+  for (const c of creators) creatorById.set(c.id, c);
+  ingNames = ready.ingNames;
+  ingRecipes = ready.ingUsed;
+  ingById.clear();
+  data.ing.forEach((g, p) => ingById.set(g[0], p));
+  sideCount.clear();
+  if (sides) for (const [c, n] of Object.entries(sides)) sideCount.set(c, n);
+  else for (const r of recipes) if (r.course === 'side' && r.cuisine) sideCount.set(r.cuisine, (sideCount.get(r.cuisine) || 0) + 1);
+  keyIndex.clear();
+  recipes.forEach((r) => keyIndex.set(r.key, r.i));
+}
+
+/**
+ * The first page of results from the build's ready-made file for this address (see
+ * src/lib/quick.mjs), drawn while the whole index is still on its way. It runs the page's
+ * own search and draw on just those recipes, then puts everything back as it was before
+ * loading, so nothing else on the page (typing, filters, Save) acts on two dozen recipes
+ * as if they were the index; those wait for the index as they always did. Gives back the
+ * recipes it drew, whose photos the full index then reuses so they don't blink. Null when
+ * the file's recipes don't come out of the search in its order (never, if the build's
+ * check holds): then nothing is drawn.
+ */
+function preview(q: Quick): Recipe[] | null {
+  adopt(q.index as Index, q.ready, q.sides);
+  readUrl();
+  const sentence = soleQuery(location.search);
+  if (sentence) takeIn(understand(sentence));
+  const hits = search();
+  let drew: Recipe[] | null = null;
+  if (hits.length === Math.min(q.total, PAGE) && hits.every((h, n) => h.r.i === n)) {
+    // The videos come with the whole index; the Videos tab says nothing until then, as it would.
+    videosPending = true;
+    render();
+    renders++; // "Related" is worked out from the whole index, after it arrives
+    const n = $('status').querySelector('strong');
+    if (n) n.textContent = q.total.toLocaleString();
+    $('tab-recipes-n').textContent = q.total.toLocaleString();
+    moreBtn.hidden = true;
+    $('narrow').hidden = true;
+    app.dataset.preview = '';
+    drew = recipes;
+  }
+  data = undefined as unknown as Index;
+  ready = undefined;
+  recipes = [];
+  creators = [];
+  lastHits = [];
+  return drew;
+}
+
 async function load() {
   let loaded: Awaited<ReturnType<typeof loadIndex>>;
   // A Discover shelf's keys come alongside the recipes, not after them.
   const shelvesLoading = loadShelves();
+  const whole = loadIndex();
+  // A link people often arrive on (a dish, a cuisine, a creator) shows its first page of
+  // results from a small ready-made file, if that comes in before the whole index. Only on
+  // arriving: Back and reload carry how far down "Show more" went.
+  let drawn: Recipe[] | null = null;
+  if (history.state == null) {
+    const quick = loadQuick(location.search);
+    const first = await Promise.race([quick, whole.then(() => null, () => null)]);
+    if (first && !submitWaiting && !typedEarly) drawn = preview(first);
+  }
   try {
-    loaded = await loadIndex();
+    loaded = await whole;
   } catch {
     app.dataset.state = 'failed';
     statusEl.textContent = 'The recipes didn’t load. Refresh the page to try again.';
     return;
   }
-  data = loaded.index as Index;
-  ready = loaded.ready;
+  adopt(loaded.index as Index, loaded.ready);
+  delete app.dataset.preview;
   videosPending = !!loaded.videos;
   photosPending = !!loaded.photos;
-  // The groups you can leave out ("dairy") sit after the real ingredients from here on.
-  data.ing = ready.ing as Ing[];
-  recipes = ready.recipes;
-  creators = ready.creators;
-  for (const c of creators) creatorById.set(c.id, c);
-  ingNames = ready.ingNames;
-  ingRecipes = ready.ingUsed;
-  data.ing.forEach((g, p) => ingById.set(g[0], p));
-  for (const r of recipes) if (r.course === 'side' && r.cuisine) sideCount.set(r.cuisine, (sideCount.get(r.cuisine) || 0) + 1);
-  recipes.forEach((r) => keyIndex.set(r.key, r.i));
+  // Photos the first page already showed stay put, even before the photos file is in.
+  for (const r of drawn || []) {
+    const got = recipes[keyIndex.get(r.key) ?? -1];
+    if (got && r.img && !got.img) got.img = r.img;
+  }
   buildFilters();
   await shelvesLoading;
   readUrl();
@@ -2337,6 +2405,9 @@ $('box').addEventListener('click', (e) => {
 app.addEventListener('click', (e) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>('button, a');
   if (!el) return;
+  // The ready-made first page (preview()): its links open and are counted as usual, and its
+  // buttons (Save, sides) wait for the whole index, which is a moment behind.
+  if (!ready && 'preview' in app.dataset && el.tagName === 'BUTTON') return;
   // An idea picked under "nothing found" replaces the search that found nothing.
   if ((el.dataset.add || el.dataset.creator || el.dataset.try) && ready && !$('empty').hidden) clearAll();
   // A filter taken off from the line under "Filters" on a narrow screen.

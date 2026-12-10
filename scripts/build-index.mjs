@@ -25,6 +25,7 @@ import { cuisineOf, parentsAmong } from './cuisine.mjs';
 import { ALL, GROUPS, VEGETARIAN, itemFlags, lineFlags, nameFlags, titleFlags } from './diet.mjs';
 import { isNotRecipe } from './not-recipes.mjs';
 import { pack } from '../src/lib/index-format.mjs';
+import { buildQuickParallel } from './quick-results.mjs';
 import { newKeywords } from './keywords.mjs';
 import { floorProblems } from './index-floor.mjs';
 import { KINDS, supportKind } from './support.mjs';
@@ -402,6 +403,25 @@ for (const kind of ['recipes', 'photos', 'videos']) {
   writeFileSync(join(pageDir, name), text);
   files[kind] = `/i/${name}`;
   sizes.push(`${kind} ${Math.round(text.length / 1024)} KB (${Math.round(brotliCompressSync(text, { params: { [zlib.BROTLI_PARAM_QUALITY]: 5 } }).length / 1024)} KB compressed)`);
+}
+// Ready-made first results for common search links (scripts/quick-results.mjs): one small
+// file per address in a folder named after them all, and a shared file with everything
+// but the recipes. Each is checked against the full search before it's written.
+{
+  const started = Date.now();
+  const quick = await buildQuickParallel(index);
+  const names = Object.keys(quick.files).sort();
+  const texts = names.map((n) => JSON.stringify(quick.files[n]));
+  const folder = createHash('sha256').update(names.join('\n')).update(texts.join('\n')).digest('hex').slice(0, 12);
+  mkdirSync(join(pageDir, 'q', folder), { recursive: true });
+  names.forEach((n, k) => writeFileSync(join(pageDir, 'q', folder, n), texts[k]));
+  const baseText = JSON.stringify(quick.base);
+  const baseName = `base.${createHash('sha256').update(baseText).digest('hex').slice(0, 12)}.json`;
+  writeFileSync(join(pageDir, baseName), baseText);
+  files.base = `/i/${baseName}`;
+  files.quick = `/i/q/${folder}/`;
+  const left = Object.entries(quick.skipped).map(([why, keys]) => `${keys.length} ${why}`).join(', ');
+  sizes.push(`first results for ${names.length} links in ${((Date.now() - started) / 1000).toFixed(0)} s${left ? ` (left out: ${left})` : ''}`);
 }
 writeFileSync(join(dirname(out), 'index-files.json'), JSON.stringify(files));
 

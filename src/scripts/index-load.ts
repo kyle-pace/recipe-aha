@@ -27,9 +27,19 @@
 // otherwise the visit goes without videos: rows from a newer index would point at the wrong
 // channels and ingredients in the one already on the page.
 import { hasPhoto, photosOf, unpack, videoRowsFor, type IndexExtra } from '../lib/index-format.mjs';
-import { addPhotos, addVideos, prepareSteps, type Ready } from '../lib/search-core.mjs';
+import { addPhotos, addVideos, prepare, prepareSteps, type Ready } from '../lib/search-core.mjs';
+import { quickFile, quickKey } from '../lib/quick.mjs';
 
-type Files = IndexExtra & { recipes?: string; photos?: string; videos?: string };
+type Files = IndexExtra & { recipes?: string; photos?: string; videos?: string; base?: string; quick?: string };
+
+/** The names of the index's files, as the home page carries them (#index-files). */
+function filesOf(): Files {
+  try {
+    return JSON.parse(document.getElementById('index-files')?.textContent || '{}');
+  } catch {
+    return {};
+  }
+}
 
 async function get(url: string): Promise<unknown> {
   const res = await fetch(url);
@@ -76,12 +86,8 @@ export type Loaded = {
 };
 
 export async function loadIndex(): Promise<Loaded> {
-  let files: Files = {};
-  try {
-    files = JSON.parse(document.getElementById('index-files')?.textContent || '{}');
-  } catch {
-    // No names: the whole index, below.
-  }
+  // No names: the whole index, below.
+  const files = filesOf();
   if (files.recipes && files.photos && files.videos) {
     try {
       const file = await get(files.recipes);
@@ -120,4 +126,38 @@ export async function loadIndex(): Promise<Loaded> {
   }
   const index = await everything();
   return { index, ready: await prepareGently(index), photos: null, videos: null };
+}
+
+export type Quick = {
+  /** The first page of results with everything but the other recipes, in index.json's shape. */
+  index: unknown;
+  /** That, ready to search. */
+  ready: Ready;
+  /** How many results the whole search has. */
+  total: number;
+  /** Each cuisine's count of side dishes in the whole index. */
+  sides: Record<string, number>;
+};
+
+/**
+ * The build's ready-made first page of results for this address (src/lib/quick.mjs), or
+ * null when the address has none or it can't be had. Small: the shared file of everything
+ * but the recipes (about 30 KB on the wire, kept by the browser like the index files) and
+ * two dozen recipes (about 2 KB).
+ */
+export async function loadQuick(search: string): Promise<Quick | null> {
+  const files = filesOf();
+  const key = quickKey(search);
+  if (!key || !files.base || !files.quick) return null;
+  try {
+    const [base, file] = (await Promise.all([get(files.base), get(files.quick + quickFile(key))])) as [
+      Record<string, unknown> & { sides: Record<string, number> },
+      { key: string; total: number; rows: unknown[][]; fresh: number[] },
+    ];
+    if (file.key !== key) return null;
+    const index = { ...base, recipes: file.rows, fresh: file.fresh };
+    return { index, ready: prepare(index), total: file.total, sides: base.sides || {} };
+  } catch {
+    return null;
+  }
 }
