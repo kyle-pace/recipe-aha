@@ -310,7 +310,7 @@ Recipes for this week
 
 Left as they were: Every ingredient (`/explore/ingredients/`), which was already words and rules, and everything inside the globe's frame.
 
-**Share cards:** `design/og-explore.html` (a globe in plate-colored and tomato lines) and `design/og-explore-ingredients.html` (a line of ingredient names on a tomato rule), rendered to `public/explore/share.png` and `share-ingredients.png`.
+**Share card:** `design/og-explore.html`, for Browse (`/explore/`): three shelves of plain recipe and video cards on tomato rules, like the page's shelves, rendered to `public/explore/share-browse.png`. It drew a globe until 2026-12-10, after the globe had moved to the cooking reference.
 
 ## The home page, trimmed (2026-11-26)
 
