@@ -136,6 +136,10 @@ export function blankUnderstood(q?: string): Understood;
 export function looksLikeAsk(text: string): boolean;
 export function viaIngredient(ready: Ready, r: Recipe, terms: unknown[]): number[];
 export function covers(ready: Ready, chosen: number[], p: number): boolean;
+/** Fills in each recipe's photo once the photos file lands (`has`: which recipes have one). */
+export function addPhotos(ready: Ready, img: string[], has: (i: number) => boolean): void;
+/** Whether a recipe passes a diet, the way search() decides it. */
+export function keepsDiet(ready: Ready, diet: 'vegetarian' | 'vegan'): (r: Recipe) => boolean;
 export function search(ready: Ready, f: Filters, opts: SearchOptions & { count: true }): number;
 export function search(ready: Ready, f: Filters, opts: SearchOptions & { first: number }): Hit[] & { total: number };
 export function search(ready: Ready, f: Filters, opts?: SearchOptions): Hit[];

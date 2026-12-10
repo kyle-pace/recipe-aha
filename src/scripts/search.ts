@@ -193,7 +193,6 @@ async function load() {
   for (const r of recipes) if (r.course === 'side' && r.cuisine) sideCount.set(r.cuisine, (sideCount.get(r.cuisine) || 0) + 1);
   recipes.forEach((r) => keyIndex.set(r.key, r.i));
   buildFilters();
-  buildStart();
   await shelvesLoading;
   readUrl();
   // A link that is only words (/?q=quick+vegetarian+dinner, what the site's SearchAction
@@ -229,6 +228,8 @@ async function load() {
       // for videos says so instead of "none match".
       videosMissing = got === false;
       videosLanded();
+      // The home page's ideas for later (Start over, nothing found), when a search link didn't need them first.
+      afterPaint(ensureStart);
       // Last of all, and only when the browser has nothing else to do: Explore's links
       const idle = (window as any).requestIdleCallback as ((f: () => void) => void) | undefined;
       idle ? idle(loadLinks) : setTimeout(loadLinks, 1500);
@@ -528,6 +529,7 @@ function render() {
   renderKeptLine();
 
   if (blank) {
+    ensureStart();
     resultsEl.innerHTML = '';
     moreBtn.hidden = true;
     // A note belongs to the search it was for; back home, it goes with the results.
@@ -637,7 +639,10 @@ function render() {
   spoken = notice = '';
   renderNote();
   renderNarrow(hits, loose);
-  renderRelated(hits, q);
+  // Below the results, and slow to work out the first time (it learns the index's dishes):
+  // drawn once the results are on screen, so a search link shows its recipes sooner.
+  const drawn = ++renders;
+  afterPaint(() => drawn === renders && renderRelated(hits, q));
   if (!hits.length && !videos.length && state.show !== 'videos') renderEmpty();
   // With recipes, the videos are a row among them (videoRow, above). Without (the Videos tab,
   // or a YouTube-only creator like Kenji), they are the list, a page at a time.
@@ -766,6 +771,7 @@ function linkOnlyLine(): string {
  * site Recipe Aha only links to (Serious Eats) is named when it was typed.
  */
 function renderEmpty() {
+  ensureStart();
   const fixes: { label: string; n: number; apply: () => void }[] = [];
   const countFor = countWith;
   // Only what's saved (or on a shared list) was searched: offer everything.
@@ -1075,6 +1081,12 @@ function renderNote() {
  * count, from the results themselves. Each is a filter the row above also has; this just
  * says which ones would do something here. Not shown when the list is short or loose.
  */
+/** How many of a search's results a vegetarian diet keeps: the same answer as searching again with it, without the search. */
+function vegetarianIn(hits: Hit[]) {
+  const keeps = core.keepsDiet(ready!, 'vegetarian');
+  return hits.filter((h) => keeps(h.r)).length;
+}
+
 function renderNarrow(hits: Hit[], loose: boolean) {
   const el = $('narrow');
   const facets =
@@ -1082,7 +1094,8 @@ function renderNarrow(hits: Hit[], loose: boolean) {
       ? []
       : narrowFacets(hits.map((h) => h.r), {
           set: state,
-          vegetarian: state.diet || hits.length < 6 ? 0 : countWith({ diet: 'vegetarian' }),
+          // From the results themselves: the same search with a vegetarian diet keeps exactly these.
+          vegetarian: state.diet || hits.length < 6 ? 0 : vegetarianIn(hits),
         });
   el.hidden = !facets.length;
   if (!facets.length) return;
@@ -1482,6 +1495,19 @@ function renderFilterButtons() {
 
 /** Keeps the comma or period after a word button on the button's line. */
 const keepPunct = (html: string) => html.replace(/(<button[^>]*>[^<]*<\/button>[,.])/g, '<span class="keep">$1</span>');
+
+/** Draws the home page's ideas the first time they're needed (see buildStart). */
+let startBuilt = false;
+function ensureStart() {
+  if (startBuilt || !data) return;
+  startBuilt = true;
+  buildStart();
+}
+
+/** Every render() so far, so a part drawn after the paint is dropped when a newer render came first. */
+let renders = 0;
+/** Runs `f` once the browser has painted what's on the page now. */
+const afterPaint = (f: () => void) => requestAnimationFrame(() => setTimeout(f));
 
 function buildStart() {
   // Every line is a fresh draw on each visit: four dishes, five of the 18 most-used

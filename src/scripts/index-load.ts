@@ -6,6 +6,9 @@
 //
 //   /i/recipes.<hash>.json   what recipe search needs; the page asks for it while it's
 //                            still loading (the preload link in src/pages/index.astro)
+//   /i/photos.<hash>.json    each recipe's photo, asked for the moment the recipes arrive,
+//                            so it downloads while the recipes are got ready (the slow part
+//                            on a phone), and is nearly always in before the first results
 //   /i/videos.<hash>.json    the video rows, fetched once the recipes are on the page
 //
 // Their names, with the build date and how often each recipe was opened lately (the only
@@ -15,15 +18,16 @@
 // work on the page. It's done a thousand recipes at a time with a pause between, so a slow
 // phone still answers taps and typing while it happens.
 //
+// If the photos file can't be had, results show without photos (in the same order).
 // If the recipes file can't be had (a page left open across a deploy asks for names that
 // are gone), /index.json still holds everything, and is used instead. If only the videos
 // file can't be had, /index.json's video rows are used when it is the same index, and
 // otherwise the visit goes without videos: rows from a newer index would point at the wrong
 // channels and ingredients in the one already on the page.
-import { unpack, videoRowsFor, type IndexExtra } from '../lib/index-format.mjs';
-import { addVideos, prepareSteps, type Ready } from '../lib/search-core.mjs';
+import { hasPhoto, photosOf, unpack, videoRowsFor, type IndexExtra } from '../lib/index-format.mjs';
+import { addPhotos, addVideos, prepareSteps, type Ready } from '../lib/search-core.mjs';
 
-type Files = IndexExtra & { recipes?: string; videos?: string };
+type Files = IndexExtra & { recipes?: string; photos?: string; videos?: string };
 
 async function get(url: string): Promise<unknown> {
   const res = await fetch(url);
@@ -70,13 +74,17 @@ export async function loadIndex(): Promise<Loaded> {
   } catch {
     // No names: the whole index, below.
   }
-  if (files.recipes && files.videos) {
+  if (files.recipes && files.photos && files.videos) {
     try {
-      const index = unpack(await get(files.recipes), files);
+      const file = await get(files.recipes);
+      // Downloading while the recipes are got ready below.
+      const photos = get(files.photos).catch(() => null);
+      const index = unpack(file, files);
       await breathe();
       // The ingredient list as the file has it: getting ready adds the groups to leave out after it.
       const ing = [...(index as { ing: unknown[] }).ing];
       const ready = await prepareGently(index);
+      addPhotos(ready, photosOf(file, await photos), hasPhoto(file));
       const url = files.videos;
       return {
         index,

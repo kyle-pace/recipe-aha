@@ -3,7 +3,7 @@
 // (built from data/ if it isn't there), with checks loose enough to survive a weekly crawl.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { closeWords, creatorFor, creatorMatches, ingredientFor, looksLikeAsk, prepare, queryWords, search, searchVideos, stem, understand, viaIngredient, words, queryFor } from './search-core.mjs';
+import { closeWords, keepsDiet, creatorFor, creatorMatches, ingredientFor, looksLikeAsk, prepare, queryWords, search, searchVideos, stem, understand, viaIngredient, words, queryFor } from './search-core.mjs';
 import { soleQuery, sortHits } from './page-state.mjs';
 import { realIndex } from './test-index.mjs';
 import { SLOW_SENTENCES } from './slow-sentences.mjs';
@@ -546,4 +546,15 @@ test('a dish search leads with the dish, not desserts, unless something sweet is
   assert.deepEqual(search(ready, { q: 'dumplings', course: 'dessert' }).length > 0, true);
   const mochi = search(ready, { q: 'mochi' }).slice(0, 5);
   assert.ok(mochi.length && mochi.every((h) => /mochi/i.test(h.r.name)), 'a dish that is a dessert still finds itself');
+});
+
+test('keepsDiet counts what searching again with the diet would find', () => {
+  // The page's "Narrow it: vegetarian (5)" counts the results it has instead of searching again.
+  const f = (q, extra = {}) => ({ q, with: [], without: [], notWords: [], sites: new Set(), time: 0, cuisine: '', course: '', fresh: false, diet: '', exact: false, ...extra });
+  for (const diet of ['vegetarian', 'vegan'])
+    for (const q of ['mapo tofu', 'curry', 'dumplings', 'pasta', 'soup', 'fried rice']) {
+      const keeps = keepsDiet(ready, diet);
+      const counted = search(ready, f(q)).filter((h) => keeps(h.r)).length;
+      assert.equal(counted, search(ready, f(q, { diet }), { count: true }), `${diet} ${q}`);
+    }
 });

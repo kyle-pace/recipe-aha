@@ -1,14 +1,17 @@
 // The index as the page downloads it: the same facts as public/index.json, packed smaller
-// and split in two, so a phone on a slow connection can search recipes before the videos
-// have arrived.
+// and split in three, so a phone on a slow connection can search recipes sooner.
 //
-//   /i/recipes.<hash>.json   everything but the video rows (what recipe search needs)
-//   /i/videos.<hash>.json    the video rows, fetched right after
+//   /i/recipes.<hash>.json   everything but the photos and the video rows (what recipe
+//                            search needs; which recipes have a photo is one character each)
+//   /i/photos.<hash>.json    each recipe's photo, fetched the moment the recipes arrive, so
+//                            it downloads while the phone gets the recipes ready to search
+//                            (since 2026-12-10: photos were a quarter of the recipes file)
+//   /i/videos.<hash>.json    the video rows, fetched once the first results are drawn
 //   "extra"                  the few things that change daily (the build date, how often
 //                            each recipe was opened), written into the page itself so the
 //                            two files above only change when a crawl changes them
 //
-// pack() is run by scripts/build-index.mjs; unpack() and unpackVideos() run in the browser
+// pack() is run by scripts/build-index.mjs; unpack(), photosOf() and unpackVideos() run in the browser
 // (src/scripts/index-load.ts) and give back exactly the index pack() was given, so the
 // search (src/lib/search-core.mjs) never sees the difference. src/lib/index-format.test.mjs
 // holds them to that. public/index.json itself is still written in full, for the MCP
@@ -24,7 +27,8 @@
 //
 // This file ships to the browser: no dependencies, nothing from node.
 
-export const FORMAT = 1;
+// 2 since 2026-12-10, when the photos moved to their own file.
+export const FORMAT = 2;
 
 /** "Mapo Tofu (麻婆豆腐)" -> "mapo-tofu", the way most sites name a recipe's page. */
 export const slug = (name) =>
@@ -104,7 +108,9 @@ export function pack(index) {
   // A photo is never left with nothing after its start (an empty photo means "none").
   for (const r of recipes) if (r[7] && r[7] === starts[r[0]]) starts[r[0]] = r[7].slice(0, -1);
 
-  const cols = { s: [], n: [], u: [], t: [], c: [], d: [], p: [], k: [], co: [], a: [], f: [] };
+  const cols = { s: [], n: [], u: [], t: [], c: [], d: [], k: [], co: [], a: [], f: [] };
+  const photo = [];
+  let has = '';
   const opens = [];
   recipes.forEach((r, i) => {
     const [s, name, url, min, cuisine, pos, own, img, kw, open = 0, course = '', added = '', flags = 0] = r;
@@ -116,7 +122,8 @@ export function pack(index) {
     cols.t.push(min);
     cols.c.push(cuisine);
     cols.d.push(namedBy(pos, own, ing));
-    cols.p.push(img ? img.slice(starts[s].length) : '');
+    photo.push(img ? img.slice(starts[s].length) : '');
+    has += img ? '1' : '0';
     cols.k.push(kw);
     cols.co.push(course);
     cols.a.push(added);
@@ -137,13 +144,14 @@ export function pack(index) {
   }
 
   const packed = {
-    recipes: { v: FORMAT, ...rest, channels: videos.sources, ing, photoStarts: starts.map((s) => s || ''), r: cols },
+    recipes: { v: FORMAT, ...rest, channels: videos.sources, ing, r: { ...cols, h: has } },
+    photos: { v: FORMAT, starts: starts.map((s) => s || ''), p: photo },
     videos: { v: FORMAT, r: v },
     extra: { built, opens },
   };
 
   // Unpacked again, it has to be what came in.
-  const back = unpack(packed.recipes, packed.extra, packed.videos);
+  const back = unpack(packed.recipes, packed.extra, packed.videos, packed.photos);
   const bad = (what, i, name) => new Error(`index-format: ${what} ${i} (“${name}”) doesn't survive packing`);
   recipes.forEach((r, i) => {
     const b = back.recipes[i];
@@ -169,13 +177,27 @@ export function unpackVideos(file, ing) {
 }
 
 /**
+ * Each recipe's photo ('' for none), from the photos file. Without it (it couldn't be had),
+ * every photo is '', and `has` still says which recipes have one.
+ */
+export function photosOf(file, photos = null) {
+  if (photos && photos.v !== FORMAT) throw new Error('index-format: a newer index than this page knows');
+  return file.r.n.map((_, i) => (photos?.p[i] ? photos.starts[file.r.s[i]] + photos.p[i] : ''));
+}
+
+/** Which recipes have a photo, by row, from the recipes file alone. */
+export const hasPhoto = (file) => (i) => file.r.h[i] === '1';
+
+/**
  * The index in public/index.json's shape, from the pieces pack() made. Without `videos` the
  * video rows are empty for now (the channels and their counts are there): add them when
- * they arrive with unpackVideos() and search-core's addVideos().
+ * they arrive with unpackVideos() and search-core's addVideos(). Without `photos` every
+ * photo is '' for now: add them with photosOf() and search-core's addPhotos().
  */
-export function unpack(file, extra = {}, videos = null) {
+export function unpack(file, extra = {}, videos = null, photos = null) {
   if (file.v !== FORMAT || (videos && videos.v !== FORMAT)) throw new Error('index-format: a newer index than this page knows');
-  const { v, channels, photoStarts, r, ...rest } = file;
+  const { v, channels, r, ...rest } = file;
+  const img = photosOf(file, photos);
   const { ing } = file;
   const opens = new Map(extra.opens || []);
   const recipes = r.n.map((name, i) => {
@@ -196,7 +218,7 @@ export function unpack(file, extra = {}, videos = null) {
       r.c[i],
       withParents(all, ing),
       own,
-      r.p[i] ? photoStarts[s] + r.p[i] : '',
+      img[i],
       r.k[i],
       opens.get(i) || 0,
       r.co[i],

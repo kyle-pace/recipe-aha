@@ -81,9 +81,17 @@ export const fold = (text) => {
   const s = String(text ?? '').toLowerCase();
   return (PLAIN.test(s) ? s : s.normalize('NFD').replace(/[̀-ͯ]/g, '')).replace(/[’'`]/g, '');
 };
+// The same words come up again and again (40,000 recipe names, their keywords, every
+// search), so each is worked out once. Only words from the index and what's typed land here.
+const normed = new Map();
 const norm = (w) => {
-  const s = stem(EQUAL[w] || w);
-  return EQUAL[s] || s;
+  let out = normed.get(w);
+  if (out === undefined) {
+    const s = stem(EQUAL[w] || w);
+    out = EQUAL[s] || s;
+    if (normed.size < 200000) normed.set(w, out);
+  }
+  return out;
 };
 
 /** "Scallions, chopped!" -> ["scallion", "chopped"]: lowercase, no accents, singular words, any script. */
@@ -310,6 +318,19 @@ export function* prepareSteps(index, every = Infinity) {
   };
   addVideos(ready, index.videos.rows);
   return ready;
+}
+
+/**
+ * The photos, once they land (the page gets them in their own file, src/lib/index-format.mjs):
+ * `img` is each recipe's photo, '' for none, and `has` says which recipes have one, so the
+ * order of results is the same whether or not the photos could be had.
+ */
+export function addPhotos(ready, img, has) {
+  for (const r of ready.recipes) {
+    r.img = img[r.i] || '';
+    r.hasPhoto = has(r.i);
+    ready.index.recipes[r.i][7] = r.img;
+  }
 }
 
 /**
@@ -1066,6 +1087,15 @@ function leftOut(ready, f) {
     mask |= f.diet === 'vegan' ? 31 : 3;
   }
   return { pos, mask, any: pos.size > 0 || mask > 0 };
+}
+
+/**
+ * Whether a recipe passes a diet ('vegetarian' | 'vegan'), the way search() decides it: for
+ * counting how many of a search's results a diet keeps, without searching again.
+ */
+export function keepsDiet(ready, diet) {
+  const out = leftOut(ready, { diet });
+  return (r) => !(out.any && (r.flags & out.mask || (out.pos.size && hasAny(r.pos, out.pos))));
 }
 
 const hasAny = (set, small) => {

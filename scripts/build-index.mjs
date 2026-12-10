@@ -1,5 +1,5 @@
 // Builds the search index: public/index.json, and the same index packed smaller for the
-// page (src/lib/index-format.mjs): public/i/recipes.<hash>.json and public/i/videos.<hash>.json,
+// page (src/lib/index-format.mjs): public/i/recipes.<hash>.json, photos.<hash>.json and videos.<hash>.json,
 // named after what's in them so browsers can keep them for good, with their names in
 // public/index-files.json for the page (src/pages/index.astro) to point at.
 // Reads what the crawler kept (data/<id>.json) and matches every ingredient line to a
@@ -387,7 +387,7 @@ const index = {
 mkdirSync(dirname(out), { recursive: true });
 const json = JSON.stringify(index);
 
-// The page's copy: the same index in two smaller files named after their contents, and the
+// The page's copy: the same index in three smaller files named after their contents, and the
 // few things that change daily (index-files.json), which the home page carries itself.
 const packed = pack(index);
 const pageDir = join(dirname(out), 'i');
@@ -395,7 +395,7 @@ rmSync(pageDir, { recursive: true, force: true });
 mkdirSync(pageDir);
 const files = { ...packed.extra };
 const sizes = [];
-for (const kind of ['recipes', 'videos']) {
+for (const kind of ['recipes', 'photos', 'videos']) {
   const text = JSON.stringify(packed[kind]);
   const name = `${kind}.${createHash('sha256').update(text).digest('hex').slice(0, 12)}.json`;
   writeFileSync(join(pageDir, name), text);

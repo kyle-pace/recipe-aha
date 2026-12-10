@@ -95,8 +95,10 @@ const creators: number = index.sources.length;
         </li>
         <li>
           <strong>No search server.</strong> The browser downloads the index and searches it locally. Its copy is packed smaller
-          (<code>src/lib/index-format.mjs</code>) and comes in two files: the recipes first, about 290 kilobytes as sent, so
-          search works about two and a half seconds into a slow phone connection, then the videos, about 170 kilobytes. Each
+          (<code>src/lib/index-format.mjs</code>) and comes in three files: the recipes first, about 1.5 megabytes as sent for
+          40,000 recipes, then their photos (about 490 kilobytes), which download while the phone gets the recipes ready to
+          search, then the videos (about 540 kilobytes). On a mid-range phone with good 4G, a search link shows its first
+          results about four and a half seconds in. Each
           file is named after what's in it, so your browser keeps it and downloads it again only after a crawl changes it.
           Unpacked, it's exactly <code>index.json</code>, which feeds the MCP server (<code>src/pages/mcp.ts</code>) and the
           Grocery Deals lookup (<code>api/with.ts</code>), the only parts that run on the server.
