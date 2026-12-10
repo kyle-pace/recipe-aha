@@ -338,7 +338,7 @@ export function worldCuisine(name: string): { name: string; page: string } | und
   return note?.page ? { name: note.name, page: note.page } : undefined;
 }
 
-// "Goes well with" on an ingredient page (moved from the Cooking reference on 2026-11-29; the
+// "Goes well with" on an ingredient page (moved from the Cooking Reference on 2026-11-29; the
 // scoring is in src/lib/pairings.mjs). Each partner links to a search for recipes with both,
 // and says how strong the pairing is and how many recipes share it.
 const pairingMap = buildPairings(index, catalog.items);

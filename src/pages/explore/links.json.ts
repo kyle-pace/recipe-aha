@@ -6,7 +6,7 @@
 //   ingredients: catalog id to the ingredient's browse page with its About section, for a
 //                search that is exactly one ingredient.
 //   cuisines:    the explorer's cuisine page to this site's cuisine page and its recipe count
-//                (added 2026-12-06), which the cooking reference's cuisine pages link to.
+//                (added 2026-12-06), which the Cooking Reference's cuisine pages link to.
 import type { APIRoute } from 'astro';
 import indexJson from '../../../public/index.json';
 import { CUISINE_PAGES, EXPLORE_DISHES, INGREDIENT_ABOUT } from '../../lib/explore';

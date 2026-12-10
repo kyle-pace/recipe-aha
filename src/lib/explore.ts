@@ -1,5 +1,5 @@
 // Where the browse pages meet the world cuisine explorer's data (vendor/explore/). Its cuisine,
-// dish and ingredient pages moved to the cooking reference on 2026-12-06 (Kyle: keep Recipe Aha
+// dish and ingredient pages moved to the Cooking Reference on 2026-12-06 (Kyle: keep Recipe Aha
 // to recipe search and videos), so this only pairs a browse page with the explorer's page, whose
 // slug the reference shares, to link there. Until then the explorer's page was this site's
 // About section (/cuisine/korean/#about) and /explore/<type>/<slug>/ forwarded to it.
@@ -86,7 +86,7 @@ export const EXPLORE_DISHES: { ref: string; name: string }[] = [...items.values(
 
 /**
  * Cuisine browse pages by the explorer's cuisine page ("cuisine/korean-cuisine" to "/cuisine/korean/"),
- * for the cooking reference, whose cuisine pages share the explorer's slugs and link here for
+ * for the Cooking Reference, whose cuisine pages share the explorer's slugs and link here for
  * recipes (2026-12-06, Kyle: "relink recipes to cuisines").
  */
 export const CUISINE_PAGES: Record<string, { name: string; page: string; count: number }> = Object.fromEntries(
@@ -96,11 +96,11 @@ export const CUISINE_PAGES: Record<string, { name: string; page: string; count: 
   }),
 );
 
-/** The cooking reference, where the explorer's cuisine, dish and ingredient pages live since 2026-12-06. */
+/** The Cooking Reference, where the explorer's cuisine, dish and ingredient pages live since 2026-12-06. */
 export const REFERENCE = 'https://cookreference.com';
 
 /**
- * An ingredient's page on the cooking reference. The reference's /globe/ingredient/<slug>/
+ * An ingredient's page on the Cooking Reference. The reference's /globe/ingredient/<slug>/
  * answers with its own page for that ingredient, whichever address it has there.
  */
 export function referenceIngredient(b: Browse): string | undefined {
@@ -108,7 +108,7 @@ export function referenceIngredient(b: Browse): string | undefined {
   return ref ? `${REFERENCE}/globe/${ref}/` : undefined;
 }
 
-/** Ingredient browse pages with a page on the cooking reference, by catalog id. */
+/** Ingredient browse pages with a page on the Cooking Reference, by catalog id. */
 export const INGREDIENT_ABOUT: Record<string, { name: string; page: string }> = Object.fromEntries(
   INGREDIENTS.flatMap((b) => {
     const page = referenceIngredient(b);
