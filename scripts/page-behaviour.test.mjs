@@ -299,7 +299,7 @@ check('a shelf\'s "See all" link is laid out as results, with its tag, before th
   await context.close();
 });
 
-check('a search that is exactly one dish, or one ingredient, with a page on the cooking reference gets one line to it', async () => {
+check('a search that is exactly one dish, or one ingredient, with a page on the Cooking Reference gets one line to it', async () => {
   const page = await open('/');
   // The links arrive after the recipes and videos, when the browser is idle
   const links = JSON.parse(readFileSync(join(dist, 'explore/links.json'), 'utf8'));
@@ -318,7 +318,7 @@ check('a search that is exactly one dish, or one ingredient, with a page on the 
   await page.waitForSelector('#app[data-state="ready"]');
   await page.waitForTimeout(1200);
   assert.equal(await page.locator('#note:visible a[data-explore-note]').count(), 0);
-  // One ingredient tag with a page on the cooking reference
+  // One ingredient tag with a page on the Cooking Reference
   const [id, ing] = Object.entries(links.ingredients)[0];
   await page.goto(`${origin}/?with=${id}`);
   await page.waitForSelector('#app[data-state="ready"]');

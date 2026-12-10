@@ -1,6 +1,6 @@
 // What an ingredient goes well with, counted from the recipes in the index. Shown on each
 // ingredient page as "Goes well with" (src/components/BrowsePage.astro). Moved here from the
-// Cooking reference (kyle-pace/cooking-reference, its Pairings page) on 2026-11-29, Kyle's
+// Cooking Reference (kyle-pace/cooking-reference, its Pairings page) on 2026-11-29, Kyle's
 // call: pairings are counted from Recipe Aha's own recipes and are about ingredients, so they
 // belong on Recipe Aha's ingredient pages. Build time only; nothing ships to the browser.
 //

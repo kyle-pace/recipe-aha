@@ -959,7 +959,7 @@ function renderVideos(hits: VideoRow[], q: string[], only: boolean) {
 
 // ---------------------------------------------------------------------------------------
 // When a search is just one cuisine, one quiet line above the results links to that cuisine's
-// page on the cooking reference (since 2026-12-06; before that /explore/cuisine/<slug>/ here).
+// page on the Cooking Reference (since 2026-12-06; before that /explore/cuisine/<slug>/ here).
 // Until 2026-11-16 it was a card with a Wikipedia sentence; Kyle dropped it as filler.
 // The links load (public/notes.json) only the first time the line is needed.
 
@@ -968,7 +968,7 @@ let notes: { cuisines: Record<string, Note> } | null = null;
 let notesLoading = false;
 
 // The same line for a search that is exactly one dish the explorer has a page for, or exactly one
-// ingredient with a page on the cooking reference, where both live since 2026-12-06
+// ingredient with a page on the Cooking Reference, where both live since 2026-12-06
 // (2026-11-27, then pages here): /explore/links.json, written at
 // build time. It is fetched once the recipes are in, while the browser is idle, and a search
 // drawn before it lands simply has no line: nothing is held open for it and nothing moves.
@@ -993,7 +993,7 @@ function loadLinks() {
     .catch(() => {});
 }
 
-/** A dish or ingredient page on the cooking reference for this search, when the search is exactly that one thing. */
+/** A dish or ingredient page on the Cooking Reference for this search, when the search is exactly that one thing. */
 function exploreNote(): string {
   if (!links || state.picked >= 0) return '';
   const others = state.sites.size || state.without.length || state.notWords.length || state.fresh || state.cuisine || state.course || state.diet || state.time || state.keep;
@@ -2453,7 +2453,7 @@ app.addEventListener('click', (e) => {
     const head = el.dataset.head;
     track(head === 'watch' ? 'Opened Watch' : head === 'creators' ? 'Opened Creators' : 'Opened Explore', { opened_from: 'results' });
   } else if (el.dataset.switch) {
-    // "Cooking reference" under the box, the way over to the reference (2026-12-10).
+    // "Cooking Reference" under the box, the way over to the reference (2026-12-10).
     track('Opened Cooking Reference', { opened_from: 'home' });
   } else if (el.dataset.creators === 'home') {
     track('Opened Creators', { opened_from: 'home' });
