@@ -1143,7 +1143,11 @@ function supportLine(id: string, from = 'results'): string {
 // "Surprise me" ("Pick one at random" until 2026-11-26): from what you're looking at, or from everything.
 
 function pickRandom() {
-  const pool = isBlank() ? recipes.map((r) => ({ r })) : search();
+  const all = isBlank() ? recipes.map((r) => ({ r })) : search();
+  // A pick is a recipe to look at, so it comes with its photo when the pool has any (Kyle,
+  // 2026-12-10). A pool of only photo-less recipes still picks from them.
+  const withPhoto = all.filter((h) => h.r.img);
+  const pool = withPhoto.length ? withPhoto : all;
   if (!pool.length) return;
   let next = pool[Math.floor(Math.random() * pool.length)].r.i;
   if (pool.length > 1 && next === state.picked) next = pool[(pool.findIndex((h) => h.r.i === next) + 1) % pool.length].r.i;
