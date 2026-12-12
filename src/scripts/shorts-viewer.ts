@@ -8,6 +8,11 @@
 // Creators first: every Short says whose it is, links to their page here ("Ways to back"),
 // to their channel on YouTube, and to the Short itself on YouTube.
 //
+// Pull down on the first Short to close (2026-12-12, Kyle: "you should be able to swipe down to
+// close it"). Swiping down on any later Short still goes back one; on the first there's
+// nothing before it, so the same swipe closes the viewer (pull-close.ts). The viewer opens on
+// the Short that was tapped, so a swipe down right after opening one closes it.
+//
 // It never starts a video by itself (the standing rule since 2026-12-03: YouTube doesn't
 // count an autoplayed embed as a view, and the views are the cook's). The Short in view gets
 // YouTube's privacy-enhanced player with its own play button; the ones out of view are only
@@ -23,6 +28,7 @@
 //   Opened Video On YouTube video_kind: short, source
 //   Closed Shorts Viewer    shorts_seen (how many Shorts were in view), opened_from
 import { track } from 'kp-design/analytics';
+import { overPull, pullToClose } from './pull-close';
 
 export type Short = { id: string; title: string; name: string; source: string; page: string; channel?: string };
 
@@ -123,6 +129,13 @@ function build(): HTMLDialogElement {
     else if (a.dataset.kind === 'channel') track('Opened Creator Channel', { source: s.source, opened_from: 'viewer' });
     else if (a.dataset.kind === 'yt') track('Opened Video On YouTube', { video_kind: 'short', source: s.source });
   });
+  const atStart = () => active <= 0 && track_.scrollTop <= 0;
+  pullToClose(d, { canStart: atStart, move: track_, close: () => d.close() });
+  // A drag over the video itself isn't seen here (YouTube's frame), but Safari stretches the
+  // list past its top when it's pulled down on the first Short.
+  track_.addEventListener('scroll', () => {
+    if (d.open && active <= 0 && overPull(track_)) d.close();
+  }, { passive: true });
   document.body.append(d);
   return d;
 }

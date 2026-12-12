@@ -330,6 +330,22 @@ everything else: the week's shelves, cuisines, ingredients, courses, creators an
   rule (no autoplay), and the same events ("Opened Video" with `opened_from: viewer`,
   "Opened Creator Channel", "Closed Shorts Viewer").
 
+### Pull down to close a video (2026-12-12)
+
+- **Kyle:** "When you open a video you should be able to swipe down to close it", and "a video
+  should not have more videos underneath… or the hierarchy is gonna get weird".
+- **Web:** on a touch screen the video player follows a downward drag and closes past 90px or
+  on a quick flick. The Shorts viewer closes on a swipe down from its first Short (swiping down
+  on a later one still goes back), and the tapped Short is now always first, with the ones
+  before it in its row after the rest. A drag over YouTube's own frame isn't seen by the page,
+  except as Safari's stretch past the top of the Shorts list. The player never had more videos
+  under it, so nothing to take out.
+- **App:** the same, *adapted*: a video's page and the Shorts viewer close when pulled down past
+  the top and let go (the scroll view's own stretch, so it works over the player too), with a
+  light tap at the point it will close. "More from <cook>" and "Their Shorts" came out from
+  under an opened video; the cook's name still opens their page.
+- **How they relate:** *same* gesture and rule (first Short only) on both. The web is touch only.
+
 ## Checklist for a change to either side
 
 - Does it touch search or ranking? Then it lives in `search-core.mjs`; rebundle the app.

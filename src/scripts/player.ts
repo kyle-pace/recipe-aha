@@ -8,6 +8,8 @@
 // 2026-12-08), where a swipe brings the next one. It replaced the dialog's "Next Short" and
 // "Previous" (2026-12-03).
 //
+// On a touch screen, pulling the player down closes it (pull-close.ts, 2026-12-12).
+//
 // Events (nothing typed):
 //   Opened Video             video_kind (video, short), source, opened_from (shuffle for
 //                            Shuffle Shorts), position (in its shelf), shelf
@@ -17,6 +19,7 @@
 //   Opened Watch             opened_from: the page a shelf's "More on Watch" was on (cuisine, creator, browse)
 import { track } from 'kp-design/analytics';
 import { openViewer, shuffleShorts, type Short } from './shorts-viewer';
+import { pullToClose } from './pull-close';
 
 type Clip = { id: string; title: string; name: string; source: string; page: string; short: boolean };
 
@@ -48,6 +51,7 @@ function build(): HTMLDialogElement {
   });
   d.querySelector('.yt')!.addEventListener('click', () => track('Opened Video On YouTube', { video_kind: current?.short ? 'short' : 'video', source: current?.source || '' }));
   d.querySelector('.back')!.addEventListener('click', () => track('Opened Creator Page', { source: current?.source || '', opened_from: 'player' }));
+  pullToClose(d, { canStart: () => d.scrollTop <= 0, move: d, close: () => d.close() });
   document.body.append(d);
   return d;
 }
@@ -96,12 +100,14 @@ export function openVideo(a: HTMLAnchorElement, from: string) {
   const shelf = a.closest<HTMLElement>('[data-shelf]')?.dataset.shelf;
   track('Opened Video', { video_kind: c.short ? 'short' : 'video', source: c.source, opened_from: from, position: Number(a.dataset.pos || 0), ...(shelf ? { shelf } : {}) });
   if (c.short) {
-    // The Shorts in the same row or grid, in order, that are showing: the viewer starts at
-    // this one and goes on to the rest.
+    // The Shorts in the same row or grid that are showing: the viewer starts with this one,
+    // goes on to the ones after it, then the ones before it. The tapped Short is always first,
+    // so a swipe down on it closes the viewer, as in the app (2026-12-12).
     const row = a.closest('ol, ul');
     const cards = row ? [...row.querySelectorAll<HTMLAnchorElement>('a.vcard[data-kind="short"]')].filter((x) => !x.closest('[hidden], [data-dupe]') || x === a) : [a];
-    const shorts = cards.map(fromCard).filter((x): x is Clip => !!x).map(({ short, ...s }): Short => s);
-    openViewer(shorts, Math.max(0, cards.indexOf(a)), from, a);
+    const at = Math.max(0, cards.indexOf(a));
+    const shorts = [...cards.slice(at), ...cards.slice(0, at)].map(fromCard).filter((x): x is Clip => !!x).map(({ short, ...s }): Short => s);
+    openViewer(shorts, 0, from, a);
     return true;
   }
   show(c);
