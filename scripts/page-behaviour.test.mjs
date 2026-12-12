@@ -145,7 +145,7 @@ check('what was typed is in no attribute, and in no text analytics can read', as
     const name = await page.evaluate(() => document.querySelector('[data-forget="0"]').getAttribute('aria-labelledby').split(' ').map((id) => document.getElementById(id).textContent).join(' '));
     assert.match(name, /^Remove from recent searches: .*zzyzx/);
     // A search that found nothing was not kept.
-    assert.ok(!(await page.evaluate(() => localStorage.getItem('findish-recent-searches'))).includes('qwertish+blorple"'));
+    assert.ok(!(await page.evaluate(() => localStorage.getItem('recipe-aha-recent-searches'))).includes('qwertish+blorple"'));
     await page.context().close();
   }
 });
