@@ -94,6 +94,7 @@ it rather than adding a contradicting one below it.
 - **Web:** `/report/`, linked from the footer, from the end of the count line over results and from "Something wrong with this recipe?" under a recipe's ingredients. The form takes the kind of problem, a note, an optional email for a reply, and the search and recipe being looked at (shown, and can be left out). `POST /api/report` files it as a request in the Recipe Aha! service project (AHA) on kylepace.atlassian.net.
 - **App:** the same form and the same endpoint, from Settings and a recipe's preview, with the app's version and device added (findish-app).
 - **How they relate:** *same*: one endpoint, the same kinds and words, the same events ("Opened Report Form", "Sent Problem Report", "Failed Problem Report").
+- **Changed the same day (Kyle, after the first test):** it became one catch-all, "Get in touch", with a menu: feedback, a wrong result, something broken, something missing, take my site or channel out, something else. Web: `/contact/` (`/report/` forwards), opened by "Send feedback" too, and by the crawler page for a removal; each kind is its own Jira request type. App: the same six kinds in Settings' form. Events renamed on both sides to "Opened Contact Form", "Sent Contact Message" and "Failed Contact Message" (`message_kind`). *Same*.
 
 ### 2026-12-12: The app's Recipes and Videos are full-width tabs, and "Start over" is a word
 
@@ -438,7 +439,7 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | A page about the app (`/app/`) | Yes (2026-12-12, unlisted until launch) | No | Web only: it's the app's page on the web |
 | Assistants (MCP) | Yes | No | Web only: it's a server |
 | Recipes for a shopping list (`/api/with`) | Yes | No | Web only: used by the Grocery Deals app |
-| Report a problem (into Jira CSM) | Yes (footer, results, a recipe's ingredients) | Yes (Settings, a recipe's preview) | Same endpoint, `/api/report`, the same kinds and events. Added 2026-12-12 |
+| Get in touch: feedback, problems, removal (into Jira CSM) | Yes (`/contact/`: Send feedback, results, a recipe's ingredients, the crawler page) | Yes (Settings, a recipe's preview) | Same endpoint, `/api/report`, the same kinds and events. Added 2026-12-12 |
 | Send feedback (email to Kyle) | Yes (footer) | Yes (Settings) | Same words, "Send feedback", and the same event, "Opened Feedback Link" (`opened_from`: welcome, footer, settings). Added 2026-11-23 |
 | Shorts viewer: full screen, swipe for the next, the cook credited on each | Yes (2026-12-08) | No | See the decision log, 2026-12-08 |
 | Watch: cooking videos and Shorts, playing in the page | Yes (`/watch/`, `/watch/shorts/`, shelves on creator and cuisine pages, and among Browse's week of shelves since 2026-12-06; search, topics and "See all" since 2026-12-04) | No | Added 2026-12-03 |

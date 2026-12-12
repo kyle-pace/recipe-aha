@@ -2,7 +2,11 @@
 // Customer Service Management, through the Jira Service Management REST API.
 //
 // Where it goes: kylepace.atlassian.net, the Recipe Aha! service project (AHA, service desk 1),
-// request type "Submit a request or incident" (1), whose fields are a summary and details.
+// as the request type named for its kind in REQUEST_TYPES (src/report/report.mjs), looked up by
+// name once per running Worker, or "Submit a request or incident" (1) when Jira has no type by
+// that name. Every type needs a summary and details ("Summary" and "Description" fields), which
+// Jira gives a new request type by default. Each request also gets its kind's label (LABELS),
+// best effort: a request whose label won't stick is still filed.
 // The account is the one whose API token is in the Worker secrets JIRA_EMAIL and
 // JIRA_API_TOKEN (set in Cloudflare, never in Git or the app). Change the project or request
 // type here only.
@@ -19,6 +23,25 @@ export const JIRA = {
 };
 
 const TIMEOUT = 8000;
+const TYPES_FOR = 10 * 60 * 1000;
+let types = { at: 0, byName: new Map() };
+
+/** The request type id for a name, or the general one. Read from Jira at most every 10 minutes. */
+export async function requestTypeFor(name, creds, fetcher, now = Date.now()) {
+  if (!name) return JIRA.requestTypeId;
+  if (now - types.at > TYPES_FOR) {
+    const res = await call(fetcher, `/rest/servicedeskapi/servicedesk/${JIRA.serviceDeskId}/requesttype?limit=100`, { ...creds, method: 'GET' }).catch(() => null);
+    if (res?.ok && Array.isArray(res.data?.values)) {
+      types = { at: now, byName: new Map(res.data.values.map((t) => [String(t.name).trim().toLowerCase(), String(t.id)])) };
+    } else types = { at: now - TYPES_FOR + 60 * 1000, byName: types.byName }; // try again in a minute
+  }
+  return types.byName.get(name.trim().toLowerCase()) || JIRA.requestTypeId;
+}
+
+/** For tests: forget the request types read so far. */
+export function forgetTypes() {
+  types = { at: 0, byName: new Map() };
+}
 
 function auth(email, token) {
   return `Basic ${btoa(`${email}:${token}`)}`;
@@ -75,21 +98,25 @@ async function customerFor(fetcher, address, creds) {
  * File the request. Returns { ok: true, key } or { ok: false, reason } with a short reason
  * ("http_401", "timeout", "network"), never the report's words.
  */
-export async function fileRequest({ summary, description, email: replyTo }, { email, token, fetcher = fetch }) {
+export async function fileRequest({ summary, description, email: replyTo, requestType = '', label = '' }, { email, token, fetcher = fetch }) {
   const creds = { email, token };
-  const body = {
-    serviceDeskId: JIRA.serviceDeskId,
-    requestTypeId: JIRA.requestTypeId,
-    requestFieldValues: { summary, description },
-  };
   try {
+    const body = {
+      serviceDeskId: JIRA.serviceDeskId,
+      requestTypeId: await requestTypeFor(requestType, creds, fetcher),
+      requestFieldValues: { summary, description },
+    };
     let onBehalf = '';
     if (replyTo) onBehalf = await customerFor(fetcher, replyTo, creds).catch(() => '');
     let res = await call(fetcher, '/rest/servicedeskapi/request', { ...creds, body: onBehalf ? { ...body, raiseOnBehalfOf: onBehalf } : body });
     // Raising it for the customer failed: raise it as ourselves, with the address in the details.
     if (!res.ok && onBehalf) res = await call(fetcher, '/rest/servicedeskapi/request', { ...creds, body });
     if (!res.ok) return { ok: false, reason: `http_${res.status}` };
-    return { ok: true, key: res.data?.issueKey || '' };
+    const key = res.data?.issueKey || '';
+    if (key && label) {
+      await call(fetcher, `/rest/api/3/issue/${encodeURIComponent(key)}`, { ...creds, method: 'PUT', body: { update: { labels: [{ add: label }] } } }).catch(() => {});
+    }
+    return { ok: true, key };
   } catch (err) {
     return { ok: false, reason: err?.name === 'TimeoutError' || err?.name === 'AbortError' ? 'timeout' : 'network' };
   }

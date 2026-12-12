@@ -1,5 +1,5 @@
-// "Report a problem", at POST recipeaha.com/api/report: the website's report form
-// (src/pages/report.astro) and the iPhone and iPad app send a report here, and it becomes a
+// The contact form, at POST recipeaha.com/api/report: the website's form at /contact/
+// (src/pages/contact.astro) and the iPhone and iPad app send a report here, and it becomes a
 // request in Kyle's Jira Customer Service Management (src/report/jira.mjs).
 //
 //   {"kind": "wrong", "note": "...", "email"?: "...", "search"?: "q=dumplings",
@@ -13,7 +13,7 @@
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { readJson, visitorKey } from '../../chat/request.mjs';
-import { readReport, summaryFor, descriptionFor } from '../../report/report.mjs';
+import { readReport, summaryFor, descriptionFor, REQUEST_TYPES, LABELS } from '../../report/report.mjs';
 import { fileRequest } from '../../report/jira.mjs';
 
 export const prerender = false;
@@ -27,7 +27,7 @@ type Limiter = { limit(o: { key: string }): Promise<{ success: boolean }> };
 type ReportEnv = { JIRA_EMAIL?: string; JIRA_API_TOKEN?: string; REPORT_PER_VISITOR?: Limiter; REPORT_EVERYONE?: Limiter };
 const e = env as ReportEnv;
 
-const UNAVAILABLE = 'Reporting isn’t working right now. Please email mail@kylepace.net instead.';
+const UNAVAILABLE = 'Sending isn’t working right now. Please email mail@kylepace.net instead.';
 
 export const POST: APIRoute = async ({ request, clientAddress }) => {
   const body = await readJson(request, MAX_BODY);
@@ -43,15 +43,15 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   // The address is only the rate limit's key, in memory, never stored.
   const visitor = visitorKey(request.headers.get('cf-connecting-ip') || clientAddress);
   try {
-    if (!(await e.REPORT_PER_VISITOR.limit({ key: visitor })).success) return reply(429, { error: 'That’s a lot of reports at once. Try again in a minute.', reason: 'busy' });
-    if (!(await e.REPORT_EVERYONE.limit({ key: 'everyone' })).success) return reply(429, { error: 'Lots of reports are coming in. Try again in a minute.', reason: 'busy' });
+    if (!(await e.REPORT_PER_VISITOR.limit({ key: visitor })).success) return reply(429, { error: 'That’s a lot of messages at once. Try again in a minute.', reason: 'busy' });
+    if (!(await e.REPORT_EVERYONE.limit({ key: 'everyone' })).success) return reply(429, { error: 'Lots of messages are coming in. Try again in a minute.', reason: 'busy' });
   } catch {
     return (note(503, 'limiter_failed'), reply(503, { error: UNAVAILABLE, reason: 'off' }));
   }
 
   const r = read.report;
   const filed = await fileRequest(
-    { summary: summaryFor(r), description: descriptionFor(r, { site: new URL(request.url).origin.replace('findish.now', 'recipeaha.com') }), email: r.email },
+    { summary: summaryFor(r), description: descriptionFor(r, { site: new URL(request.url).origin.replace('findish.now', 'recipeaha.com') }), email: r.email, requestType: REQUEST_TYPES[r.kind], label: LABELS[r.kind] },
     { email: e.JIRA_EMAIL, token: e.JIRA_API_TOKEN },
   );
   if (!filed.ok) return (note(502, filed.reason), reply(502, { error: UNAVAILABLE, reason: 'error' }));
@@ -59,7 +59,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 };
 
 export const ALL: APIRoute = () =>
-  new Response(JSON.stringify({ about: 'POST a report: see https://recipeaha.com/report/' }), {
+  new Response(JSON.stringify({ about: 'POST a report: see https://recipeaha.com/contact/' }), {
     status: 405,
     headers: { ...HEADERS, allow: 'POST' },
   });

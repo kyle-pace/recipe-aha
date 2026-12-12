@@ -2,8 +2,8 @@
 // (report.mjs), and how it talks to Jira (jira.mjs) against a pretend Jira.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readReport, summaryFor, descriptionFor, cleanSearch, cleanPage, cleanEmail, MAX_NOTE } from './report.mjs';
-import { fileRequest, JIRA } from './jira.mjs';
+import { readReport, summaryFor, descriptionFor, cleanSearch, cleanPage, cleanEmail, MAX_NOTE, KINDS, REQUEST_TYPES, LABELS } from './report.mjs';
+import { fileRequest, JIRA, forgetTypes } from './jira.mjs';
 
 test('a report from the search page is read and tidied', () => {
   const { report } = readReport({
@@ -137,4 +137,48 @@ test('failures come back as short reasons', async () => {
     throw new TypeError('fetch failed');
   };
   assert.deepEqual(await fileRequest({ summary: 's', description: 'd' }, { email: 'k', token: 't', fetcher: down }), { ok: false, reason: 'network' });
+});
+
+test('every kind has a request type and a label, and feedback and removals need their words', () => {
+  for (const k of Object.keys(KINDS)) {
+    assert.ok(REQUEST_TYPES[k], k);
+    assert.match(LABELS[k], /^[a-z-]+$/, k);
+  }
+  assert.equal(readReport({ kind: 'feedback' }).status, 400);
+  assert.ok(readReport({ kind: 'feedback', note: 'Love the Shorts' }).report);
+  assert.equal(readReport({ kind: 'remove', note: 'please' }).status, 400, 'a removal must say what to remove');
+  const gone = readReport({ kind: 'remove', site: ' https://mycooking.example/ ' }).report;
+  assert.equal(gone.site, 'https://mycooking.example/');
+  assert.equal(summaryFor(gone), 'Remove: https://mycooking.example/ (Website)');
+  assert.match(descriptionFor(gone, { today: '2026-12-12' }), /Take out: https:\/\/mycooking\.example\//);
+  assert.equal(readReport({ kind: 'feedback', note: 'x', site: 'nope' }).report.site, '', 'only a removal carries a site');
+});
+
+test('a kind is filed as its own request type when Jira has one, and gets its label', async () => {
+  forgetTypes();
+  const { calls, fetcher } = pretendJira((p) => {
+    if (p.startsWith('/rest/servicedeskapi/servicedesk/1/requesttype')) return [200, { values: [{ id: '1', name: 'Submit a request or incident' }, { id: '7', name: 'Share feedback' }] }];
+    if (p === '/rest/servicedeskapi/request') return [201, { issueKey: 'AHA-5' }];
+    if (p === '/rest/api/3/issue/AHA-5') return [204, {}];
+  });
+  const res = await fileRequest({ summary: 's', description: 'd', requestType: 'Share feedback', label: 'feedback' }, { email: 'k', token: 't', fetcher });
+  assert.equal(res.key, 'AHA-5');
+  assert.equal(calls.find((c) => c.path === '/rest/servicedeskapi/request').body.requestTypeId, '7');
+  const labelled = calls.find((c) => c.path === '/rest/api/3/issue/AHA-5');
+  assert.deepEqual(labelled.body, { update: { labels: [{ add: 'feedback' }] } });
+  // Read once, then remembered.
+  await fileRequest({ summary: 's', description: 'd', requestType: 'Ask to be removed', label: 'removal' }, { email: 'k', token: 't', fetcher });
+  assert.equal(calls.filter((c) => c.path.includes('requesttype')).length, 1);
+  assert.equal(calls.filter((c) => c.path === '/rest/servicedeskapi/request').at(-1).body.requestTypeId, '1', 'a type Jira lacks falls back to the general one');
+});
+
+test('a label that will not stick, or types that will not load, never stop a request', async () => {
+  forgetTypes();
+  const { fetcher } = pretendJira((p) => {
+    if (p.startsWith('/rest/servicedeskapi/servicedesk/1/requesttype')) return [500, {}];
+    if (p === '/rest/servicedeskapi/request') return [201, { issueKey: 'AHA-6' }];
+    if (p.startsWith('/rest/api/3/issue/')) return [403, {}];
+  });
+  const res = await fileRequest({ summary: 's', description: 'd', requestType: 'Share feedback', label: 'feedback' }, { email: 'k', token: 't', fetcher });
+  assert.deepEqual(res, { ok: true, key: 'AHA-6' });
 });
