@@ -218,7 +218,7 @@ check('Surprise me is a die in the box on the home page, named for screen reader
   await phone.context().close();
   const wide = await open('/', { width: 1280, height: 800 });
   assert.ok((await wide.locator('.dice-words').boundingBox()).width > 40);
-  assert.deepEqual(await wide.locator('.home-actions a').allTextContents(), ['Browse', 'Watch', 'Creators']);
+  assert.deepEqual(await wide.locator('.home-actions a').allTextContents(), ['Browse', 'Watch', 'Creators', 'Cooking Reference']);
   await wide.context().close();
 });
 
@@ -391,7 +391,8 @@ check('A Short opens the full-screen viewer, steps to the next without autoplayi
   await page.keyboard.press('ArrowUp');
   await page.waitForFunction((id) => [...document.querySelectorAll('dialog.reel iframe')].some((f) => f.src.includes(id)), ids[1]);
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(100);
+  // The close event empties the track; wait for it rather than a fixed 100 ms (flaky, 2026-12-11)
+  await page.waitForFunction(() => !document.querySelector('dialog.reel iframe'), null, { timeout: 2000 }).catch(() => {});
   assert.equal(await page.locator('dialog.reel iframe').count(), 0);
   assert.equal(await page.evaluate(() => document.activeElement?.dataset?.video), ids[1]);
   await page.context().close();
