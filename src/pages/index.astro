@@ -307,6 +307,7 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
           <button class="lucky" type="button" id="lucky-results">Surprise me</button>
           <button class="lucky" type="button" id="share">Share this search</button>
           <button class="clear-all" type="button" id="clear-all" hidden>Start over</button>
+          <a class="lucky report-link" href="/report/">Report a problem</a>
         </p>
       </div>
 
@@ -366,7 +367,8 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
           // Someone with saved recipes sees the way back to them from the first paint, so the
           // lines above don't move when the recipes arrive. Read from this device only.
           try {
-            if (JSON.parse(localStorage.getItem('findish-saved') || '[]').length) {
+            // findish-saved was the key until 2026-12-12; search.ts moves it on load.
+            if (JSON.parse(localStorage.getItem('recipe-aha-saved') || localStorage.getItem('findish-saved') || '[]').length) {
               var kept = document.getElementById('kept-line');
               kept.textContent = 'Or go back to your saved recipes.';
               kept.hidden = false;
@@ -2041,6 +2043,26 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
   :global(.row .ings p) {
     max-width: 40em;
     margin: var(--space-1) 0 0;
+  }
+
+  /* "Something wrong with this recipe?" under its ingredients: opens the report form with this
+     recipe and search filled in (src/pages/report.astro). Quiet, like the line above it. */
+  :global(.row .ings .ings-report a),
+  :global(.picked .ings .ings-report a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--field-rule);
+    text-underline-offset: 0.2em;
+  }
+
+  /* "Report a problem" at the end of the count line is a link, so it needs the flex box the
+     buttons beside it get for their 44px height. */
+  .acts .report-link {
+    display: inline-flex;
+    align-items: center;
   }
 
   /* The creator's name in the line under a recipe opens their page. Like "Save" beside it,

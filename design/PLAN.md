@@ -471,3 +471,36 @@ From the December Mobbin comparison and mock tests. Nothing new to look at, only
 - On a phone, the lines above the first result get tighter (Narrow it, the count), Watch drops its intro and topic line once there are results, and Browse's list of shelves becomes a wrapped run of links.
 - Cuisine pages open with the cuisine's own cooks and their plainly-of-the-cuisine dishes; roundups never lead a page.
 
+
+## Report a problem (2026-12-12)
+
+For anyone who hits a wrong result, a dead link or a missing recipe and wants it fixed. It's a plain form in the reading column, nothing bold: radio choices for what went wrong, what you were looking at set off by the shelves' tomato rule (with a box to leave it out), a note, an optional email, and the ink "Send report" button. The links to it are words in the places a problem shows up: the count line, a recipe's ingredients, the footer. On sending, the form gives way to "Thanks, it's in".
+
+## The app page (2026-12-12)
+
+`/app/` is where the iPhone and iPad app lives on the web, ahead of its App Store launch (Kyle, 2026-12-12). Unlisted until the app is out: noindex, not in the sitemap, the footer or the header. `APP.live` in `src/lib/app-page.mjs` is the one switch that adds the App Store badge, Safari's download banner and the listing.
+
+- **Who it's for:** someone who already likes the site and wants it on their phone, or who arrives from a link to the app. They want to see it and know what it does that the site doesn't.
+- **The one bold thing:** a tomato band holding the five App Store screens, each phone under its store headline set as real text in white. The phones are cut out of the store's own pictures (`scripts/app-shots.mjs`), so the page and the store say the same thing, and a retaken set is one script away. The band scrolls sideways on narrow screens (focusable, labelled) and sits in one row on a wide one. Deeper tomato in dark mode so it doesn't glow.
+- **Everything else is quiet:** the reading column (`prose.css`), the app's icon beside the title, a plain sentence where the badge will go, one list of what the app adds, a short privacy paragraph, a small note that the screens show made-up cooks.
+- **Colors:** the site's tokens. Band: tomato #c23b22 (light), #8a2a18 (dark), white text (7.7:1 and higher). Ink, ink-muted, cream and charcoal as everywhere.
+
+```
+[Recipe Aha!]                          Browse  Watch  Creators
+
+[icon] Recipe Aha! for iPhone and iPad
+       The same search, made for the kitchen…
+       Coming soon to the App Store. (badge here when live)
+
+████████████████████ tomato ████████████████████████████████
+  Recipes from     One search,   Cook with     Watch      Every recipe
+  cooks worth…     every cook    what you have them cook  opens on…
+  [phone]          [phone]       [phone]       [phone]    [phone]   → scrolls on a phone
+█████████████████████████████████████████████████████████████
+
+What the app adds          (a plain list)
+What it keeps              (no account; link to /privacy/#app)
+The screens show sample recipes from made-up cooks.
+```
+
+Checked against the defaults: no pill buttons (the badge is Apple's own artwork, later), no eyebrow labels, no card grid (the phones stand on the band with nothing around them), one accent.

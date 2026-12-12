@@ -145,7 +145,7 @@ check('what was typed is in no attribute, and in no text analytics can read', as
     const name = await page.evaluate(() => document.querySelector('[data-forget="0"]').getAttribute('aria-labelledby').split(' ').map((id) => document.getElementById(id).textContent).join(' '));
     assert.match(name, /^Remove from recent searches: .*zzyzx/);
     // A search that found nothing was not kept.
-    assert.ok(!(await page.evaluate(() => localStorage.getItem('findish-recent-searches'))).includes('qwertish+blorple"'));
+    assert.ok(!(await page.evaluate(() => localStorage.getItem('recipe-aha-recent-searches'))).includes('qwertish+blorple"'));
     await page.context().close();
   }
 });
@@ -514,9 +514,16 @@ check('usability pass: ideas before load, one sides line, ingredients in place, 
   const p = await open('/?q=chicken');
   assert.ok((await p.locator('#results .sides').count()) <= 1, 'at most one sides line');
   const ings = p.locator('#results details.ings').first();
-  assert.equal(await ings.locator('p').isVisible(), false);
+  assert.equal(await ings.locator('p').first().isVisible(), false);
   await ings.locator('summary').click();
-  assert.match(await ings.locator('p').textContent(), /plus pantry basics\. Amounts and steps are on /);
+  assert.match(await ings.locator('p').first().textContent(), /plus pantry basics\. Amounts and steps are on /);
+  // "Something wrong with this recipe?" opens the report form with the recipe and the search,
+  // carried in sessionStorage: the link itself is a bare /report/.
+  const reportLink = ings.locator('.ings-report a');
+  assert.equal(await reportLink.getAttribute('href'), '/report/');
+  await reportLink.click();
+  await p.waitForSelector('#report:not([hidden])');
+  assert.match(await p.locator('#about-what').textContent(), /in your search “chicken”\.$/);
 
   await p.goto(origin + '/?with=tofu,ginger');
   await p.waitForSelector('#app[data-state="ready"]');

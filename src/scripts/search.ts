@@ -35,8 +35,9 @@ import type { Creator, Hit, Ready, Recipe, Understood } from '../lib/search-core
 import { looksLikeAsk, words } from '../lib/search-core.mjs';
 import { TRY, TRY_MIN, TRY_SHOWN } from '../lib/try-dishes.mjs';
 import { snapTime, timeWords, underBox, cleanQ, completions, coverLabel, dishName, filtersLabel, goesToAsk, ignoredSentence, linkOnlyTyped, narrowFacets, setFilters, showLabel, soleQuery, sortHits, tagOrder, titleFor } from '../lib/page-state.mjs';
-import { KEEP, dropFrom, keysFromHash, listHash, putFirst, readList, recentKey, rememberOpened, rememberSearch, searchLabel } from '../lib/kept.mjs';
+import { KEEP, dropFrom, moveOldLists, keysFromHash, listHash, putFirst, readList, recentKey, rememberOpened, rememberSearch, searchLabel } from '../lib/kept.mjs';
 import { relatedDishes } from '../lib/related.mjs';
+import { rememberReport } from '../lib/report-context.mjs';
 import { loadIndex, loadQuick, type Quick } from './index-load.ts';
 import { openVideo } from './player';
 
@@ -448,6 +449,8 @@ const storage = () => {
   }
 };
 
+moveOldLists(storage());
+
 const stored = {
   /** Each list as last read, so drawing 24 rows doesn't read storage 24 times. */
   cache: {} as Partial<Record<Kept, string[]>>,
@@ -545,7 +548,7 @@ function sidesLine(r: Recipe, from: string): string {
 function ingredientsLine(r: Recipe, position: number, from: string): string {
   if (!r.own.length) return '';
   const names = r.own.map((p) => esc(ingName(p)));
-  return `<details class="ings" data-ings="${esc(r.key)}" data-pos="${position}" data-from="${from}"><summary>Ingredients<span class="visually-hidden"> in ${esc(r.name)}</span></summary><p>${andList(names)}, plus pantry basics. Amounts and steps are on ${esc(r.src.name)}.</p></details>`;
+  return `<details class="ings" data-ings="${esc(r.key)}" data-pos="${position}" data-from="${from}"><summary>Ingredients<span class="visually-hidden"> in ${esc(r.name)}</span></summary><p>${andList(names)}, plus pantry basics. Amounts and steps are on ${esc(r.src.name)}.</p><p class="ings-report"><a href="/report/" data-report="${esc(r.key)}" data-report-src="${esc(r.src.name)}">Something wrong with this recipe?</a></p></details>`;
 }
 
 /** "Uses ginger and tofu, plus 3 more things" / "Uses ginger, not tofu" */
@@ -1039,6 +1042,22 @@ for (const list of [resultsEl, $('picked')])
     },
     true,
   );
+
+// "Report a problem" (src/pages/report.astro). The links are plain "/report/"; what the report is
+// about (this search, and the recipe when it's a recipe's link) is kept for the report page in
+// sessionStorage as it's clicked, so the search's words never go into an address or attribute.
+document.addEventListener('click', (e) => {
+  const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href="/report/"]');
+  if (!a || !$('page').contains(a)) return;
+  const key = a.dataset.report;
+  const named = key ? a.closest('li, .picked, #picked')?.querySelector<HTMLAnchorElement>(`a[data-key="${CSS.escape(key)}"]`) : null;
+  rememberReport({
+    from: key ? 'recipe' : 'results',
+    page: '/',
+    search: location.search.replace(/^\?/, ''),
+    ...(key ? { recipe: { key, name: named?.textContent?.trim() || '', link: named?.href || '', source: a.dataset.reportSrc || '' } } : {}),
+  });
+});
 
 resultsEl.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.vrow .vnav');
@@ -2082,14 +2101,14 @@ function addCreator(id: string, from: string) {
 const askChosen = {
   get: () => {
     try {
-      return sessionStorage.getItem('findish-ask-chosen') === '1';
+      return sessionStorage.getItem('recipe-aha-ask-chosen') === '1';
     } catch {
       return false;
     }
   },
   set: () => {
     try {
-      sessionStorage.setItem('findish-ask-chosen', '1');
+      sessionStorage.setItem('recipe-aha-ask-chosen', '1');
     } catch {
       // Private mode: Enter keeps searching here, and the Ask option is still offered.
     }
@@ -2194,7 +2213,7 @@ function submit(how: 'enter' | 'ask' | 'plain' = 'enter') {
   const text = qInput.value.trim();
   if (goesToAsk({ on: askReady, how, text, fromAsk, question: looksLikeAsk(text), chosen: askChosen.get() })) {
     if (how === 'ask') askChosen.set();
-    dispatchEvent(new CustomEvent('findish:ask', { detail: { text } }));
+    dispatchEvent(new CustomEvent('recipe-aha:ask', { detail: { text } }));
     // On a phone the keyboard goes away and focus lands on Ask's line, which reads the answer out.
     if (phone()) document.querySelector<HTMLElement>('.ask-line')?.focus({ preventScroll: true });
     return;
@@ -2789,14 +2808,14 @@ addEventListener('popstate', () => {
   qInput.value = state.q;
   render();
   restoreScroll();
-  dispatchEvent(new Event('findish:url'));
+  dispatchEvent(new Event('recipe-aha:url'));
 });
 
 // ---------------------------------------------------------------------------------------
 // Ask, the chat experiment (src/scripts/chat.ts, src/chat/chat.mjs). Only at ?chat=1 for
 // now, remembered for the rest of the visit in this tab. Its code loads only then.
 
-addEventListener('findish:ask-ready', () => {
+addEventListener('recipe-aha:ask-ready', () => {
   askReady = true;
   qInput.placeholder = placeholder($('box').hasAttribute('data-tags'));
 });
@@ -2805,8 +2824,8 @@ function askOn() {
   if (!ASK_ENABLED) return false; // paused: see src/lib/site.ts
   const asked = new URLSearchParams(location.search).get('chat') === '1';
   try {
-    if (asked) sessionStorage.setItem('findish-ask', '1');
-    return asked || sessionStorage.getItem('findish-ask') === '1';
+    if (asked) sessionStorage.setItem('recipe-aha-ask', '1');
+    return asked || sessionStorage.getItem('recipe-aha-ask') === '1';
   } catch {
     return asked;
   }
@@ -2814,7 +2833,7 @@ function askOn() {
 
 // Ask hands over a search as the page's own address parameters; the page shows it as if the
 // person had built it, and says how many recipes it found.
-addEventListener('findish:show', (e) => {
+addEventListener('recipe-aha:show', (e) => {
   const detail = (e as CustomEvent<{ query: string; count?: number }>).detail;
   if (!data) return;
   const u = new URL(location.href);
@@ -2833,7 +2852,7 @@ addEventListener('findish:show', (e) => {
 
 // "Search my words instead" (and Ask's fallback when it can't answer): the words go through
 // the page's own understanding, as if typed and entered, starting from a clean search.
-addEventListener('findish:plain', (e) => {
+addEventListener('recipe-aha:plain', (e) => {
   const detail = (e as CustomEvent<{ text: string; notice?: string }>).detail;
   if (!ready) return;
   delete app.dataset.fromAsk;

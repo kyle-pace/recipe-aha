@@ -2,7 +2,8 @@
 // share cards, the Amplitude project, and the footer links. Recipe Aha started as a lab on
 // kylepace.dev, moved to findish.now on 2026-11-16 as finDish, and was renamed Recipe Aha!
 // at recipeaha.com on 2026-11-29 (findish.now still answers).
-//
+import { APP } from './app-page.mjs';
+
 // Analytics: Recipe Aha's own Amplitude project, "Recipe Aha" (910064), since 2026-11-16. Before
 // that it shared kylepace.dev's (902556), where its older events stay. The daily popularity
 // job (scripts/popularity.mjs) reads this project with the secrets AMPLITUDE_API_KEY and
@@ -39,8 +40,12 @@ export const SITE = {
     // Watch (added 2026-12-03): the creators' cooking videos and Shorts.
     { href: '/watch/', label: 'Watch' },
     { href: '/?saved=1', label: 'Saved' },
+    // The app page (/app/, added 2026-12-12): only once the app is in the App Store (APP.live).
+    ...(APP.live ? [{ href: '/app/', label: 'The app' }] : []),
     { href: '/about/', label: 'About' },
     { href: '/privacy/', label: 'Privacy' },
+    // "Report a problem" (2026-12-12): files a request in Kyle's Jira CSM (src/pages/report.astro).
+    { href: '/report/', label: 'Report a problem' },
   ],
   accessibilityHref: 'https://kylepace.dev/accessibility/',
   // "Send feedback" in the welcome dialog and first in every page's footer (Kyle,

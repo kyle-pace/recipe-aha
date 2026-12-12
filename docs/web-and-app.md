@@ -1,7 +1,7 @@
 # Recipe Aha on the web and in the app: keeping them in step
 
 Recipe Aha (finDish until 2026-11-29) has two front ends: the website (this repo, `kyle-pace/recipe-aha`, at recipeaha.com) and the iPhone and iPad app
-(`kyle-pace/findish-app`, private, checked out next to this repo as `~/Developer/findish-app`).
+(`kyle-pace/recipe-aha-app`, private, called findish-app until 2026-12-12; checked out next to this repo, often still as `~/Developer/findish-app`).
 They should feel like one product. Someone who searches "mapo tofu" on the site and in the app
 should get the same recipes in the same order, see the same creators and the same ways to back
 them, and find the same features unless there's a reason one side does something differently.
@@ -13,7 +13,7 @@ this repo only; the app repo links to it rather than keeping a copy.
 
 | Piece | Source of truth | How the other side gets it |
 | --- | --- | --- |
-| The recipes, videos, creators, support links, cuisines, courses | `public/index.json`, built by `scripts/build-index.mjs` | The app downloads `https://findish.now/index.json` and reads it in `App/Sources/Index/RecipeIndex.swift` |
+| The recipes, videos, creators, support links, cuisines, courses | `public/index.json`, built by `scripts/build-index.mjs` | The app downloads `https://recipeaha.com/index.json` and reads it in `App/Sources/Index/RecipeIndex.swift` |
 | Search and ranking (typo fixing, dish-first order, diets, related rules) | `src/lib/search-core.mjs` | Bundled into the app with `src/lib/related.mjs` by `App/update-search.sh` (`App/Resources/findish-search.js`) and run on the device in JavaScriptCore |
 | Which sites are in Recipe Aha and how to back each creator | `sources.yaml` and the index's `support` | Through the index; the app has no list of its own |
 | Analytics events | The Recipe Aha Amplitude project's tracking plan | Both send to the same project with the same event names |
@@ -80,6 +80,20 @@ it rather than adding a contradicting one below it.
 - **Web:** unchanged: the home page is already one centered box with the line "Find a dish from independent cooks worth knowing.", the dish ideas and the links under it.
 - **App:** "What are you hungry for?" and the box in the middle of the screen (a solid field with the website's placeholder "A dish, ingredient or cook" and the die), the website's home line, four quick ideas as chips ("Tapped Dish Idea", `dish`, as on the web), then one line for the recipe opened last and one example to ask. Once there's a search, the box is the bar at the bottom over the results. The shelves that were on the home screen (New this week, cuisines, a cook spotlight, ingredients, the seasonal shelf, videos) stay in Browse, Watch and Creators. findish-app branch `claude/centered-search-home`.
 - **How they relate:** *same* idea, *adapted* layout: the app keeps its bar at the bottom over results, where the website's box moves to the top.
+
+### 2026-12-12: A page for the app on the website
+
+- **Decision (Kyle, 2026-12-12):** an app page on recipeaha.com to go with the App Store launch, unlisted until the app is out, with a download banner to come.
+- **Web:** `/app/`, noindex and unlinked while `APP.live` in `src/lib/app-page.mjs` is off; on, it shows Apple's badge and Safari's download banner and joins the sitemap and footer. Its screens are the store screenshots with the store's headlines.
+- **App:** nothing to change. The page describes what the app adds (offline search, stars, press and hold, own words); keep those lines true when the app changes.
+- **How they relate:** web only: it is the app's page on the web.
+
+### 2026-12-12: Report a problem, into Jira Customer Service Management
+
+- **Decision (Kyle, 2026-12-12):** people should be able to report problems with search results and other things "right from the apps", as tickets, "via a jira ticket", in "the jira csm product".
+- **Web:** `/report/`, linked from the footer, from the end of the count line over results and from "Something wrong with this recipe?" under a recipe's ingredients. The form takes the kind of problem, a note, an optional email for a reply, and the search and recipe being looked at (shown, and can be left out). `POST /api/report` files it as a request in the Recipe Aha! service project (AHA) on kylepace.atlassian.net.
+- **App:** the same form and the same endpoint, from Settings and a recipe's preview, with the app's version and device added (findish-app).
+- **How they relate:** *same*: one endpoint, the same kinds and words, the same events ("Opened Report Form", "Sent Problem Report", "Failed Problem Report").
 
 ### 2026-12-12: No video or Shorts totals at the top of Watch
 
@@ -414,8 +428,10 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Preview what goes in a recipe before opening it | No | Yes (2026-12-08): press and hold a result | App only for now |
 | Clean recipe card, scaling, cook mode | No | Yes | App only: reads the creator's page inside the app |
 | Works offline | No | Yes | App keeps the last index |
+| A page about the app (`/app/`) | Yes (2026-12-12, unlisted until launch) | No | Web only: it's the app's page on the web |
 | Assistants (MCP) | Yes | No | Web only: it's a server |
 | Recipes for a shopping list (`/api/with`) | Yes | No | Web only: used by the Grocery Deals app |
+| Report a problem (into Jira CSM) | Yes (footer, results, a recipe's ingredients) | Yes (Settings, a recipe's preview) | Same endpoint, `/api/report`, the same kinds and events. Added 2026-12-12 |
 | Send feedback (email to Kyle) | Yes (footer) | Yes (Settings) | Same words, "Send feedback", and the same event, "Opened Feedback Link" (`opened_from`: welcome, footer, settings). Added 2026-11-23 |
 | Shorts viewer: full screen, swipe for the next, the cook credited on each | Yes (2026-12-08) | No | See the decision log, 2026-12-08 |
 | Watch: cooking videos and Shorts, playing in the page | Yes (`/watch/`, `/watch/shorts/`, shelves on creator and cuisine pages, and among Browse's week of shelves since 2026-12-06; search, topics and "See all" since 2026-12-04) | No | Added 2026-12-03 |

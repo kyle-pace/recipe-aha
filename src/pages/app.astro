@@ -1,0 +1,116 @@
+---
+// The app page, at /app/ (added 2026-12-12, Kyle: "an app page on recipeaha.com to go along with"
+// the App Store launch). The iPhone and iPad app: what it looks like, what it adds to the site,
+// what it keeps, and where to get it.
+//
+// Unlisted until the app is out: APP.live in src/lib/app-page.mjs is off, so the page asks not to be
+// indexed, isn't in the sitemap or the footer, and the download spot says it's coming. Turning it on
+// adds Apple's App Store badge, Safari's own download banner and the listing (see that file).
+//
+// The screens are the App Store screenshots with the phone cut out (scripts/app-shots.mjs); their
+// headlines are the store's, set here as text. Plan: design/PLAN.md, "The app page".
+import LabLayout from 'kp-design/layouts/LabLayout.astro';
+import { SITE } from '../lib/site';
+import SiteHead from '../components/SiteHead.astro';
+import { APP, SHOTS, appStoreUrl } from '../lib/app-page.mjs';
+import shotSizes from '../../public/app/shots/shots.json';
+import '../styles/theme.css';
+import '../styles/prose.css';
+import '../styles/app.css';
+
+const shots = SHOTS.map((s) => ({ ...s, ...(shotSizes.shots as Record<string, { file: string; width: number; height: number }>)[s.id] }));
+---
+
+<LabLayout
+  favicon="/favicon-v5.svg"
+  site={SITE}
+  bar={false}
+  lab={{ name: 'the search', href: '/' }}
+  about="/about/"
+  title="Recipe Aha! for iPhone and iPad"
+  description="Recipes from cooks worth knowing, on your iPhone and iPad: the same search as recipeaha.com, working without a connection, with saved recipes kept on your phone."
+  image="/og-app.png"
+  imageAlt="Recipe Aha! for iPhone and iPad."
+  themeColor={{ light: '#fbf5ec', dark: '#1d1714' }}
+>
+  {!APP.live && <meta slot="head" name="robots" content="noindex, follow" />}
+  {APP.live && <meta slot="head" name="apple-itunes-app" content={`app-id=${APP.storeId}`} />}
+  <SiteHead />
+  <article class="prose app-page" data-page="app">
+    <header class="app-top">
+      <img class="app-icon" src="/icons/icon-192.png" width="96" height="96" alt="" />
+      <div>
+        <h1>Recipe Aha! for iPhone and iPad</h1>
+        <p class="updated">
+          The same search as this site, made for the kitchen. It works without a connection, keeps your saved recipes on your phone, and every
+          recipe still opens on the cook’s own site.
+        </p>
+        <div class="get" id="get">
+          {
+            APP.live ? (
+              <a class="store" href={appStoreUrl()} data-app-store>
+                <img src="/app/app-store-badge.svg" width="150" height="50" alt="Download on the App Store" />
+              </a>
+            ) : (
+              <p>
+                Coming soon to the App Store. Until then, <a href="/">search on the web</a>.
+              </p>
+            )
+          }
+        </div>
+      </div>
+    </header>
+  </article>
+
+  <section class="shots-band" aria-labelledby="shots-title">
+    <h2 id="shots-title" class="visually-hidden">Screens from the app</h2>
+    <div class="shots-scroll" tabindex="0" role="region" aria-label="Screens from the app, five in a row">
+      <ul class="shots">
+        {
+          shots.map((s, i) => (
+            <li>
+              <h3>{s.headline}</h3>
+              <img
+                src={`/app/shots/${s.file}`}
+                width={s.width}
+                height={s.height}
+                alt={s.alt}
+                loading={i < 2 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <article class="prose app-page">
+    <section aria-labelledby="adds">
+      <h2 id="adds">What the app adds</h2>
+      <ul class="adds">
+        <li>Search and your saved list work without a connection, from the last copy of the recipes the app downloaded. Opening a recipe needs one, since it’s on the cook’s site.</li>
+        <li>Star the cooks you like and their recipes come first.</li>
+        <li>Press and hold a result to see what goes in it before you open it.</li>
+        <li>Say what you want in your own words, like “something quick with leftover rice”. Your phone reads it; nothing is sent.</li>
+        <li>It fits the iPad’s bigger screen too.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="keeps">
+      <h2 id="keeps">What it keeps</h2>
+      <p>
+        There’s no account. What you search and save stays on your device, and anonymous usage counts are off unless you turn them on in
+        Settings. <a href="/privacy/#app">The privacy page</a> has the details.
+      </p>
+    </section>
+
+    <p class="shots-note">The screens show sample recipes from made-up cooks, with dish photos from Wikimedia Commons that are free for anyone to use.</p>
+  </article>
+</LabLayout>
+
+<script>
+  import { track } from 'kp-design/analytics';
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('[data-app-store]'))
+    a.addEventListener('click', () => track('Opened App Store Link', { opened_from: 'app_page' }));
+</script>
