@@ -38,7 +38,7 @@ npm run preview   # builds, then runs it the way Cloudflare will
 | The page | `src/pages/index.astro` |
 | The page's script: the box, tags, suggestions, filters, URL state | `src/scripts/search.ts` |
 | Small pure parts of the page (tag order, cleaning the words, when Enter may go to Ask, reading a `?q=` link as a sentence, the order of results, the "Narrow it" line, completions, the filters that are set and the filter sheet's button), with tests | `src/lib/page-state.mjs`, `src/lib/page-state.test.mjs` |
-| What the page keeps on the device and nowhere else (the last 8 searches, the last 8 recipes opened on the search, creator and browse pages, saved recipes, a saved list as a link), with tests | `src/lib/kept.mjs`, `src/lib/kept.test.mjs`; `localStorage` keys `findish-recent-searches`, `findish-opened`, `findish-saved` |
+| What the page keeps on the device and nowhere else (the last 8 searches, the last 8 recipes opened on the search, creator and browse pages, saved recipes, a saved list as a link), with tests | `src/lib/kept.mjs`, `src/lib/kept.test.mjs`; `localStorage` keys `recipe-aha-recent-searches`, `recipe-aha-opened`, `recipe-aha-saved` |
 | Common dish phrases from recipe names (`index.phrases`), for the box's completions and the "Related" line: whole dishes only, from two creators or more | `scripts/phrases.mjs`, tests in `scripts/phrases.test.mjs` |
 | The "Related" line under a dish search (same cuisine, and a shared dish word or main ingredients) | `src/lib/related.mjs`, tests in `src/lib/related.test.mjs` |
 | The search itself (words, typo fixing, understanding a sentence, ranking, videos), shared by the page, the MCP server and Ask | `src/lib/search-core.mjs`; tests in `src/lib/search-core.test.mjs`, and a ranking fixture of everyday dish searches in `src/lib/ranking.test.mjs` |
@@ -61,6 +61,7 @@ npm run preview   # builds, then runs it the way Cloudflare will
 | Sitemap | `src/pages/sitemap.xml.ts` (hand-written pages in `PAGES`; creator and browse pages from the index, dated by the latest crawl) |
 | Security headers | `public/_headers` |
 | Install as an app | `public/manifest.webmanifest`, icons in `public/icons/` (redraw with `node scripts/app-icons.mjs`) |
+| The app page (`/app/`, unlisted until `APP.live` in `src/lib/app-page.mjs`) | `src/pages/app.astro`; screens made from the App Store screenshots by `node scripts/app-shots.mjs` into `public/app/shots/` |
 | Share cards | `design/og*.html`, rendered to `public/og*.png` |
 | Outside hosts (recipe photos) | `.agents/allowed-hosts.txt` |
 

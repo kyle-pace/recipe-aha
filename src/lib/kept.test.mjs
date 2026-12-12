@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { KEEP, dropFrom, keysFromHash, listHash, putFirst, readList, recentKey, rememberOpened, rememberSearch, searchLabel } from './kept.mjs';
+import { KEEP, dropFrom, moveOldLists, keysFromHash, listHash, putFirst, readList, recentKey, rememberOpened, rememberSearch, searchLabel } from './kept.mjs';
 
 test('a stored list is read back safely, whatever is in storage', () => {
   assert.deepEqual(readList('["a","b","a"]'), ['a', 'b']);
@@ -63,8 +63,29 @@ test('a saved list survives the trip through an address fragment', () => {
 /** A stand-in for localStorage. */
 const fakeStorage = (start = {}) => {
   const items = new Map(Object.entries(start));
-  return { getItem: (k) => items.get(k) ?? null, setItem: (k, v) => void items.set(k, String(v)), items };
+  return { getItem: (k) => items.get(k) ?? null, setItem: (k, v) => void items.set(k, String(v)), removeItem: (k) => void items.delete(k), items };
 };
+
+test('lists kept under the old finDish keys move to the Recipe Aha keys, so nothing saved is lost', () => {
+  const storage = fakeStorage({ 'findish-saved': '["woks:/mapo-tofu/"]', 'findish-recent-searches': '["q=tofu"]' });
+  moveOldLists(storage);
+  assert.equal(storage.items.get('recipe-aha-saved'), '["woks:/mapo-tofu/"]');
+  assert.equal(storage.items.get('recipe-aha-recent-searches'), '["q=tofu"]');
+  assert.ok(!storage.items.has('findish-saved') && !storage.items.has('findish-recent-searches'));
+  assert.ok(!storage.items.has('recipe-aha-opened'), 'a list that never existed stays absent');
+  // A list already under the new key wins; the stale old one is only dropped.
+  const both = fakeStorage({ 'findish-saved': '["old"]', 'recipe-aha-saved': '["new"]' });
+  moveOldLists(both);
+  assert.equal(both.items.get('recipe-aha-saved'), '["new"]');
+  assert.ok(!both.items.has('findish-saved'));
+  // Missing or throwing storage breaks nothing.
+  moveOldLists(undefined);
+  moveOldLists({ getItem: () => { throw new Error('blocked'); } });
+  // Opening a recipe moves the old "recently opened" list first, then adds to it.
+  const opened = fakeStorage({ 'findish-opened': '["rte:/pad-thai/"]' });
+  assert.deepEqual(rememberOpened('woks:/mapo-tofu/', opened), ['woks:/mapo-tofu/', 'rte:/pad-thai/']);
+  assert.ok(!opened.items.has('findish-opened'));
+});
 
 test('an opened recipe goes to the front of the one "recently opened" list, whichever page opened it', () => {
   const storage = fakeStorage({ [KEEP.opened.key]: JSON.stringify(['woks:/mapo-tofu/', 'rte:/pad-thai/']) });
@@ -90,6 +111,6 @@ test('creator and browse pages record opens in the same list as the search page'
   for (const file of ['creators.ts', 'browse.ts', 'search.ts']) {
     const src = readFileSync(new URL(`../scripts/${file}`, import.meta.url), 'utf8');
     assert.match(src, /rememberOpened\(/, file);
-    assert.doesNotMatch(src, /findish-opened/, `${file} should not name the storage key itself`);
+    assert.doesNotMatch(src, /(findish|recipe-aha)-opened/, `${file} should not name the storage key itself`);
   }
 });

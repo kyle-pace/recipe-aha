@@ -1,0 +1,140 @@
+/*
+  The app page (/app/, src/pages/app.astro; plan in design/PLAN.md, "The app page").
+  The reading column comes from prose.css. The one bold thing is the tomato band of screens:
+  the five App Store screens, each phone under its store headline in white. Deeper tomato in
+  dark mode so the band doesn't glow. White on #c23b22 is 7.7:1, on #8a2a18 higher.
+*/
+.app-page.prose {
+  padding-block-end: var(--space-8);
+}
+
+.app-page + .app-page {
+  padding-block: var(--space-4) var(--space-16);
+}
+
+.app-top {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-4) var(--space-6);
+  align-items: start;
+}
+
+.app-icon {
+  width: clamp(3.5rem, 2.5rem + 4vw, 6rem);
+  height: auto;
+  border-radius: 22%;
+  /* Lines the icon up with the first line of the title. */
+  margin-top: 0.3rem;
+}
+
+/* Under 26rem the icon sits over the title instead of beside it. */
+@media (max-width: 26rem) {
+  .app-top {
+    grid-template-columns: 1fr;
+  }
+}
+
+.app-top .updated {
+  margin: var(--space-3) 0 0;
+  font-size: var(--step-1);
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+/* Where the App Store badge goes once the app is out (APP.live). */
+.get {
+  margin-top: var(--space-6);
+}
+
+.get p {
+  margin: 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--accent);
+}
+
+.get p a,
+.app-page section > p a {
+  color: var(--accent-ink);
+}
+
+.get .store {
+  display: inline-block;
+  border-radius: 0.5rem;
+}
+
+.get .store img {
+  display: block;
+  height: 3.25rem;
+  width: auto;
+}
+
+.shots-band {
+  --band: light-dark(#c23b22, #8a2a18);
+  background: var(--band);
+  color: #fff;
+  padding-block: var(--space-12);
+}
+
+.shots-scroll {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  overscroll-behavior-x: contain;
+  scrollbar-color: rgb(255 255 255 / 0.6) transparent;
+}
+
+.shots-scroll:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -3px;
+}
+
+.shots {
+  display: flex;
+  gap: clamp(1.25rem, 0.5rem + 2vw, 2.5rem);
+  width: max-content;
+  margin: 0 auto;
+  padding: 0 var(--gutter) var(--space-2);
+  list-style: none;
+}
+
+.shots li {
+  display: flex;
+  flex-direction: column;
+  width: clamp(12.5rem, 16vw, 16rem);
+  scroll-snap-align: start;
+}
+
+.shots h3 {
+  /* Two lines, so the phones line up under headlines of any length. */
+  min-height: 2.5em;
+  margin: 0 0 var(--space-4);
+  font-size: clamp(1.15rem, 1rem + 0.5vw, 1.4rem);
+  line-height: 1.25;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.shots img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: auto;
+}
+
+.adds {
+  margin: 0;
+  padding-left: 1.2em;
+  max-width: 34em;
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
+.adds li + li {
+  margin-top: var(--space-2);
+}
+
+.shots-note {
+  margin-top: var(--space-12);
+  font-size: var(--step--1);
+  color: var(--ink-muted);
+}

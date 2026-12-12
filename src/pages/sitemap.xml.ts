@@ -4,11 +4,13 @@
 import type { APIRoute } from 'astro';
 import { ALL, CRAWLED } from '../lib/browse';
 import { EXPLORE_LISTED } from '../lib/site';
+import { APP } from '../lib/app-page.mjs';
 
 export const prerender = true;
 
 // Pages written by hand. They carry no lastmod: a date nobody keeps is worse than none.
-const PAGES = ['/about/', '/bot/', '/how-its-built/', '/assistants/', '/privacy/'];
+// The app page joins them once the app is in the App Store (APP.live in src/lib/app-page.mjs).
+const PAGES = ['/about/', '/bot/', '/how-its-built/', '/assistants/', '/privacy/', ...(APP.live ? ['/app/'] : [])];
 // Pages built from the index change with every weekly crawl, so their lastmod is its date.
 const FROM_INDEX = ['/', '/creators/', '/browse/', '/watch/', '/watch/shorts/', ...(EXPLORE_LISTED ? ['/explore/'] : [])];
 

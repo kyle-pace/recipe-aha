@@ -4,11 +4,33 @@
 // DOM and from localStorage itself, so `npm test` can run them. src/scripts/search.ts reads
 // and writes the lists (creator and browse pages add to "opened" through rememberOpened); nothing here is ever sent anywhere.
 
+// The keys were findish-recent-searches, findish-opened and findish-saved until 2026-12-12,
+// when the last of the finDish name came out. `old` is the key each list had then:
+// moveOldLists() copies it over once, so nobody loses what they saved.
 export const KEEP = {
-  recent: { key: 'findish-recent-searches', max: 8 },
-  opened: { key: 'findish-opened', max: 8 },
-  saved: { key: 'findish-saved', max: 500 },
+  recent: { key: 'recipe-aha-recent-searches', old: 'findish-recent-searches', max: 8 },
+  opened: { key: 'recipe-aha-opened', old: 'findish-opened', max: 8 },
+  saved: { key: 'recipe-aha-saved', old: 'findish-saved', max: 500 },
 };
+
+/**
+ * Moves each list from its old finDish key to its Recipe Aha key, once. A list already under
+ * the new key wins (the old one is just dropped); an old list is copied and then removed.
+ * Storage that is missing, full or blocked changes nothing and breaks nothing.
+ */
+export function moveOldLists(storage) {
+  try {
+    if (!storage) return;
+    for (const { key, old } of Object.values(KEEP)) {
+      const was = storage.getItem(old);
+      if (was === null) continue;
+      if (storage.getItem(key) === null) storage.setItem(key, was);
+      storage.removeItem(old);
+    }
+  } catch {
+    // Left where it is; the next visit tries again.
+  }
+}
 
 /** A stored list, read back safely: an array of short strings, no repeats, at most `max`. Anything else is an empty list. */
 export function readList(text, max = 50) {
@@ -35,6 +57,7 @@ export function putFirst(list, item, max = 50) {
  * full or blocked (private mode), nothing is kept and nothing breaks. Returns the list.
  */
 export function rememberOpened(key, storage) {
+  moveOldLists(storage);
   try {
     const list = putFirst(readList(storage.getItem(KEEP.opened.key), KEEP.opened.max), String(key || ''), KEEP.opened.max);
     if (key) storage.setItem(KEEP.opened.key, JSON.stringify(list));

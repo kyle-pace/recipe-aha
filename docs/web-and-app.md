@@ -1,7 +1,7 @@
 # Recipe Aha on the web and in the app: keeping them in step
 
 Recipe Aha (finDish until 2026-11-29) has two front ends: the website (this repo, `kyle-pace/recipe-aha`, at recipeaha.com) and the iPhone and iPad app
-(`kyle-pace/findish-app`, private, checked out next to this repo as `~/Developer/findish-app`).
+(`kyle-pace/recipe-aha-app`, private, called findish-app until 2026-12-12; checked out next to this repo, often still as `~/Developer/findish-app`).
 They should feel like one product. Someone who searches "mapo tofu" on the site and in the app
 should get the same recipes in the same order, see the same creators and the same ways to back
 them, and find the same features unless there's a reason one side does something differently.
@@ -13,7 +13,7 @@ this repo only; the app repo links to it rather than keeping a copy.
 
 | Piece | Source of truth | How the other side gets it |
 | --- | --- | --- |
-| The recipes, videos, creators, support links, cuisines, courses | `public/index.json`, built by `scripts/build-index.mjs` | The app downloads `https://findish.now/index.json` and reads it in `App/Sources/Index/RecipeIndex.swift` |
+| The recipes, videos, creators, support links, cuisines, courses | `public/index.json`, built by `scripts/build-index.mjs` | The app downloads `https://recipeaha.com/index.json` and reads it in `App/Sources/Index/RecipeIndex.swift` |
 | Search and ranking (typo fixing, dish-first order, diets, related rules) | `src/lib/search-core.mjs` | Bundled into the app with `src/lib/related.mjs` by `App/update-search.sh` (`App/Resources/findish-search.js`) and run on the device in JavaScriptCore |
 | Which sites are in Recipe Aha and how to back each creator | `sources.yaml` and the index's `support` | Through the index; the app has no list of its own |
 | Analytics events | The Recipe Aha Amplitude project's tracking plan | Both send to the same project with the same event names |
@@ -73,6 +73,13 @@ below in the same change:
 A decision isn't finished until both lines are filled in. *Later* is a fine answer; leaving the
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
+
+### 2026-12-12: A page for the app on the website
+
+- **Decision (Kyle, 2026-12-12):** an app page on recipeaha.com to go with the App Store launch, unlisted until the app is out, with a download banner to come.
+- **Web:** `/app/`, noindex and unlinked while `APP.live` in `src/lib/app-page.mjs` is off; on, it shows Apple's badge and Safari's download banner and joins the sitemap and footer. Its screens are the store screenshots with the store's headlines.
+- **App:** nothing to change. The page describes what the app adds (offline search, stars, press and hold, own words); keep those lines true when the app changes.
+- **How they relate:** web only: it is the app's page on the web.
 
 ### 2026-12-12: Report a problem, into Jira Customer Service Management
 
@@ -415,6 +422,7 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Preview what goes in a recipe before opening it | No | Yes (2026-12-08): press and hold a result | App only for now |
 | Clean recipe card, scaling, cook mode | No | Yes | App only: reads the creator's page inside the app |
 | Works offline | No | Yes | App keeps the last index |
+| A page about the app (`/app/`) | Yes (2026-12-12, unlisted until launch) | No | Web only: it's the app's page on the web |
 | Assistants (MCP) | Yes | No | Web only: it's a server |
 | Recipes for a shopping list (`/api/with`) | Yes | No | Web only: used by the Grocery Deals app |
 | Get in touch: feedback, problems, removal (into Jira CSM) | Yes (`/contact/`: Send feedback, results, a recipe's ingredients, the crawler page) | Yes (Settings, a recipe's preview) | Same endpoint, `/api/report`, the same kinds and events. Added 2026-12-12 |

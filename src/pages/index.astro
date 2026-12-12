@@ -367,7 +367,8 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
           // Someone with saved recipes sees the way back to them from the first paint, so the
           // lines above don't move when the recipes arrive. Read from this device only.
           try {
-            if (JSON.parse(localStorage.getItem('findish-saved') || '[]').length) {
+            // findish-saved was the key until 2026-12-12; search.ts moves it on load.
+            if (JSON.parse(localStorage.getItem('recipe-aha-saved') || localStorage.getItem('findish-saved') || '[]').length) {
               var kept = document.getElementById('kept-line');
               kept.textContent = 'Or go back to your saved recipes.';
               kept.hidden = false;
