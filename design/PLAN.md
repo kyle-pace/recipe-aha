@@ -419,6 +419,14 @@ and The globe. Mocked up as option 3 of three on 2026-11-26.
   progress dots, no hearts or counts copied from other apps.
 - **Checked against the defaults:** no pills (0.5rem corners like the search button), no
   overlay gradient, no eyebrow labels, no middle dots.
+- **Pull down to close (2026-12-12, Kyle: "when you open a video you should be able to swipe
+  down to close it"):** on a touch screen, the video player follows the finger down and closes
+  past 90px or on a quick flick; short of that it slides back. In the Shorts viewer swiping
+  down goes back a Short, so it closes only on the first Short, and the tapped Short is always
+  first (the ones before it in its row come after the rest), so swiping down straight away
+  closes it. Drags over YouTube's own frame never reach the page; the viewer also closes when
+  Safari stretches the list 90px past its top. Close, Escape and a tap on the dimmed page still
+  work. The app does the same (findish-app, `pullDownToClose`).
 
 
 ## Watch: search and more (2026-12-04)
