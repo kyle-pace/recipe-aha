@@ -238,29 +238,46 @@
   font-size: var(--step-1);
 }
 
-/* Videos and Shorts: two words, the current one underlined in tomato. Not pills. */
-.watch-tabs {
+.w-title {
   display: flex;
-  gap: var(--space-6);
-  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  margin-block-end: var(--space-4);
+}
+
+.w-title h1 {
+  margin-block-end: 0;
+}
+
+/* Videos or Shorts (2026-12-12, Kyle: the Shorts tab was "a bit odd"; it was a second row of
+   underlined tabs that looked like a copy of the menu above it). Now a small two-part switch
+   beside the heading, square-shouldered like the search field, the current one filled. */
+.watch-tabs {
+  display: inline-flex;
+  padding: 3px;
+  border: 1.5px solid var(--field-rule);
+  border-radius: 0.5rem;
 }
 
 .watch-tabs a {
   display: inline-flex;
   align-items: center;
   min-block-size: 2.75rem;
-  margin-bottom: -1px;
-  border-bottom: 3px solid transparent;
+  padding: 0 var(--space-4);
+  border-radius: 0.35rem;
   color: var(--ink);
   font-weight: 700;
   text-decoration: none;
 }
 
 .watch-tabs a[aria-current='page'] {
-  border-color: var(--accent-ink);
+  background: var(--ink);
+  color: var(--bg);
 }
 
-.watch-tabs a:hover {
+.watch-tabs a:not([aria-current]):hover {
   text-decoration: underline;
 }
 

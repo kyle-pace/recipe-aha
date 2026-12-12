@@ -381,8 +381,10 @@ and The globe. Mocked up as option 3 of three on 2026-11-26.
   current place.
 - **Colors:** the site's own (src/styles/theme.css): cream page, raised cream, brown-black ink,
   muted brown, tomato, and black behind the player.
-- **Layout:** title, one line, then two words, Videos and Shorts, underlined in tomato when
-  current (not pills). Shelves: heading on the left, one plain link and two round buttons on the
+- **Layout:** title with Videos and Shorts beside it as a small two-part switch (bordered,
+  square-shouldered like the search field, the current one filled in ink; since 2026-12-12, when
+  Kyle found the old underlined words "a bit odd" because they copied the menu above), then one
+  line. Shelves: heading on the left, one plain link and two round buttons on the
   right (the buttons only where a row overflows, and never on a phone, which swipes). Cards are a
   thumbnail, the title in two lines and "Cook, Nov 30" (a comma, like the recipe rows, no dot).
   Shorts are tall cards. The player is a dialog: the video, its title, the cook, "Watch on

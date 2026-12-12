@@ -88,13 +88,15 @@ const slotted = SLOTS.map((k) => (k === 'shorts' ? null : fill[k].shift()));
       })();
     </script>
     <header>
-      <h1>Watch</h1>
+      <div class="w-title">
+        <h1>Watch</h1>
+        <nav class="watch-tabs" aria-label="What to watch">
+          <a href="/watch/" aria-current="page">Videos</a>
+          <a href="/watch/shorts/" data-watch-tab="shorts">Shorts</a>
+        </nav>
+      </div>
       <p class="lede">{roundDown(totals.videos)} cooking videos and {roundDown(totals.shorts)} Shorts from {totals.cooks} independent cooks on Recipe Aha. Food and cooking only, and every view counts for the cook.</p>
       <WatchSearch />
-      <nav class="watch-tabs" aria-label="What to watch">
-        <a href="/watch/" aria-current="page">Videos</a>
-        <a href="/watch/shorts/" data-watch-tab="shorts">Shorts</a>
-      </nav>
     </header>
 
     <section id="w-results" class="w-results" aria-labelledby="w-results-h" data-from="watch_search" data-shelf="search" data-amp-mask data-amp-mask-attributes="aria-label,title,href" hidden>

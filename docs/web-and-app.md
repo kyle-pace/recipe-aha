@@ -74,6 +74,13 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
+### 2026-12-12: Videos and Shorts is a small switch by Watch's heading
+
+- **Decision (Kyle, 2026-12-12):** the Shorts tab on the Watch page was "a bit odd": a second row of underlined words under the search box that looked like a copy of the Browse, Watch, Creators menu above it. He picked a small two-part switch beside the heading.
+- **Web:** `/watch/` and `/watch/shorts/` put Videos and Shorts in a bordered switch next to "Watch" (the current one filled in ink), above the line and the search box. It still links between the two pages and still hides while results are up, where the results' own Videos and Shorts tabs take over.
+- **App:** Watch lives inside Browse (decided 2026-12-06) and isn't built yet; when it is, Videos and Shorts should be a segmented control at the top of the view, the platform's version of the same switch.
+- **How they relate:** *later* (the app has no Watch yet), then *adapted*.
+
 ### 2026-12-09: Junk and split cuisine labels fold into real cuisines
 
 - **Decision (Kyle, 2026-12-08, "clean those up"):** every cuisine page should be a real cuisine. Labels that aren't one ("N/A", "Baked Goodies", "Vegetarian") give no cuisine, and labels that split a cuisine ("Middle East", "Ligure", "Tamilnadu") join it (#57, then a follow-up for what was left).
