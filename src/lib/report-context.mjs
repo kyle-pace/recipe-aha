@@ -1,12 +1,13 @@
-// What a "Report a problem" link carries to /report/: the search or recipe the person was
+// What a "Report a problem" link carries to the contact form (/contact/): the kind to start on
+// and the search or recipe the person was
 // looking at. It rides in sessionStorage (this tab only, gone when it closes), written at the
 // moment of the click, so the words of a search never go into a link's address or an
 // attribute, where analytics could see them (AGENTS.md, "Autocapture never carries typed words").
-// Read once by the report page (src/scripts/report.ts) and then removed.
+// Read once by the report page (src/scripts/contact.ts) and then removed.
 
 export const REPORT_KEY = 'recipe-aha-report';
 
-/** Keep what the report is about. `ctx`: { from, search?, recipe?: {key,name,link,source}, page? } */
+/** Keep what the report is about. `ctx`: { from, kind?, search?, recipe?: {key,name,link,source}, page? } */
 export function rememberReport(ctx, storage = globalThis.sessionStorage) {
   try {
     storage.setItem(REPORT_KEY, JSON.stringify({ ...ctx, at: Date.now() }));

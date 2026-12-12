@@ -548,7 +548,7 @@ function sidesLine(r: Recipe, from: string): string {
 function ingredientsLine(r: Recipe, position: number, from: string): string {
   if (!r.own.length) return '';
   const names = r.own.map((p) => esc(ingName(p)));
-  return `<details class="ings" data-ings="${esc(r.key)}" data-pos="${position}" data-from="${from}"><summary>Ingredients<span class="visually-hidden"> in ${esc(r.name)}</span></summary><p>${andList(names)}, plus pantry basics. Amounts and steps are on ${esc(r.src.name)}.</p><p class="ings-report"><a href="/report/" data-report="${esc(r.key)}" data-report-src="${esc(r.src.name)}">Something wrong with this recipe?</a></p></details>`;
+  return `<details class="ings" data-ings="${esc(r.key)}" data-pos="${position}" data-from="${from}"><summary>Ingredients<span class="visually-hidden"> in ${esc(r.name)}</span></summary><p>${andList(names)}, plus pantry basics. Amounts and steps are on ${esc(r.src.name)}.</p><p class="ings-report"><a href="/contact/" data-report="${esc(r.key)}" data-report-src="${esc(r.src.name)}">Something wrong with this recipe?</a></p></details>`;
 }
 
 /** "Uses ginger and tofu, plus 3 more things" / "Uses ginger, not tofu" */
@@ -1043,16 +1043,18 @@ for (const list of [resultsEl, $('picked')])
     true,
   );
 
-// "Report a problem" (src/pages/report.astro). The links are plain "/report/"; what the report is
-// about (this search, and the recipe when it's a recipe's link) is kept for the report page in
+// "Report a problem" opens the contact form (src/pages/contact.astro) on "A search result isn't
+// right". The links are plain "/contact/"; what it is about (this search, and the recipe when
+// it's a recipe's link) is kept for the form in
 // sessionStorage as it's clicked, so the search's words never go into an address or attribute.
 document.addEventListener('click', (e) => {
-  const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href="/report/"]');
+  const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href="/contact/"]');
   if (!a || !$('page').contains(a)) return;
   const key = a.dataset.report;
   const named = key ? a.closest('li, .picked, #picked')?.querySelector<HTMLAnchorElement>(`a[data-key="${CSS.escape(key)}"]`) : null;
   rememberReport({
     from: key ? 'recipe' : 'results',
+    kind: 'wrong',
     page: '/',
     search: location.search.replace(/^\?/, ''),
     ...(key ? { recipe: { key, name: named?.textContent?.trim() || '', link: named?.href || '', source: a.dataset.reportSrc || '' } } : {}),

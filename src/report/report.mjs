@@ -1,11 +1,12 @@
-// "Report a problem": turning what the form (or the app) sends into a ticket for Jira
-// Customer Service Management. No network code here, so `npm test` can run it
+// The contact form ("Get in touch", /contact/; it began as "Report a problem" at /report/):
+// turning what the form (or the app) sends into a ticket for Jira Customer Service Management. No network code here, so `npm test` can run it
 // (src/report/report.test.mjs). The one file that talks to Jira is src/report/jira.mjs, and
 // the endpoint is src/pages/api/report.ts.
 //
 // What a report may carry, all optional but `kind`:
 //   kind     one of KINDS
 //   note     what the person wrote, up to MAX_NOTE characters
+//   site     for kind "remove": the site or channel to take out (an address or a name)
 //   email    an address to write back to, only when they gave one (EMAIL_ALLOWED)
 //   search   the search they were looking at, as the page's own address parameters
 //   recipe   the recipe key they reported ("woks|/mapo-tofu/"), with its name and link
@@ -13,12 +14,43 @@
 //   app      { version, build, device, os } when it comes from the iPhone or iPad app
 //   website  a form field people never see; anything in it means a bot filled the form
 
+// Kyle (2026-12-12, after the first test): one catch-all form, not only problems. The order is
+// the order of the menu. Each kind files as its own request type in Jira when one by the name in
+// REQUEST_TYPES exists (src/report/jira.mjs), and always carries its label.
 export const KINDS = {
-  wrong: 'A result isn’t what I searched for',
+  feedback: 'Feedback or an idea',
+  wrong: 'A search result isn’t right',
   broken: 'A link, photo or video doesn’t work',
-  missing: 'A recipe or cook is missing',
+  missing: 'A recipe or cook should be here',
+  remove: 'Take my site or channel out',
   other: 'Something else',
 };
+
+// The request type each kind is filed as, by its name in the Recipe Aha! service project. A
+// name Jira doesn't have falls back to "Submit a request or incident", so renaming one there
+// only moves its requests to the general type, never loses them.
+export const REQUEST_TYPES = {
+  feedback: 'Share feedback',
+  wrong: 'Report a search problem',
+  broken: 'Report something broken',
+  missing: 'Suggest a recipe or cook',
+  remove: 'Ask to be removed',
+  other: 'Submit a request or incident',
+};
+
+// A label on every request, so a filter or queue can sort them even before the request types
+// exist.
+export const LABELS = {
+  feedback: 'feedback',
+  wrong: 'search-result',
+  broken: 'broken',
+  missing: 'missing',
+  remove: 'removal',
+  other: 'other',
+};
+
+// Kinds that need words: there is nothing to go on otherwise.
+export const NEEDS_NOTE = new Set(['feedback', 'other']);
 
 // Kyle's call (2026-12-12): whether a report can carry an email so he can answer it from CSM.
 export const EMAIL_ALLOWED = true;
@@ -81,6 +113,7 @@ export function readReport(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return { status: 400, error: 'Send JSON: {"kind": "wrong", "note": "..."}' };
   if (text(body.website)) return { bot: true };
   const kind = line(body.kind, 20);
+  const site = line(body.site, 300);
   if (!Object.hasOwn(KINDS, kind)) return { status: 400, error: `kind must be one of: ${Object.keys(KINDS).join(', ')}` };
   const note = text(body.note, MAX_NOTE);
   const recipe = body.recipe && typeof body.recipe === 'object' ? body.recipe : {};
@@ -88,14 +121,17 @@ export function readReport(body) {
   const report = {
     kind,
     note,
+    site: kind === 'remove' ? site : '',
     email: EMAIL_ALLOWED ? cleanEmail(body.email) : '',
     search: cleanSearch(body.search),
     recipe: { key: line(recipe.key, 300), name: line(recipe.name, 200), link: cleanLink(recipe.link), source: line(recipe.source, 100) },
     page: cleanPage(body.page),
     app: app ? { version: line(app.version, 20), build: line(app.build, 20), device: line(app.device, 60), os: line(app.os, 40) } : null,
   };
-  // "Something else" with nothing said and nothing attached tells Kyle nothing.
-  if (kind === 'other' && !note && !report.recipe.key && !report.search) return { status: 400, error: 'Say what went wrong.' };
+  // Feedback or "something else" with nothing said and nothing attached tells Kyle nothing.
+  if (NEEDS_NOTE.has(kind) && !note && !report.recipe.key && !report.search) return { status: 400, error: 'Write a few words in your message.' };
+  // A removal has to say what to remove.
+  if (kind === 'remove' && !report.site) return { status: 400, error: 'Say which site or channel to take out.' };
   return { report };
 }
 
@@ -121,11 +157,11 @@ export function searchWords(search) {
   return parts.join(', ');
 }
 
-const SHORT = { wrong: 'Wrong result', broken: 'Broken', missing: 'Missing', other: 'Problem' };
+const SHORT = { feedback: 'Feedback', wrong: 'Wrong result', broken: 'Broken', missing: 'Missing', remove: 'Remove', other: 'Message' };
 
 /** The ticket's summary, one line, at most 120 characters. */
 export function summaryFor(r) {
-  const what = r.recipe.name || (r.search && searchWords(r.search)) || r.note.split('\n')[0] || r.page || KINDS[r.kind];
+  const what = r.site || r.recipe.name || (r.search && searchWords(r.search)) || r.note.split('\n')[0] || r.page || KINDS[r.kind];
   const where = r.app ? 'App' : 'Website';
   const s = `${SHORT[r.kind]}: ${line(what, 200)} (${where})`;
   return s.length > 120 ? `${s.slice(0, 117)}…` : s;
@@ -137,6 +173,7 @@ export function summaryFor(r) {
  */
 export function descriptionFor(r, { site = 'https://recipeaha.com', today = new Date().toISOString().slice(0, 10) } = {}) {
   const out = [`Kind: ${KINDS[r.kind]}`, ''];
+  if (r.site) out.push(`Take out: ${r.site}`, 'They asked to be removed: set the source to link-only or take it out of KitchenCatalog within a week (the About page promises it).', '');
   out.push('What they wrote:', r.note ? r.note : '(nothing)', '');
   if (r.recipe.key || r.recipe.name) {
     out.push(`Recipe: ${r.recipe.name || r.recipe.key}`);

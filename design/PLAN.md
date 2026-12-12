@@ -472,9 +472,9 @@ From the December Mobbin comparison and mock tests. Nothing new to look at, only
 - Cuisine pages open with the cuisine's own cooks and their plainly-of-the-cuisine dishes; roundups never lead a page.
 
 
-## Report a problem (2026-12-12)
+## Get in touch (2026-12-12)
 
-For anyone who hits a wrong result, a dead link or a missing recipe and wants it fixed. It's a plain form in the reading column, nothing bold: radio choices for what went wrong, what you were looking at set off by the shelves' tomato rule (with a box to leave it out), a note, an optional email, and the ink "Send report" button. The links to it are words in the places a problem shows up: the count line, a recipe's ingredients, the footer. On sending, the form gives way to "Thanks, it's in".
+For anyone with feedback, a wrong result, a dead link, a missing recipe, or a site of their own to take out. It began as "Report a problem" with radio choices and tight gaps (its spacing used `--space-5`, which kp-design doesn't have); Kyle found it cramped and wanted a menu and a catch-all. Now: a plain form in the reading column, nothing bold, each field with a bold label and a hint under it and generous room between them (`--space-8`): a menu of what it's about, the site to take out (only for a removal), what you were looking at set off by the shelves' tomato rule (with a box to leave it out), a message, an optional email, and the ink "Send" button. The menu is a native select with the field's border and a drawn chevron. The links to it are words in the places they're needed: "Send feedback" in the footer, "Report a problem" on the count line, a recipe's ingredients, and the crawler page. On sending, the form gives way to "Thanks, it's in".
 
 ## The app page (2026-12-12)
 

@@ -75,7 +75,7 @@ const FISH_W = set(
     'whiting haddock pollock flounder herring perch carp mahi yellowtail hamachi saba sanma pike monkfish grouper pompano sablefish branzino dace smelt whitebait shirasu niboshi iriko kamaboko chikuwa narutomaki',
 );
 const DAIRY_W = set(
-  'butter buttermilk ghee cream milk cheese yogurt parmesan mozzarella cheddar feta ricotta mascarpone paneer gruyere brie camembert gorgonzola halloumi burrata provolone pecorino creme custard gelato whey casein kefir leche queso cheesecake buttercream tzatziki',
+  'butter buttermilk ghee cream milk cheese yogurt parmesan mozzarella cheddar feta ricotta mascarpone paneer gruyere brie camembert gorgonzola halloumi burrata provolone pecorino creme custard gelato whey casein kefir leche queso cheesecake buttercream tzatziki boursin emmental emmentaler fontina manchego asiago gouda taleggio stracciatella labneh skyr quark raclette havarti jarlsberg cotija',
 );
 const EGG_W = set('egg mayo mayonnaise meringue omelet omelette frittata quiche custard aioli');
 const OTHER_W = set('honey');
