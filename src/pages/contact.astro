@@ -1,0 +1,111 @@
+---
+// "Get in touch", at /contact/ (Kyle, 2026-12-12). It began that morning as "Report a problem"
+// at /report/ (which now forwards here, astro.config.mjs); after the first test Kyle wanted one
+// roomier catch-all with a menu: feedback, a wrong result, something broken, something
+// missing, a request to be taken out of Recipe Aha, or anything else. The form sends to
+// /api/report (src/pages/api/report.ts), which files it in Kyle's Jira Customer Service
+// Management as the kind's own request type.
+//
+// It opens from "Send feedback" in the footer and the welcome (SITE.feedback), from a recipe's
+// Ingredients and the count line under a search ("Report a problem"), and from the crawler's
+// page (/bot/). Those links are plain "/contact/" (plus "#remove" for a site owner): what the
+// person was looking at rides in sessionStorage, written as they click (rememberReport() in
+// src/lib/report-context.mjs), so typed words never sit in an address or an attribute that
+// analytics could see. The form shows it and lets them leave it out.
+//
+// Not in the sitemap and not indexed: it's a form, not something to land on from a search.
+import LabLayout from 'kp-design/layouts/LabLayout.astro';
+import { SITE } from '../lib/site';
+import SiteHead from '../components/SiteHead.astro';
+import { KINDS, EMAIL_ALLOWED, MAX_NOTE } from '../report/report.mjs';
+import '../styles/theme.css';
+import '../styles/prose.css';
+import '../styles/contact.css';
+---
+
+<LabLayout
+  favicon="/favicon-v5.svg"
+  site={SITE}
+  bar={false}
+  lab={{ name: 'the search', href: '/' }}
+  about="/about/"
+  title="Get in touch with Recipe Aha"
+  description="Send Recipe Aha feedback, report a wrong result or a broken link, suggest a cook, or ask for your site to be taken out."
+  image="/og-about.png"
+  imageAlt="About Recipe Aha."
+  themeColor={{ light: '#fbf5ec', dark: '#1d1714' }}
+>
+  <meta slot="head" name="robots" content="noindex, follow" />
+  <SiteHead />
+  <article class="prose contact" data-page="contact">
+    <h1>Get in touch</h1>
+    <p class="lede">Feedback, a result that’s off, a cook who belongs here, or your own site to take out. It all goes to the one person who runs Recipe Aha, and every message gets read.</p>
+
+    <noscript><p>This form needs JavaScript. You can email <a href="mailto:mail@kylepace.net?subject=Recipe%20Aha">mail@kylepace.net</a> instead.</p></noscript>
+
+    <form id="contact" data-amp-mask data-amp-mask-attributes="aria-label,title,href,value" novalidate hidden>
+      <div class="field">
+        <label for="kind">What’s it about?</label>
+        <select id="kind" name="kind" aria-describedby="kind-hint">
+          {Object.entries(KINDS).map(([id, label]) => <option value={id}>{label}</option>)}
+        </select>
+        <span id="kind-hint" class="hint">Feedback and ideas are as welcome as problems.</span>
+      </div>
+
+      <div id="about-this" class="about-this" hidden>
+        <p id="about-what"></p>
+        <label class="check">
+          <input type="checkbox" id="include" checked />
+          <span>Send this along with your message</span>
+        </label>
+      </div>
+
+      <div id="remove-part" class="field" hidden>
+        <label for="site">Your site or channel</label>
+        <input id="site" name="site" type="text" autocomplete="url" inputmode="url" aria-describedby="site-hint" />
+        <span id="site-hint" class="hint">
+          Its address, like yourcooking.com or a YouTube channel. Your recipes will be gone within a week, and only links to your own site
+          stay. To stop the crawler yourself, see <a href="/bot/">how RecipeAhaBot works</a>.
+        </span>
+      </div>
+
+      <div class="field">
+        <label for="note">Your message <span id="note-opt" class="opt">(optional)</span></label>
+        <textarea id="note" name="note" rows="6" maxlength={MAX_NOTE} aria-describedby="note-hint"></textarea>
+        <span id="note-hint" class="hint">What you liked, what you’d change, or what you expected to see.</span>
+      </div>
+
+      {
+        EMAIL_ALLOWED && (
+          <div class="field">
+            <label for="email">Your email <span class="opt">(optional)</span></label>
+            <input id="email" name="email" type="email" autocomplete="email" inputmode="email" aria-describedby="email-hint" />
+            <span id="email-hint" class="hint">Only if you’d like a reply. It’s used for nothing else.</span>
+          </div>
+        )
+      }
+
+      <p class="trap" aria-hidden="true">
+        <label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label>
+      </p>
+
+      <div class="send">
+        <button type="submit" class="add-button">Send</button>
+        <p id="contact-status" class="status" role="status" aria-live="polite"></p>
+      </div>
+      <p class="fine">
+        What you send, and anything shown above it, goes to Recipe Aha’s support desk in Atlassian’s Jira. <a href="/privacy/#reports">How messages are handled</a>.
+      </p>
+    </form>
+
+    <section id="contact-done" hidden tabindex="-1" aria-labelledby="done-h">
+      <h2 id="done-h">Thanks, it’s in</h2>
+      <p id="done-line">Your message was sent. Every one gets read.</p>
+      <p><a href="/">Back to the search</a></p>
+    </section>
+  </article>
+</LabLayout>
+
+<script>
+  import '../scripts/contact.ts';
+</script>

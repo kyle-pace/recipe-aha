@@ -41,12 +41,12 @@ export const SITE = {
     { href: '/?saved=1', label: 'Saved' },
     { href: '/about/', label: 'About' },
     { href: '/privacy/', label: 'Privacy' },
-    // "Report a problem" (2026-12-12): files a request in Kyle's Jira CSM (src/pages/report.astro).
-    { href: '/report/', label: 'Report a problem' },
   ],
   accessibilityHref: 'https://kylepace.dev/accessibility/',
   // "Send feedback" in the welcome dialog and first in every page's footer (Kyle,
-  // 2026-11-23). Clicks send "Opened Feedback Link" (opened_from: welcome or footer).
-  feedback: 'mailto:mail@kylepace.net?subject=Recipe%20Aha%20feedback',
+  // 2026-11-23). Clicks send "Opened Feedback Link" (opened_from: welcome or footer). Since
+  // 2026-12-12 it opens the contact form, which files the message in Kyle's Jira CSM and also
+  // takes problem reports and removal requests (src/pages/contact.astro); it was an email.
+  feedback: '/contact/',
 };
 

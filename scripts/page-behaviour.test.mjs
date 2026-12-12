@@ -517,12 +517,13 @@ check('usability pass: ideas before load, one sides line, ingredients in place, 
   assert.equal(await ings.locator('p').first().isVisible(), false);
   await ings.locator('summary').click();
   assert.match(await ings.locator('p').first().textContent(), /plus pantry basics\. Amounts and steps are on /);
-  // "Something wrong with this recipe?" opens the report form with the recipe and the search,
-  // carried in sessionStorage: the link itself is a bare /report/.
+  // "Something wrong with this recipe?" opens the contact form on a wrong result, with the
+  // recipe and the search carried in sessionStorage: the link itself is a bare /contact/.
   const reportLink = ings.locator('.ings-report a');
-  assert.equal(await reportLink.getAttribute('href'), '/report/');
+  assert.equal(await reportLink.getAttribute('href'), '/contact/');
   await reportLink.click();
-  await p.waitForSelector('#report:not([hidden])');
+  await p.waitForSelector('#contact:not([hidden])');
+  assert.equal(await p.locator('#kind').inputValue(), 'wrong');
   assert.match(await p.locator('#about-what').textContent(), /in your search “chicken”\.$/);
 
   await p.goto(origin + '/?with=tofu,ginger');
