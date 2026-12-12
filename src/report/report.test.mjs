@@ -50,7 +50,7 @@ test('the summary names what was wrong and where, in one short line', () => {
   const recipe = readReport({ kind: 'wrong', recipe: { name: 'Apple Dumplings' }, search: 'q=dumplings' }).report;
   assert.equal(summaryFor(recipe), 'Wrong result: Apple Dumplings (Website)');
   const search = readReport({ kind: 'missing', search: 'q=mapo+tofu&cuisine=Chinese', app: { version: '1.2' } }).report;
-  assert.equal(summaryFor(search), 'Missing: “mapo tofu”, cuisine Chinese (App)');
+  assert.equal(summaryFor(search), 'Suggestion: “mapo tofu”, cuisine Chinese (App)');
   const long = readReport({ kind: 'other', note: 'word '.repeat(100) }).report;
   assert.ok(summaryFor(long).length <= 120);
   assert.ok(!summaryFor(long).includes('\n'));
@@ -149,7 +149,7 @@ test('every kind has a request type and a label, and feedback and removals need 
   assert.equal(readReport({ kind: 'remove', note: 'please' }).status, 400, 'a removal must say what to remove');
   const gone = readReport({ kind: 'remove', site: ' https://mycooking.example/ ' }).report;
   assert.equal(gone.site, 'https://mycooking.example/');
-  assert.equal(summaryFor(gone), 'Remove: https://mycooking.example/ (Website)');
+  assert.equal(summaryFor(gone), 'Removal request: https://mycooking.example/ (Website)');
   assert.match(descriptionFor(gone, { today: '2026-12-12' }), /Take out: https:\/\/mycooking\.example\//);
   assert.equal(readReport({ kind: 'feedback', note: 'x', site: 'nope' }).report.site, '', 'only a removal carries a site');
 });

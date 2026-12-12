@@ -48,7 +48,7 @@ if (hasCtx) {
 const HINTS: Record<string, string> = {
   feedback: 'What you liked, what you’d change, or what you expected to see.',
   wrong: 'What you searched for and what you expected instead.',
-  broken: 'Which link, photo or video, and what happened.',
+  broken: 'What happened, where, and what you expected instead.',
   missing: 'The recipe, cook or site, with a link if you have one.',
   remove: 'Anything we should know, such as other addresses you use.',
   other: 'Whatever’s on your mind.',

@@ -14,15 +14,16 @@
 //   app      { version, build, device, os } when it comes from the iPhone or iPad app
 //   website  a form field people never see; anything in it means a bot filled the form
 
-// Kyle (2026-12-12, after the first test): one catch-all form, not only problems. The order is
+// Kyle (2026-12-12, after the first test): one catch-all form, not only problems; later that day,
+// a plain bug option and choices in the person's own words ("Request to remove my site"). The order is
 // the order of the menu. Each kind files as its own request type in Jira when one by the name in
 // REQUEST_TYPES exists (src/report/jira.mjs), and always carries its label.
 export const KINDS = {
-  feedback: 'Feedback or an idea',
-  wrong: 'A search result isn’t right',
-  broken: 'A link, photo or video doesn’t work',
-  missing: 'A recipe or cook should be here',
-  remove: 'Take my site or channel out',
+  feedback: 'Share feedback or an idea',
+  broken: 'Report a bug or something not working',
+  wrong: 'Report a search result that’s wrong',
+  missing: 'Suggest a recipe or cook',
+  remove: 'Request to remove my site or channel',
   other: 'Something else',
 };
 
@@ -157,7 +158,7 @@ export function searchWords(search) {
   return parts.join(', ');
 }
 
-const SHORT = { feedback: 'Feedback', wrong: 'Wrong result', broken: 'Broken', missing: 'Missing', remove: 'Remove', other: 'Message' };
+const SHORT = { feedback: 'Feedback', wrong: 'Wrong result', broken: 'Bug', missing: 'Suggestion', remove: 'Removal request', other: 'Message' };
 
 /** The ticket's summary, one line, at most 120 characters. */
 export function summaryFor(r) {
