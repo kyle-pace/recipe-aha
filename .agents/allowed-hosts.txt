@@ -209,3 +209,7 @@ www.quick-german-recipes.com
 scottishscran.com
 www.the-pasta-project.com
 www.vienna-sunday.kitchen
+
+# Jira Customer Service Management, called by the Worker only (never a page): "Report a problem"
+# files each report as a request in the Support project. Asked for by Kyle, 2026-12-12.
+kylepace.atlassian.net
