@@ -1,5 +1,5 @@
 // Builds the search index: public/index.json, and the same index packed smaller for the
-// page (src/lib/index-format.mjs): public/i/recipes.<hash>.json and public/i/videos.<hash>.json,
+// page (src/lib/index-format.mjs): public/i/recipes.<hash>.json, photos.<hash>.json and videos.<hash>.json,
 // named after what's in them so browsers can keep them for good, with their names in
 // public/index-files.json for the page (src/pages/index.astro) to point at.
 // Reads what the crawler kept (data/<id>.json) and matches every ingredient line to a
@@ -25,6 +25,8 @@ import { cuisineOf, parentsAmong } from './cuisine.mjs';
 import { ALL, GROUPS, VEGETARIAN, itemFlags, lineFlags, nameFlags, titleFlags } from './diet.mjs';
 import { isNotRecipe } from './not-recipes.mjs';
 import { pack } from '../src/lib/index-format.mjs';
+import { buildQuickParallel } from './quick-results.mjs';
+import { newKeywords } from './keywords.mjs';
 import { floorProblems } from './index-floor.mjs';
 import { KINDS, supportKind } from './support.mjs';
 import { dishPhrases } from './phrases.mjs';
@@ -179,7 +181,7 @@ for (const s of sources.recipes) {
     // Which part of a meal it is (scripts/course.mjs), and the day the crawler first found it.
     const course = courseOf(decode(r.k || ''), name);
     // Position 12, the flags, is left off when there are none.
-    const row = [srcIdx, name, url, minutes(r.t), cuisine, pos, own, img, kw.join(' · '), popularity[`${s.id}:${url}`] || 0, course, r.a || ''];
+    const row = [srcIdx, name, url, minutes(r.t), cuisine, pos, own, img, newKeywords(name, kw.join(' · ')), popularity[`${s.id}:${url}`] || 0, course, r.a || ''];
     if (flags) row.push(flags);
     // The day the site says it was published, for "New this week" (scripts/fresh.mjs). Kept
     // beside the row, not in it: the index doesn't carry it.
@@ -387,7 +389,7 @@ const index = {
 mkdirSync(dirname(out), { recursive: true });
 const json = JSON.stringify(index);
 
-// The page's copy: the same index in two smaller files named after their contents, and the
+// The page's copy: the same index in three smaller files named after their contents, and the
 // few things that change daily (index-files.json), which the home page carries itself.
 const packed = pack(index);
 const pageDir = join(dirname(out), 'i');
@@ -395,12 +397,31 @@ rmSync(pageDir, { recursive: true, force: true });
 mkdirSync(pageDir);
 const files = { ...packed.extra };
 const sizes = [];
-for (const kind of ['recipes', 'videos']) {
+for (const kind of ['recipes', 'photos', 'videos']) {
   const text = JSON.stringify(packed[kind]);
   const name = `${kind}.${createHash('sha256').update(text).digest('hex').slice(0, 12)}.json`;
   writeFileSync(join(pageDir, name), text);
   files[kind] = `/i/${name}`;
   sizes.push(`${kind} ${Math.round(text.length / 1024)} KB (${Math.round(brotliCompressSync(text, { params: { [zlib.BROTLI_PARAM_QUALITY]: 5 } }).length / 1024)} KB compressed)`);
+}
+// Ready-made first results for common search links (scripts/quick-results.mjs): one small
+// file per address in a folder named after them all, and a shared file with everything
+// but the recipes. Each is checked against the full search before it's written.
+{
+  const started = Date.now();
+  const quick = await buildQuickParallel(index);
+  const names = Object.keys(quick.files).sort();
+  const texts = names.map((n) => JSON.stringify(quick.files[n]));
+  const folder = createHash('sha256').update(names.join('\n')).update(texts.join('\n')).digest('hex').slice(0, 12);
+  mkdirSync(join(pageDir, 'q', folder), { recursive: true });
+  names.forEach((n, k) => writeFileSync(join(pageDir, 'q', folder, n), texts[k]));
+  const baseText = JSON.stringify(quick.base);
+  const baseName = `base.${createHash('sha256').update(baseText).digest('hex').slice(0, 12)}.json`;
+  writeFileSync(join(pageDir, baseName), baseText);
+  files.base = `/i/${baseName}`;
+  files.quick = `/i/q/${folder}/`;
+  const left = Object.entries(quick.skipped).map(([why, keys]) => `${keys.length} ${why}`).join(', ');
+  sizes.push(`first results for ${names.length} links in ${((Date.now() - started) / 1000).toFixed(0)} s${left ? ` (left out: ${left})` : ''}`);
 }
 writeFileSync(join(dirname(out), 'index-files.json'), JSON.stringify(files));
 

@@ -37,7 +37,7 @@ import { TRY, TRY_MIN, TRY_SHOWN } from '../lib/try-dishes.mjs';
 import { snapTime, timeWords, underBox, cleanQ, completions, coverLabel, dishName, filtersLabel, goesToAsk, ignoredSentence, linkOnlyTyped, narrowFacets, setFilters, showLabel, soleQuery, sortHits, tagOrder, titleFor } from '../lib/page-state.mjs';
 import { KEEP, dropFrom, keysFromHash, listHash, putFirst, readList, recentKey, rememberOpened, rememberSearch, searchLabel } from '../lib/kept.mjs';
 import { relatedDishes } from '../lib/related.mjs';
-import { loadIndex } from './index-load.ts';
+import { loadIndex, loadQuick, type Quick } from './index-load.ts';
 import { openVideo } from './player';
 
 type Source = { id: string; name: string; site: string; host: string; count: number };
@@ -169,32 +169,104 @@ const creatorOfChannel = (k: number) => data.videos.sources[k].site || data.vide
 // ---------------------------------------------------------------------------------------
 // Loading
 
+/**
+ * Takes in an index got ready to search: the page's lists and maps all come from it. Run
+ * once for the ready-made first results (when there are some, see preview()) and again for
+ * the whole index, so each starts from empty.
+ */
+function adopt(index: Index, got: Ready, sides?: Record<string, number>) {
+  data = index;
+  ready = got;
+  // The groups you can leave out ("dairy") sit after the real ingredients from here on.
+  data.ing = ready.ing as Ing[];
+  recipes = ready.recipes;
+  creators = ready.creators;
+  creatorById.clear();
+  for (const c of creators) creatorById.set(c.id, c);
+  ingNames = ready.ingNames;
+  ingRecipes = ready.ingUsed;
+  ingById.clear();
+  data.ing.forEach((g, p) => ingById.set(g[0], p));
+  sideCount.clear();
+  if (sides) for (const [c, n] of Object.entries(sides)) sideCount.set(c, n);
+  else for (const r of recipes) if (r.course === 'side' && r.cuisine) sideCount.set(r.cuisine, (sideCount.get(r.cuisine) || 0) + 1);
+  keyIndex.clear();
+  recipes.forEach((r) => keyIndex.set(r.key, r.i));
+}
+
+/**
+ * The first page of results from the build's ready-made file for this address (see
+ * src/lib/quick.mjs), drawn while the whole index is still on its way. It runs the page's
+ * own search and draw on just those recipes, then puts everything back as it was before
+ * loading, so nothing else on the page (typing, filters, Save) acts on two dozen recipes
+ * as if they were the index; those wait for the index as they always did. Gives back the
+ * recipes it drew, whose photos the full index then reuses so they don't blink. Null when
+ * the file's recipes don't come out of the search in its order (never, if the build's
+ * check holds): then nothing is drawn.
+ */
+function preview(q: Quick): Recipe[] | null {
+  adopt(q.index as Index, q.ready, q.sides);
+  readUrl();
+  const sentence = soleQuery(location.search);
+  if (sentence) takeIn(understand(sentence));
+  const hits = search();
+  let drew: Recipe[] | null = null;
+  if (hits.length === Math.min(q.total, PAGE) && hits.every((h, n) => h.r.i === n)) {
+    // The videos come with the whole index; the Videos tab says nothing until then, as it would.
+    videosPending = true;
+    render();
+    renders++; // "Related" is worked out from the whole index, after it arrives
+    const n = $('status').querySelector('strong');
+    if (n) n.textContent = q.total.toLocaleString();
+    $('tab-recipes-n').textContent = q.total.toLocaleString();
+    moreBtn.hidden = true;
+    $('narrow').hidden = true;
+    app.dataset.preview = '';
+    // The ready-made page is the page's own search: the server's early answer (earlySearch)
+    // is no longer wanted, whether it came first or is still on its way.
+    earlySeq++;
+    delete resultsEl.dataset.provisional;
+    drew = recipes;
+  }
+  data = undefined as unknown as Index;
+  ready = undefined;
+  recipes = [];
+  creators = [];
+  lastHits = [];
+  return drew;
+}
+
 async function load() {
   let loaded: Awaited<ReturnType<typeof loadIndex>>;
   // A Discover shelf's keys come alongside the recipes, not after them.
   const shelvesLoading = loadShelves();
+  const whole = loadIndex();
+  // A link people often arrive on (a dish, a cuisine, a creator) shows its first page of
+  // results from a small ready-made file, if that comes in before the whole index. Only on
+  // arriving: Back and reload carry how far down "Show more" went.
+  let drawn: Recipe[] | null = null;
+  if (history.state == null) {
+    const quick = loadQuick(location.search);
+    const first = await Promise.race([quick, whole.then(() => null, () => null)]);
+    if (first && !submitWaiting && !typedEarly) drawn = preview(first);
+  }
   try {
-    loaded = await loadIndex();
+    loaded = await whole;
   } catch {
     app.dataset.state = 'failed';
     statusEl.textContent = 'The recipes didn’t load. Refresh the page to try again.';
     return;
   }
-  data = loaded.index as Index;
-  ready = loaded.ready;
+  adopt(loaded.index as Index, loaded.ready);
+  delete app.dataset.preview;
   videosPending = !!loaded.videos;
-  // The groups you can leave out ("dairy") sit after the real ingredients from here on.
-  data.ing = ready.ing as Ing[];
-  recipes = ready.recipes;
-  creators = ready.creators;
-  for (const c of creators) creatorById.set(c.id, c);
-  ingNames = ready.ingNames;
-  ingRecipes = ready.ingUsed;
-  data.ing.forEach((g, p) => ingById.set(g[0], p));
-  for (const r of recipes) if (r.course === 'side' && r.cuisine) sideCount.set(r.cuisine, (sideCount.get(r.cuisine) || 0) + 1);
-  recipes.forEach((r) => keyIndex.set(r.key, r.i));
+  photosPending = !!loaded.photos;
+  // Photos the first page already showed stay put, even before the photos file is in.
+  for (const r of drawn || []) {
+    const got = recipes[keyIndex.get(r.key) ?? -1];
+    if (got && r.img && !got.img) got.img = r.img;
+  }
   buildFilters();
-  buildStart();
   await shelvesLoading;
   readUrl();
   // A link that is only words (/?q=quick+vegetarian+dinner, what the site's SearchAction
@@ -223,6 +295,8 @@ async function load() {
     render();
     restoreScroll();
   }
+  // On a slow link the photos come after the first results, into the places held for them.
+  loaded.photos?.().then(photosLanded);
   // The videos come second, so recipe search doesn't wait for them.
   loaded
     .videos?.()
@@ -232,6 +306,8 @@ async function load() {
       // for videos says so instead of "none match".
       videosMissing = got === false;
       videosLanded();
+      // The home page's ideas for later (Start over, nothing found), when a search link didn't need them first.
+      afterPaint(ensureStart);
       // Last of all, and only when the browser has nothing else to do: Explore's links
       const idle = (window as any).requestIdleCallback as ((f: () => void) => void) | undefined;
       idle ? idle(loadLinks) : setTimeout(loadLinks, 1500);
@@ -487,13 +563,39 @@ function usesLine(h: Hit, terms: unknown[] = []): string {
   return `<p class="uses">Uses ${used}${not.length && n > 1 ? ` (not ${orList(not)})` : ''}${plus}</p>`;
 }
 
+const photoTag = (img: string) =>
+  `<img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="480" height="360">`;
+
+/**
+ * The photos file is in (on a slow link the results are drawn before it): each row that held
+ * a place for its photo gets it, in place, so nothing moves and nothing is drawn again. A
+ * recipe whose photo still isn't known (the file couldn't be had) gets the empty plate.
+ */
+/** The photos file is still on its way (on a slow link the first results come before it). */
+let photosPending = false;
+
+function photosLanded() {
+  photosPending = false;
+  const waiting = app.querySelectorAll<HTMLElement>('.photo-wait');
+  if (!waiting.length) return;
+  const byKey = new Map(ready!.recipes.map((r) => [r.key, r]));
+  for (const el of waiting) {
+    const key = el.closest('.row')?.querySelector<HTMLElement>('[data-key]')?.dataset.key;
+    const img = (key && byKey.get(key)?.img) || '';
+    if (img) el.outerHTML = photoTag(img);
+    else el.className = 'no-photo';
+  }
+}
+
 // Result names aren't highlighted: every result matches, so marking the words again is
 // noise. Suggestions still highlight, since there it shows what you've typed so far.
 function row(h: Hit, position: number, terms: unknown[], from = 'results', support = '', level = 3): string {
   const { r } = h;
   const photo = r.img
-    ? `<img src="${esc(r.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="480" height="360">`
-    : `<span class="no-photo" aria-hidden="true"></span>`;
+    ? photoTag(r.img)
+    : r.hasPhoto && photosPending
+      ? `<span class="photo-wait" aria-hidden="true"></span>` // the photos file is still on its way: photosLanded()
+      : `<span class="no-photo" aria-hidden="true"></span>`;
   // The name comes first in the page so screen readers hear it first; CSS puts the photo on the left.
   return `<article class="row">
     <div class="text">
@@ -531,6 +633,7 @@ function render() {
   renderKeptLine();
 
   if (blank) {
+    ensureStart();
     resultsEl.innerHTML = '';
     moreBtn.hidden = true;
     // A note belongs to the search it was for; back home, it goes with the results.
@@ -644,7 +747,10 @@ function render() {
   spoken = notice = '';
   renderNote();
   renderNarrow(hits, loose);
-  renderRelated(hits, q);
+  // Below the results, and slow to work out the first time (it learns the index's dishes):
+  // drawn once the results are on screen, so a search link shows its recipes sooner.
+  const drawn = ++renders;
+  afterPaint(() => drawn === renders && renderRelated(hits, q));
   if (!hits.length && !videos.length && state.show !== 'videos') renderEmpty();
   // With recipes, the videos are a row among them (videoRow, above). Without (the Videos tab,
   // or a YouTube-only creator like Kenji), they are the list, a page at a time.
@@ -773,6 +879,7 @@ function linkOnlyLine(): string {
  * site Recipe Aha only links to (Serious Eats) is named when it was typed.
  */
 function renderEmpty() {
+  ensureStart();
   const fixes: { label: string; n: number; apply: () => void }[] = [];
   const countFor = countWith;
   // Only what's saved (or on a shared list) was searched: offer everything.
@@ -1082,6 +1189,12 @@ function renderNote() {
  * count, from the results themselves. Each is a filter the row above also has; this just
  * says which ones would do something here. Not shown when the list is short or loose.
  */
+/** How many of a search's results a vegetarian diet keeps: the same answer as searching again with it, without the search. */
+function vegetarianIn(hits: Hit[]) {
+  const keeps = core.keepsDiet(ready!, 'vegetarian');
+  return hits.filter((h) => keeps(h.r)).length;
+}
+
 function renderNarrow(hits: Hit[], loose: boolean) {
   const el = $('narrow');
   const facets =
@@ -1089,7 +1202,8 @@ function renderNarrow(hits: Hit[], loose: boolean) {
       ? []
       : narrowFacets(hits.map((h) => h.r), {
           set: state,
-          vegetarian: state.diet || hits.length < 6 ? 0 : countWith({ diet: 'vegetarian' }),
+          // From the results themselves: the same search with a vegetarian diet keeps exactly these.
+          vegetarian: state.diet || hits.length < 6 ? 0 : vegetarianIn(hits),
         });
   el.hidden = !facets.length;
   if (!facets.length) return;
@@ -1493,6 +1607,19 @@ function renderFilterButtons() {
 
 /** Keeps the comma or period after a word button on the button's line. */
 const keepPunct = (html: string) => html.replace(/(<button[^>]*>[^<]*<\/button>[,.])/g, '<span class="keep">$1</span>');
+
+/** Draws the home page's ideas the first time they're needed (see buildStart). */
+let startBuilt = false;
+function ensureStart() {
+  if (startBuilt || !data) return;
+  startBuilt = true;
+  buildStart();
+}
+
+/** Every render() so far, so a part drawn after the paint is dropped when a newer render came first. */
+let renders = 0;
+/** Runs `f` once the browser has painted what's on the page now. */
+const afterPaint = (f: () => void) => requestAnimationFrame(() => setTimeout(f));
 
 function buildStart() {
   // Every line is a fresh draw on each visit: four dishes, five of the 18 most-used
@@ -2003,6 +2130,8 @@ function earlySearch(text: string) {
 const webLink = (u: unknown) => typeof u === 'string' && /^https?:\/\//i.test(u);
 
 function drawEarly(a: EarlyAnswer) {
+  // A ready-made first page (preview) is already up, and it's the better answer.
+  if ('preview' in app.dataset) return;
   const list = (Array.isArray(a.recipes) ? a.recipes : []).filter((r) => r && typeof r.name === 'string' && webLink(r.url));
   const total = Math.max(Number(a.total) || 0, list.length);
   // Nothing found: the page's own answer (with its ideas for what to try) is worth the wait.
@@ -2370,6 +2499,9 @@ $('box').addEventListener('click', (e) => {
 app.addEventListener('click', (e) => {
   const el = (e.target as HTMLElement).closest<HTMLElement>('button, a');
   if (!el) return;
+  // The ready-made first page (preview()): its links open and are counted as usual, and its
+  // buttons (Save, sides) wait for the whole index, which is a moment behind.
+  if (!ready && 'preview' in app.dataset && el.tagName === 'BUTTON') return;
   // An idea picked under "nothing found" replaces the search that found nothing.
   if ((el.dataset.add || el.dataset.creator || el.dataset.try) && ready && !$('empty').hidden) clearAll();
   // A filter taken off from the line under "Filters" on a narrow screen.

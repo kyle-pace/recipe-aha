@@ -4,27 +4,29 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { addVideos, prepare, prepareSteps, queryWords, search, searchVideos, understand } from './search-core.mjs';
-import { pack, sameLists, slug, unpack, unpackVideos, videoRowsFor } from './index-format.mjs';
+import { addPhotos, addVideos, prepare, prepareSteps, queryWords, search, searchVideos, understand } from './search-core.mjs';
+import { hasPhoto, pack, photosOf, sameLists, slug, unpack, unpackVideos, videoRowsFor } from './index-format.mjs';
 import { realIndex } from './test-index.mjs';
 
 const index = realIndex();
 // As the browser gets them: through JSON, so nothing rides along that a file wouldn't carry.
 const wire = (x) => JSON.parse(JSON.stringify(x));
 const packed = pack(index);
-const files = { recipes: wire(packed.recipes), videos: wire(packed.videos), extra: wire(packed.extra) };
+const files = { recipes: wire(packed.recipes), photos: wire(packed.photos), videos: wire(packed.videos), extra: wire(packed.extra) };
 
 const old = prepare(index);
 // The page's way (src/scripts/index-load.ts): recipes first, got ready a thousand at a time
-// with a pause between, and the videos when they land.
+// with a pause between, then the photos, and the videos when they land.
 let pauses = 0;
 const page = (() => {
   const steps = prepareSteps(unpack(files.recipes, files.extra), 1000);
   let step = steps.next();
   for (; !step.done; step = steps.next()) pauses++;
+  addPhotos(step.value, photosOf(files.recipes, files.photos), hasPhoto(files.recipes));
   return step.value;
 })();
 const early = prepare(unpack(files.recipes, files.extra)); // stays without videos
+addPhotos(early, photosOf(files.recipes, files.photos), hasPhoto(files.recipes));
 addVideos(page, unpackVideos(files.videos, page.index.ing));
 
 const blank = () => ({ q: '', with: [], without: [], notWords: [], sites: new Set(), time: 0, cuisine: '', course: '', fresh: false, diet: '', exact: false, show: '' });
@@ -63,8 +65,25 @@ test('the ranking fixture’s searches were found in its file', () => {
   assert.ok(DISHES.length >= 20 && DISHES.includes('mapo tofu') && DISHES.includes('chili'), DISHES.join(', '));
 });
 
-test('unpacked, the page’s two files are public/index.json again, to the last field', () => {
-  assert.deepStrictEqual(unpack(files.recipes, files.extra, files.videos), index);
+test('unpacked, the page’s three files are public/index.json again, to the last field', () => {
+  assert.deepStrictEqual(unpack(files.recipes, files.extra, files.videos, files.photos), index);
+});
+
+test('photos added after getting ready are the photos the index has', () => {
+  const img = photosOf(files.recipes, files.photos);
+  index.recipes.forEach((r, i) => assert.equal(img[i], r[7], r[1]));
+  assert.deepStrictEqual(page.index.recipes.map((r) => r[7]), index.recipes.map((r) => r[7]));
+});
+
+test('without the photos file, results come in the same order, with no photos', () => {
+  const bare = prepare(unpack(files.recipes, files.extra));
+  addPhotos(bare, photosOf(files.recipes, null), hasPhoto(files.recipes));
+  for (const q of ['mapo tofu', 'chicken', 'pie']) {
+    const a = search(bare, { ...blank(), q }).map((h) => h.r.key);
+    const b = search(old, { ...blank(), q }).map((h) => h.r.key);
+    assert.deepStrictEqual(a, b, q);
+  }
+  assert.ok(bare.recipes.every((r) => r.img === ''));
 });
 
 test('getting it ready from the two files gives the same words to fix typos with', () => {
@@ -181,7 +200,9 @@ const small = () => ({
 test('links, photos and ingredient lists survive packing in the awkward cases', () => {
   const index = small();
   const p = wire(pack(index));
-  assert.deepStrictEqual(unpack(p.recipes, p.extra, p.videos), index);
+  assert.deepStrictEqual(unpack(p.recipes, p.extra, p.videos, p.photos), index);
+  assert.equal(p.recipes.r.h, '110101');
+  assert.deepStrictEqual(p.photos.starts, ['https://a.example/img', 'https://b.example/p.jp']);
   assert.deepStrictEqual(p.recipes.r.u, ['/crème/*/', '/recipes/*', '/two-porks-2/', '/*/\t', '/a*b/*\t', '/*']);
   assert.deepStrictEqual(p.extra, { built: '2026-11-17', opens: [[1, 7], [5, 2]] });
   // Without the videos file, the channels and their counts are still there.

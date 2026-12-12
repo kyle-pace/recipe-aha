@@ -4,19 +4,25 @@
 html,body{margin:0}
 body{position:relative;width:1200px;height:630px;background:#1d1714;color:#f1e6df;font-family:A;overflow:hidden;box-sizing:border-box;padding:96px 104px 0}
 .site{font-size:30px;font-weight:700;color:#f2593c;margin:0}
-h1{font-size:88px;letter-spacing:-0.03em;line-height:1.02;margin:28px 0 0;max-width:680px}
-p.line{font-size:34px;color:#b8a49b;margin:28px 0 0;max-width:600px;line-height:1.35}
-/* Share card for recipeaha.com/explore/ (public/explore/share.png). Render at 1200x630
-   (share-card skill), dark values from src/styles/theme.css. The globe is the page's one
-   bold thing, drawn as a plate-colored outline with tomato meridians. */
-svg{position:absolute;right:80px;top:135px}
+h1{font-size:84px;letter-spacing:-0.03em;line-height:1.04;margin:28px 0 0;max-width:620px}
+p.line{font-size:32px;color:#b8a49b;margin:28px 0 0;max-width:560px;line-height:1.35}
+/* Share card for recipeaha.com/explore/, the Browse page (public/explore/share-browse.png).
+   Render at 1200x630 (share-card skill), dark values from src/styles/theme.css. The page's
+   one bold thing is the tomato edge under each shelf, so the card draws three shelves of
+   plain recipe cards on tomato rules, running off the right edge like the shelves do.
+   Until 2026-12-10 this card drew the globe, which moved to the cooking reference. */
+.shelves{position:absolute;left:760px;top:120px;display:grid;gap:44px}
+.shelf{display:flex;gap:18px;padding-bottom:14px;border-bottom:8px solid #f2593c;width:520px}
+.card{flex:none;width:118px;height:84px;background:#3a2f2a;border:3px solid #7d6a61}
+.card.play{background:#2b221e;position:relative}
+.card.play::after{content:"";position:absolute;left:46px;top:24px;border-left:28px solid #f1e6df;border-top:17px solid transparent;border-bottom:17px solid transparent}
 </style></head><body>
 <p class="site">recipeaha.com/explore</p>
-<h1>Explore the world&rsquo;s cuisines</h1>
-<p class="line">A globe of cuisines, their dishes and ingredients, and this week&rsquo;s recipes.</p>
-<svg width="360" height="360" viewBox="0 0 440 440" fill="none" stroke-width="6">
-<g stroke="#7d6a61"><ellipse cx="220" cy="220" rx="212" ry="78"/><ellipse cx="220" cy="220" rx="212" ry="158"/><path d="M8 220h424"/></g>
-<g stroke="#f2593c"><ellipse cx="220" cy="220" rx="78" ry="212"/><ellipse cx="220" cy="220" rx="158" ry="212"/><path d="M220 8v424"/></g>
-<circle cx="220" cy="220" r="212" stroke="#f1e6df" stroke-width="8"/>
-</svg>
+<h1>Browse this week&rsquo;s recipes</h1>
+<p class="line">Shelves of recipes and videos from independent cooks, then every cuisine, ingredient and course.</p>
+<div class="shelves" aria-hidden="true">
+  <div class="shelf"><div class="card"></div><div class="card"></div><div class="card"></div><div class="card"></div></div>
+  <div class="shelf"><div class="card play"></div><div class="card play"></div><div class="card play"></div><div class="card play"></div></div>
+  <div class="shelf"><div class="card"></div><div class="card"></div><div class="card"></div><div class="card"></div></div>
+</div>
 </body></html>

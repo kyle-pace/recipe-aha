@@ -81,9 +81,17 @@ export const fold = (text) => {
   const s = String(text ?? '').toLowerCase();
   return (PLAIN.test(s) ? s : s.normalize('NFD').replace(/[̀-ͯ]/g, '')).replace(/[’'`]/g, '');
 };
+// The same words come up again and again (40,000 recipe names, their keywords, every
+// search), so each is worked out once. Only words from the index and what's typed land here.
+const normed = new Map();
 const norm = (w) => {
-  const s = stem(EQUAL[w] || w);
-  return EQUAL[s] || s;
+  let out = normed.get(w);
+  if (out === undefined) {
+    const s = stem(EQUAL[w] || w);
+    out = EQUAL[s] || s;
+    if (normed.size < 200000) normed.set(w, out);
+  }
+  return out;
 };
 
 /** "Scallions, chopped!" -> ["scallion", "chopped"]: lowercase, no accents, singular words, any script. */
@@ -189,45 +197,51 @@ export function* prepareSteps(index, every = Infinity) {
   const count = (w, n = 1) => vocab.set(w, (vocab.get(w) || 0) + n);
 
   const recipes = [];
+  const cuisineWords = new Map();
   for (let i = 0; i < index.recipes.length; i++) {
     if (i && i % every === 0) yield i;
+    // Read by position, not destructured: this runs 40,000 times on a phone before the first search.
     const row = index.recipes[i];
-    const [s, name, url, min, cuisine, pos, own, img, kw, opens = 0, course = '', added = '', flags = 0] = row;
-    const src = index.sources[s];
-    for (const p of pos) ingUsed[p]++;
+    const name = row[1], url = row[2], cuisine = row[4], pos = row[5], kw = row[8];
+    const src = index.sources[row[0]];
+    for (let k = 0; k < pos.length; k++) ingUsed[pos[k]]++;
     const title = words(name);
     // The name without its bracketed parts and filler: "Mapo Tofu (麻婆豆腐)" is "mapo tofu".
     const outside = name.includes('(') ? words(name.replace(/\([^)]*\)/g, ' ')) : title;
     const core = outside.filter((w) => !STOP.has(w));
-    const other = [...new Set([...words(kw), ...words(cuisine)])];
-    for (const w of new Set(title)) count(w);
+    let cw = cuisineWords.get(cuisine);
+    if (!cw) cuisineWords.set(cuisine, (cw = words(cuisine)));
+    const other = kw ? [...new Set([...words(kw), ...cw])] : cw;
+    for (let k = 0; k < title.length; k++) if (title.indexOf(title[k]) === k) count(title[k]);
     for (const w of other) if (!title.includes(w)) count(w);
-    const text = fold(`${name} ${kw}`);
+    // Only a name or keywords with a script written without spaces need the folded text.
+    const text = unspaced(name) || unspaced(kw) ? fold(`${name} ${kw}`) : '';
+    const howTo = /^how to\b/i.test(name);
     recipes.push({
       i,
       src,
       name,
       url: url.startsWith('http') ? url : src.site + url,
-      min,
+      min: row[3],
       cuisine,
-      course,
+      course: row[10] ?? '',
       isNew: fresh.has(i),
-      added,
+      added: row[11] ?? '',
       pos: new Set(pos),
-      own,
-      img,
-      hasPhoto: Boolean(img),
+      own: row[6],
+      img: row[7],
+      hasPhoto: Boolean(row[7]),
       key: `${src.id}:${url}`,
-      opens,
-      flags,
+      opens: row[9] ?? 0,
+      flags: row[12] ?? 0,
       title,
       // A how-to keeps all its words, so "How to Cook Dumplings" isn't just "dumplings".
-      core: /^how to\b/i.test(name) || !core.length ? outside : core,
+      core: howTo || !core.length ? outside : core,
       phrase: ` ${title.filter((w) => !STOP.has(w)).join(' ')} `,
       other,
       // Only kept when the name has Chinese, Japanese, Korean or Thai in it.
       raw: unspaced(text) ? text : '',
-      howTo: /^how to\b/i.test(name),
+      howTo,
     });
   }
   // A site's own name finds its recipes too, a long way down the list.
@@ -310,6 +324,19 @@ export function* prepareSteps(index, every = Infinity) {
   };
   addVideos(ready, index.videos.rows);
   return ready;
+}
+
+/**
+ * The photos, once they land (the page gets them in their own file, src/lib/index-format.mjs):
+ * `img` is each recipe's photo, '' for none, and `has` says which recipes have one, so the
+ * order of results is the same whether or not the photos could be had.
+ */
+export function addPhotos(ready, img, has) {
+  for (const r of ready.recipes) {
+    r.img = img[r.i] || '';
+    r.hasPhoto = has(r.i);
+    ready.index.recipes[r.i][7] = r.img;
+  }
 }
 
 /**
@@ -1066,6 +1093,15 @@ function leftOut(ready, f) {
     mask |= f.diet === 'vegan' ? 31 : 3;
   }
   return { pos, mask, any: pos.size > 0 || mask > 0 };
+}
+
+/**
+ * Whether a recipe passes a diet ('vegetarian' | 'vegan'), the way search() decides it: for
+ * counting how many of a search's results a diet keeps, without searching again.
+ */
+export function keepsDiet(ready, diet) {
+  const out = leftOut(ready, { diet });
+  return (r) => !(out.any && (r.flags & out.mask || (out.pos.size && hasAny(r.pos, out.pos))));
 }
 
 const hasAny = (set, small) => {
