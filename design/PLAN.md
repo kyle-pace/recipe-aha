@@ -504,3 +504,29 @@ The screens show sample recipes from made-up cooks.
 ```
 
 Checked against the defaults: no pill buttons (the badge is Apple's own artwork, later), no eyebrow labels, no card grid (the phones stand on the band with nothing around them), one accent.
+
+## Page not found (2026-12-12)
+
+For someone who followed an old link (findish.now and the moved Explore pages leave plenty) or mistyped an address. They came for a recipe, so the page gets them searching again in one tap, and doesn't make a joke of it.
+
+- **The one bold thing:** the empty plate from the wordmark's d, drawn big in tomato (the search page draws it small and muted for a recipe with no photo). Nothing on the plate says "nothing here" without a word.
+- **Quiet everywhere else:** the reading column, a plain heading ("This page isn’t here") and one muted line, the creator pages' search row with the tomato Search button, places as ruled lines (name, then what's there), and one line to report a broken link.
+- **From the address:** its words wait in the box, with a small line saying so; a page that moved to the Cooking Reference gets a line with the tomato rule on its left, "That page moved.", and a link that says what's there ("Read about mapo tofu"), not the other site's name.
+
+```
+[Recipe Aha!]                         Browse  Watch  Creators
+
+( O )   ← big tomato plate
+This page isn’t here
+The link may be old, or the address may have a typo. The recipes are all still here.
+| That page moved. Read about mapo tofu        (only when it did)
+Search recipes and videos
+[ sri lankan           ] [Search]
+We put the words from the address in the box.
+Or look around
+Browse     This week’s recipes, and every cuisine, course and ingredient.
+Watch      Cooking videos from the same cooks.
+Creators   Every cook here, and how to back them.
+Saved      The recipes you saved on this device.
+Did a link on Recipe Aha bring you here? Tell us it’s broken and it’ll get fixed.
+```

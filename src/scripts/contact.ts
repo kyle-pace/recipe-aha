@@ -3,7 +3,7 @@
 // #remove), shows what they were looking at when there is something, sends the message to
 // /api/report, and says plainly whether it went.
 //
-// Events: "Opened Contact Form" (opened_from: footer, welcome, recipe, results, bot, link;
+// Events: "Opened Contact Form" (opened_from: footer, welcome, recipe, results, bot, not_found, link;
 // message_kind: the kind it opened on), and "Sent Contact Message" (message_kind, opened_from,
 // has_email, has_context) or "Failed Contact Message" (reason). Never what was written, the
 // email, the site or the search.
@@ -36,8 +36,11 @@ const about = document.getElementById('about-this')!;
 const what = document.getElementById('about-what')!;
 const include = document.getElementById('include') as HTMLInputElement;
 const words = ctx.search ? searchWords(ctx.search) : '';
-const hasCtx = !!(ctx.recipe?.name || words);
-if (hasCtx) {
+// From the 404 page: the address that wasn't found (src/scripts/not-found.ts).
+const missed = ctx.from === 'not_found' && ctx.page ? ctx.page : '';
+const hasCtx = !!(ctx.recipe?.name || words || missed);
+if (missed) what.textContent = `About: the address ${location.host}${missed}, which wasn’t found.`;
+else if (hasCtx) {
   const parts: string[] = [];
   if (ctx.recipe?.name) parts.push(`${ctx.recipe.name}${ctx.recipe.source ? `, from ${ctx.recipe.source}` : ''}`);
   if (words) parts.push(`${ctx.recipe?.name ? 'in your search' : 'Your search'} ${words}`);

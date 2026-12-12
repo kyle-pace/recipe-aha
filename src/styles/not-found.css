@@ -1,0 +1,135 @@
+/*
+  The 404 page (src/pages/404.astro; design/PLAN.md, "Page not found"). The reading column
+  from prose.css, a big empty plate as its one bold thing, and the creator pages' search row.
+*/
+
+.not-found .plate {
+  /* The wordmark's plate seen from above, as the search page draws it for a recipe with no
+     photo: the rim, then the line where the well begins. Here big, and in tomato. */
+  width: clamp(6rem, 4rem + 10vw, 9rem);
+  aspect-ratio: 1;
+  margin-bottom: var(--space-6);
+  border: clamp(0.3rem, 0.2rem + 0.4vw, 0.45rem) solid var(--accent-ink);
+  border-radius: 50%;
+  background: radial-gradient(closest-side circle, transparent 0 60%, var(--accent-ink) 61.5% 65%, transparent 66.5%);
+}
+
+.not-found .lede {
+  margin: var(--space-3) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--step-1);
+  line-height: 1.45;
+}
+
+.not-found .moved {
+  margin: var(--space-6) 0 0;
+  padding-left: var(--space-4);
+  border-left: 0.25rem solid var(--accent-ink);
+}
+
+.not-found .moved a,
+.not-found .tell a,
+.not-found .places a {
+  color: var(--accent-ink);
+}
+
+.nf-search {
+  max-width: 34rem;
+  margin: var(--space-8) 0 0;
+}
+
+.nf-search label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-weight: 700;
+}
+
+.nf-search .from {
+  margin: var(--space-2) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--step--1);
+}
+
+/* The same row as a creator page's search (creators.css). */
+.not-found .find-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.not-found .find-row input {
+  flex: 1 1 12rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--field-rule);
+  border-radius: 0.35rem;
+  background: var(--bg-raised);
+  color: var(--ink);
+  font: inherit;
+}
+
+.not-found .find-row input::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
+.not-found .find-row button {
+  flex: 0 1 auto;
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: 0.35rem;
+  background: var(--go);
+  color: var(--go-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.not-found .find-row button:hover {
+  text-decoration: underline;
+}
+
+.not-found .find-row input:focus-visible,
+.not-found .find-row button:focus-visible {
+  outline: 3px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+/* Places as ruled lines: the name, then what's there. */
+.not-found .places {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.not-found .places li {
+  display: grid;
+  gap: var(--space-1) var(--space-6);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.not-found .places a {
+  justify-self: start;
+  padding-block: 0.25rem;
+  font-weight: 700;
+}
+
+.not-found .places span {
+  color: var(--ink-muted);
+}
+
+@media (min-width: 36rem) {
+  .not-found .places li {
+    grid-template-columns: 7rem 1fr;
+    align-items: baseline;
+  }
+}
+
+.not-found .tell {
+  margin-top: var(--space-12);
+  color: var(--ink-muted);
+}
