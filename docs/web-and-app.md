@@ -74,6 +74,13 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
+### 2026-12-10: Common search links show their first results before the index
+
+- **Decision (Kyle, 2026-12-10, "Build it"):** a link people often arrive on (a dish, a cuisine, a course, a creator, a common ingredient) shows its first page of results in about a second, from a small ready-made file, while the whole index loads.
+- **Web:** the build writes the first 24 results for about 2,170 such links, each checked against the full search (`scripts/quick-results.mjs`, `src/lib/quick.mjs`); the page draws them, then hands over to the full search, which draws the same page and adds the rest.
+- **App:** nothing to change: the app keeps the index on the device, so it has no first download to wait for on each search.
+- **How they relate:** *web only*, because the wait it removes only exists on the web.
+
 ### 2026-12-09: Junk and split cuisine labels fold into real cuisines
 
 - **Decision (Kyle, 2026-12-08, "clean those up"):** every cuisine page should be a real cuisine. Labels that aren't one ("N/A", "Baked Goodies", "Vegetarian") give no cuisine, and labels that split a cuisine ("Middle East", "Ligure", "Tamilnadu") join it (#57, then a follow-up for what was left).

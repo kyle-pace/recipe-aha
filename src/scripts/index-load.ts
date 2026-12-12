@@ -6,6 +6,11 @@
 //
 //   /i/recipes.<hash>.json   what recipe search needs; the page asks for it while it's
 //                            still loading (the preload link in src/pages/index.astro)
+//   /i/photos.<hash>.json    each recipe's photo, asked for the moment the recipes arrive,
+//                            so it downloads while the recipes are got ready (the slow part
+//                            on a phone). On a fast link it is in before the first results;
+//                            on a slow one the results don't wait for it: rows that have a
+//                            photo hold its place, and it goes in when the file lands
 //   /i/videos.<hash>.json    the video rows, fetched once the recipes are on the page
 //
 // Their names, with the build date and how often each recipe was opened lately (the only
@@ -15,15 +20,26 @@
 // work on the page. It's done a thousand recipes at a time with a pause between, so a slow
 // phone still answers taps and typing while it happens.
 //
+// If the photos file can't be had, results show without photos (in the same order).
 // If the recipes file can't be had (a page left open across a deploy asks for names that
 // are gone), /index.json still holds everything, and is used instead. If only the videos
 // file can't be had, /index.json's video rows are used when it is the same index, and
 // otherwise the visit goes without videos: rows from a newer index would point at the wrong
 // channels and ingredients in the one already on the page.
-import { unpack, videoRowsFor, type IndexExtra } from '../lib/index-format.mjs';
-import { addVideos, prepareSteps, type Ready } from '../lib/search-core.mjs';
+import { hasPhoto, photosOf, unpack, videoRowsFor, type IndexExtra } from '../lib/index-format.mjs';
+import { addPhotos, addVideos, prepare, prepareSteps, type Ready } from '../lib/search-core.mjs';
+import { quickFile, quickKey } from '../lib/quick.mjs';
 
-type Files = IndexExtra & { recipes?: string; videos?: string };
+type Files = IndexExtra & { recipes?: string; photos?: string; videos?: string; base?: string; quick?: string };
+
+/** The names of the index's files, as the home page carries them (#index-files). */
+function filesOf(): Files {
+  try {
+    return JSON.parse(document.getElementById('index-files')?.textContent || '{}');
+  } catch {
+    return {};
+  }
+}
 
 async function get(url: string): Promise<unknown> {
   const res = await fetch(url);
@@ -56,6 +72,12 @@ export type Loaded = {
   /** The index, ready to search (recipes; videos too when `videos` is null). */
   ready: Ready;
   /**
+   * Waits for the photos file and puts the photos in `ready` (call it once the recipes are on
+   * the page), or null when they were already in. Never throws: without the file, the
+   * recipes go without photos. Until then a recipe with a photo has `hasPhoto` and no `img`.
+   */
+  photos: (() => Promise<void>) | null;
+  /**
    * Fetches the video rows and adds them to `ready` (call it once the recipes are on the
    * page), or null when they're already in. Never throws; false means they couldn't be had
    * and this visit goes without videos.
@@ -64,23 +86,32 @@ export type Loaded = {
 };
 
 export async function loadIndex(): Promise<Loaded> {
-  let files: Files = {};
-  try {
-    files = JSON.parse(document.getElementById('index-files')?.textContent || '{}');
-  } catch {
-    // No names: the whole index, below.
-  }
-  if (files.recipes && files.videos) {
+  // No names: the whole index, below.
+  const files = filesOf();
+  if (files.recipes && files.photos && files.videos) {
     try {
-      const index = unpack(await get(files.recipes), files);
+      const file = await get(files.recipes);
+      // Downloading while the recipes are got ready below.
+      let landed = false;
+      const photos = get(files.photos)
+        .catch(() => null)
+        .finally(() => (landed = true));
+      const index = unpack(file, files);
       await breathe();
       // The ingredient list as the file has it: getting ready adds the groups to leave out after it.
       const ing = [...(index as { ing: unknown[] }).ing];
       const ready = await prepareGently(index);
+      // Which recipes have a photo is in the recipes file, so the order of results is the
+      // same either way. The photos themselves go in now if they're here, else when they land.
+      const has = hasPhoto(file);
+      const putIn = async () => addPhotos(ready, photosOf(file, await photos), has);
+      if (landed) await putIn();
+      else addPhotos(ready, [], has);
       const url = files.videos;
       return {
         index,
         ready,
+        photos: landed ? null : putIn,
         videos: async () => {
           // Never the rows of a different index: see videoRowsFor.
           const { rows, missed } = await videoRowsFor(index, ing, () => get(url), everything);
@@ -94,5 +125,39 @@ export async function loadIndex(): Promise<Loaded> {
     }
   }
   const index = await everything();
-  return { index, ready: await prepareGently(index), videos: null };
+  return { index, ready: await prepareGently(index), photos: null, videos: null };
+}
+
+export type Quick = {
+  /** The first page of results with everything but the other recipes, in index.json's shape. */
+  index: unknown;
+  /** That, ready to search. */
+  ready: Ready;
+  /** How many results the whole search has. */
+  total: number;
+  /** Each cuisine's count of side dishes in the whole index. */
+  sides: Record<string, number>;
+};
+
+/**
+ * The build's ready-made first page of results for this address (src/lib/quick.mjs), or
+ * null when the address has none or it can't be had. Small: the shared file of everything
+ * but the recipes (about 30 KB on the wire, kept by the browser like the index files) and
+ * two dozen recipes (about 2 KB).
+ */
+export async function loadQuick(search: string): Promise<Quick | null> {
+  const files = filesOf();
+  const key = quickKey(search);
+  if (!key || !files.base || !files.quick) return null;
+  try {
+    const [base, file] = (await Promise.all([get(files.base), get(files.quick + quickFile(key))])) as [
+      Record<string, unknown> & { sides: Record<string, number> },
+      { key: string; total: number; rows: unknown[][]; fresh: number[] },
+    ];
+    if (file.key !== key) return null;
+    const index = { ...base, recipes: file.rows, fresh: file.fresh };
+    return { index, ready: prepare(index), total: file.total, sides: base.sides || {} };
+  } catch {
+    return null;
+  }
 }

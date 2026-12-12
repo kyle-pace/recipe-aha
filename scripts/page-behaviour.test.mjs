@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist/client');
 const built = join(dist, 'index.html');
-const sources = ['src/scripts/search.ts', 'src/pages/index.astro', 'src/lib/page-state.mjs', 'src/lib/search-core.mjs'];
+const sources = ['src/scripts/search.ts', 'src/scripts/index-load.ts', 'src/lib/quick.mjs', 'src/pages/index.astro', 'src/lib/page-state.mjs', 'src/lib/search-core.mjs'];
 const fresh = existsSync(built) && sources.every((f) => statSync(join(root, f)).mtimeMs <= statSync(built).mtimeMs);
 
 let browser = null;
@@ -531,6 +531,102 @@ check('usability pass: ideas before load, one sides line, ingredients in place, 
   await p.context().close();
 });
 
+// 2026-12-10: on a slow link the results don't wait for the photos file. A row with a photo
+// holds its place, the photo goes in when the file lands, and the order is the same as when
+// the file was already in. Without the file, those rows get the empty plate.
+check('results come before the photos file, and the photos go in where their places were held', async () => {
+  const keys = (page) => page.locator('#results .row [data-key]').evaluateAll((as) => as.map((a) => a.dataset.key));
+  const settled = await open('/?q=tofu');
+  const want = await keys(settled);
+  await settled.context().close();
+
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.route((url) => url.hostname !== '127.0.0.1', (route) => route.abort());
+  let release;
+  const held = new Promise((done) => (release = done));
+  await page.route('**/i/photos.*', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto(origin + '/?q=tofu');
+  await page.waitForSelector('#app[data-state="ready"]');
+  await page.waitForSelector('#results .row');
+  assert.deepEqual(await keys(page), want, 'the same order without the photos');
+  const waiting = await page.locator('#results .photo-wait').count();
+  assert.ok(waiting > 0, 'places held for photos');
+  release();
+  await page.waitForFunction(() => !document.querySelector('#results .photo-wait'));
+  // Every held place took its photo (photos from other sites can't load here, so they become the plate).
+  assert.equal(await page.locator('#results .photo-wait').count(), 0, 'the photos went in');
+  assert.deepEqual(await keys(page), want, 'nothing was drawn again');
+  await context.close();
+
+  const gone = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await gone.newPage();
+  await p.route((url) => url.hostname !== '127.0.0.1' || url.pathname.startsWith('/i/photos.'), (route) => route.abort());
+  await p.goto(origin + '/?q=tofu');
+  await p.waitForSelector('#app[data-state="ready"]');
+  await p.waitForFunction(() => document.querySelector('#results .row') && !document.querySelector('#results .photo-wait'));
+  assert.equal(await p.locator('#results .row img').count(), 0);
+  assert.deepEqual(await keys(p), want, 'the same order without the file');
+  await gone.close();
+});
+
+// A common link (a dish, a cuisine, a creator) shows its first page from the build's
+// ready-made file before the whole index is in (src/lib/quick.mjs), and the whole index then
+// draws the same recipes in the same places, with the same photos and the same count.
+check('a common link shows its first page before the index, and the index draws the same page', async () => {
+  const look = (page) =>
+    page.evaluate(() => ({
+      keys: [...document.querySelectorAll('#results .row [data-key]')].map((a) => a.dataset.key),
+      count: document.querySelector('#status strong')?.textContent,
+      tab: document.getElementById('tab-recipes-n')?.textContent,
+    }));
+  for (const link of ['/?q=mapo+tofu', '/?cuisine=Korean']) {
+    const settled = await open(link);
+    const want = await look(settled);
+    await settled.context().close();
+
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    await page.route((url) => url.hostname !== '127.0.0.1', (route) => route.abort());
+    const hold = async (pattern) => {
+      let release;
+      const held = new Promise((done) => (release = done));
+      await page.route(pattern, async (route) => {
+        await held;
+        await route.continue();
+      });
+      return release;
+    };
+    // The recipes come late, and the photos later still.
+    const recipesIn = await hold('**/i/recipes.*');
+    const photosIn = await hold('**/i/photos.*');
+    await page.goto(origin + link);
+    await page.waitForSelector('#app[data-preview] #results .row');
+    const first = await look(page);
+    assert.deepEqual(first.keys, want.keys.slice(0, first.keys.length), `${link}: the same recipes first`);
+    assert.equal(first.keys.length, Math.min(24, want.keys.length));
+    assert.equal(first.count, want.count, `${link}: the whole count`);
+    assert.equal(first.tab, want.tab);
+    assert.ok(await page.locator('#more').isHidden(), 'no "Show more" until the index is in');
+    // Buttons wait for the index; nothing breaks when one is pressed.
+    await page.locator('#results button.save').first().click();
+    recipesIn();
+    await page.waitForSelector('#app[data-state="ready"]');
+    assert.equal(await page.evaluate(() => 'preview' in document.getElementById('app').dataset), false);
+    const after = await look(page);
+    assert.deepEqual(after.keys, want.keys, `${link}: the index draws the same page`);
+    // The first page's photos stay put: no place is held for them, though the photos file isn't in.
+    const waiting = await page.locator('#results li').evaluateAll((lis) => lis.slice(0, 24).filter((li) => li.querySelector('.photo-wait')).length);
+    assert.equal(waiting, 0, `${link}: the same photos`);
+    assert.equal(after.count, want.count);
+    photosIn();
+    await context.close();
+  }
+});
+
 // 2026-12-11: on a slow first visit the recipes take seconds to arrive. A search made before
 // then goes to the server (/api/search, which this static server doesn't have, so it is
 // answered here), its answer is drawn as plain cards marked provisional, and the page's own
@@ -601,16 +697,28 @@ check('first visit: a search before the recipes load is answered by the server, 
 });
 
 check('first visit: a link to a search is answered early too, and a failed answer changes nothing', async () => {
+  // "tofu" has no ready-made first page (scripts/quick-results.mjs), so the server answers it.
   const one = await slowFirstVisit();
-  await one.page.goto(origin + '/?q=mapo+tofu');
+  await one.page.goto(origin + '/?q=tofu');
   await one.page.waitForSelector('#results[data-provisional] .row');
-  assert.deepEqual(one.asked.map((a) => JSON.parse(a.body)), [{ q: 'mapo tofu' }]);
+  assert.deepEqual(one.asked.map((a) => JSON.parse(a.body)), [{ q: 'tofu' }]);
   one.release();
   await one.page.waitForSelector('#app[data-state="ready"]');
   await one.page.waitForTimeout(250);
   assert.equal(await one.page.locator('#results').getByText('Server Early Card').count(), 0);
   assert.ok((await one.page.locator('#results .row').count()) > 0);
   await one.context.close();
+
+  // "mapo tofu" has a ready-made first page: it wins, and the server's answer never draws over it.
+  const quick = await slowFirstVisit();
+  await quick.page.goto(origin + '/?q=mapo+tofu');
+  await quick.page.waitForSelector('#app[data-preview] #results .row');
+  await quick.page.waitForTimeout(500);
+  assert.equal(await quick.page.locator('#results').getByText('Server Early Card').count(), 0);
+  assert.equal(await quick.page.evaluate(() => document.getElementById('results').hasAttribute('data-provisional')), false);
+  quick.release();
+  await quick.page.waitForSelector('#app[data-state="ready"]');
+  await quick.context.close();
 
   const two = await slowFirstVisit(null);
   await two.page.goto(origin + '/');
