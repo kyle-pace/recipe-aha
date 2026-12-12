@@ -598,7 +598,11 @@ function render() {
     statusEl.innerHTML = hits.length === 1 ? 'Nothing has every word, so this 1 recipe has most of them.' : `Nothing has every word, so these ${plural(hits.length, 'recipe')} have most of them.`;
   else if (state.show === 'videos' && !videos.length) statusEl.textContent = videosMissing ? 'The videos didn’t load this time. Refresh the page to try again.' : 'No videos match all of that.';
   else if (!hits.length && videos.length) statusEl.innerHTML = `<strong>${videos.length.toLocaleString()}</strong> ${videos.length === 1 ? 'video' : 'videos'} on YouTube.`;
-  else if (!hits.length) statusEl.textContent = 'Nothing matches all of that.';
+  else if (!hits.length) {
+    // Only words, and nothing has them: "all of that" read oddly for one word (as in the app).
+    const words = soleQuery(queryOf(state).toString());
+    statusEl.textContent = words ? `No recipe here is called “${words}”.` : 'Nothing matches all of that.';
+  }
   else if (state.with.length > 1) {
     // Lead with what was asked for: how many use every one. The looser count follows.
     const all = hits.filter((h) => h.used.length === state.with.length).length;
@@ -2223,7 +2227,9 @@ qInput.addEventListener('input', () => {
   }
   suggest.open();
 });
-qInput.addEventListener('focus', () => suggest.panel.hidden && suggest.open());
+/** Set while the page itself moves focus to the box, so the suggestions don't open over it. */
+let quietFocus = false;
+qInput.addEventListener('focus', () => !quietFocus && suggest.panel.hidden && suggest.open());
 qInput.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
@@ -2442,7 +2448,15 @@ app.addEventListener('click', (e) => {
     render();
     writeUrl(true);
     remember();
-    qInput.focus();
+    // Taking off the last tag used to put the cursor in the box, which on a phone opened the
+    // keyboard and the recent searches over the rest of the search, covering the filter
+    // tags left (Kyle's review, 2026-12-11). A keyboard user (no pointer: detail 0) still
+    // lands in the box, without the recent searches; a tap just lets go of the button.
+    if ((e as MouseEvent).detail === 0) {
+      quietFocus = true;
+      qInput.focus();
+      quietFocus = false;
+    } else (el as HTMLElement).blur();
   } else if (el.dataset.fix) {
     if (el.dataset.fix === 'clear') clearAll();
     else emptyFixes[Number(el.dataset.fix)]?.();
