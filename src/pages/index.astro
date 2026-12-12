@@ -2312,7 +2312,7 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
     color: var(--ink);
   }
 
-  .app[data-state='loading'] .results {
+  .app[data-state='loading'] .results:not([data-provisional]) {
     opacity: 0.5;
   }
 

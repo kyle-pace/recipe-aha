@@ -1,6 +1,7 @@
 // Recipe Aha, in the browser. Loads the index once, then every keystroke searches it locally:
-// no server and no search service. What's typed stays on the page, unless Ask is on and it
-// reads like a question (see the end of this file).
+// no search service. What's typed stays on the page, unless Ask is on and it reads like a
+// question (see the end of this file), or it was searched before the recipes had loaded
+// (earlySearch: the server answers that one search until the page can).
 //
 // The index comes in two files (src/scripts/index-load.ts): the recipes first, about
 // 290 KB over the wire, then the videos, about 170 KB, once the recipes are on the page.
@@ -211,6 +212,8 @@ async function load() {
   // "See all" on a Discover shelf, or a link to one.
   if (history.state == null && state.keep === 'collection') track('Opened Collection Search', { collection_id: state.collection, recipe_count: state.listKeys.length });
   state.shown = entryShown = shownFrom(history.state);
+  // The server's early answer, if any, makes way for the page's own (drawn just below).
+  dropEarly();
   app.dataset.state = 'ready';
   // Enter was pressed before the recipes had loaded: search for what's in the box now.
   // Anything typed meanwhile stays in the box; the page is never drawn over it.
@@ -1966,6 +1969,79 @@ const askChosen = {
   },
 };
 
+// ---------------------------------------------------------------------------------------
+// The first search, before the recipes have loaded
+//
+// On a slow connection the recipes take seconds to arrive. A search made before then is
+// sent to the server (src/pages/api/search.ts): only the words, in the body of a POST, never
+// in an address. Its answer is drawn as plain cards, marked data-provisional on the list,
+// and load() wipes them for the page's own search the moment the recipes are ready. If the
+// server is slow or fails, nothing changes: the page says "Loading the recipes…" as before.
+
+type EarlyRecipe = { name: string; url: string; from: string; source?: string; key?: string; minutes?: number | null; cuisine?: string; image?: string | null };
+type EarlyAnswer = { total: number; recipes: EarlyRecipe[]; loose?: boolean };
+
+/** Counts the early searches, so only the latest one's answer is drawn. load() moves it on too. */
+let earlySeq = 0;
+const EARLY_WAIT = 8000; // ms; after this the recipes are nearly in anyway
+
+function earlySearch(text: string) {
+  const q = text.trim().slice(0, 200);
+  if (!q || ready) return;
+  const seq = ++earlySeq;
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), EARLY_WAIT);
+  fetch('/api/search', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q }), signal: stop.signal })
+    .then((r) => (r.ok ? (r.json() as Promise<EarlyAnswer>) : null))
+    .then((a) => {
+      if (a && seq === earlySeq && !ready && app.dataset.state === 'loading') drawEarly(a);
+    })
+    .catch(() => {})
+    .finally(() => clearTimeout(timer));
+}
+
+const webLink = (u: unknown) => typeof u === 'string' && /^https?:\/\//i.test(u);
+
+function drawEarly(a: EarlyAnswer) {
+  const list = (Array.isArray(a.recipes) ? a.recipes : []).filter((r) => r && typeof r.name === 'string' && webLink(r.url));
+  const total = Math.max(Number(a.total) || 0, list.length);
+  // Nothing found: the page's own answer (with its ideas for what to try) is worth the wait.
+  if (!list.length) return;
+  resultsEl.dataset.provisional = '1';
+  resultsEl.innerHTML = list
+    .map((r, n) => {
+      const photo = r.image && (webLink(r.image) || r.image.startsWith('/'))
+        ? `<img src="${esc(r.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="480" height="360">`
+        : `<span class="no-photo" aria-hidden="true"></span>`;
+      const bits = [r.minutes ? fmtTime(r.minutes) : '', r.cuisine || ''].filter(Boolean);
+      const id = String(r.source || '');
+      const who = id ? `<a href="/creators/${esc(id.replace(/-yt$/, ''))}/" data-creator-page="${esc(id)}" data-from="results">${esc(r.from)}</a>` : esc(r.from);
+      return `<li><article class="row">
+    <div class="text">
+      <h3><a href="${esc(r.url)}" data-pos="${n + 1}" data-src-id="${esc(id || 'unknown')}"${r.key ? ` data-key="${esc(r.key)}"` : ''} data-from="results">${esc(r.name)}</a></h3>
+      <p class="meta">${bits.length ? `${esc(bits.join(', '))}, from ` : 'From '}${who}.</p>
+    </div>
+    <div class="photo">${photo}</div>
+  </article></li>`;
+    })
+    .join('');
+  moreBtn.hidden = true;
+  statusEl.innerHTML = a.loose
+    ? total === 1
+      ? 'Nothing has every word, so this 1 recipe has most of them.'
+      : `Nothing has every word, so these ${plural(total, 'recipe')} have most of them.`
+    : `<strong>${total.toLocaleString()}</strong> ${total === 1 ? 'recipe' : 'recipes'}.`;
+}
+
+/** The recipes are in: the early answer goes, and the page's own search takes its place. */
+function dropEarly() {
+  earlySeq++;
+  if (!resultsEl.dataset.provisional) return;
+  delete resultsEl.dataset.provisional;
+  resultsEl.innerHTML = '';
+  statusEl.textContent = '';
+}
+
 /**
  * Search for what's in the box. `how` is 'enter' for the Enter key or the button, 'ask'
  * when the person picked "Ask: …", and 'plain' for "Search for these words".
@@ -1977,6 +2053,8 @@ function submit(how: 'enter' | 'ask' | 'plain' = 'enter') {
     submitWaiting = true;
     page.dataset.mode = 'results';
     statusEl.textContent = 'Loading the recipes…';
+    // Meanwhile the server can answer this one search (see earlySearch).
+    earlySearch(qInput.value);
     return;
   }
   submitWaiting = false;
@@ -2638,6 +2716,11 @@ addEventListener('findish:plain', (e) => {
 // Read before the page loads: a link that is only words has its address rewritten (see
 // load), which would take the ?chat=1 switch with it.
 const askWanted = askOn();
+// A link that is only words (/?q=mapo+tofu), opened fresh: the server answers it while the
+// recipes load, as it does a search typed before then. Not with a creator or a shared list
+// in the link, which the server's answer wouldn't hold to.
+const arrivedWith = history.state == null && !new URLSearchParams(location.search).has('site') && !/^#list=/.test(location.hash) ? soleQuery(location.search) : '';
+if (arrivedWith) earlySearch(arrivedWith);
 load().then(() => {
   if (askWanted) import('./chat.ts');
 });

@@ -467,6 +467,11 @@ Findish also has an iPhone and iPad app, `kyle-pace/findish-app` (private), chec
 - If the answer's shape changes, change `RecipeFeed` and the list row in Grocery Deals' app (`apple/GroceryDeals/Sources`) too; older app versions are out there.
 - Grocery Deals' own per-ingredient and per-store ideas don't call this: its site build reads `index.json` once and writes them into its own `/api/recipes.json` (`scripts/recipes.mjs` there).
 
+### The first search
+
+- `POST recipeaha.com/api/search` (`src/pages/api/search.ts`, added 2026-12-11, Kyle's call: "getting the recipes on the homepage can still be pretty slow on first load"). The page's recipes file is about 2 MB compressed, so on a slow phone the page can't search for several seconds. A search entered before then (or a fresh `/?q=words` link) also sends `{"q": "words"}` here (`earlySearch` in `src/scripts/search.ts`), and the answer is drawn as plain cards with `data-provisional` on `#results`; `load()` wipes them (`dropEarly`) and the page's own search draws over them once the recipes are ready. If the server is slow (8 s) or fails, the page just waits as before.
+- Same search as the MCP (`firstSearch` in `src/mcp/search.mjs`: `searchRecipes` with `show: 'recipes'`, `limit: 12`, cut down to name, link, creator, time, cuisine and photo; tests in `src/mcp/search.test.mjs`). The MCP's own answers keep their shape. POST only, JSON content-type, a 1 KB body cap, `q` cut to 200 characters, no analytics, no logging, `cache-control: no-store`. The privacy page, About and How it's built say so. Page tests: "first visit" in `scripts/page-behaviour.test.mjs`.
+
 - **Checking a change:** `npm run build`, then `npm run check` (the `page-check` skill): axe in light and dark, sideways scrolling, JavaScript weight, and screenshots in `.check/`. CI runs it on every push.
 
 ### Explore (World cuisine, moving in)

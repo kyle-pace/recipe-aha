@@ -356,6 +356,43 @@ export function searchRecipes(ready, opts = {}) {
   };
 }
 
+/** The prepared recipes by link, made once per index (the first recipe with a link wins). */
+const byUrl = (ready) => (ready.byUrl ??= new Map([...ready.recipes].reverse().map((r) => [r.url, r])));
+
+/**
+ * The first search on a visit, answered by the server while the page is still downloading
+ * the recipes (src/pages/api/search.ts, used by src/scripts/search.ts). The same search an
+ * assistant gets (searchRecipes, recipes only), cut down to what the page needs to draw a
+ * card: name, link, creator, time, cuisine and photo. Assistants' answers don't change shape.
+ */
+export function firstSearch(ready, q) {
+  const query = String(q ?? '').trim().slice(0, 200);
+  if (!query) return { total: 0, recipes: [] };
+  const a = searchRecipes(ready, { query, limit: 12, show: 'recipes' });
+  if (a.error) return { total: 0, recipes: [] };
+  const urls = byUrl(ready);
+  const card = (x) => {
+    const r = urls.get(x.url);
+    return {
+      name: x.name,
+      url: x.url,
+      from: x.from,
+      source: r?.src.id ?? '',
+      key: r?.key ?? '',
+      minutes: r?.min || null,
+      cuisine: r?.cuisine || '',
+      image: r?.img || null,
+    };
+  };
+  return {
+    total: a.total_recipes,
+    recipes: a.recipes.map(card),
+    // Nothing had every word, so these have most of them (the page says so the same way).
+    ...((a.notes || []).some((n) => n.startsWith('Nothing has every word')) ? { loose: true } : {}),
+    ...(a.relaxed ? { relaxed: { dropped: a.relaxed.dropped, total: a.relaxed.total_recipes } } : {}),
+  };
+}
+
 /** Who is in the index, how to support them, and what can be filtered on. */
 export function listSources(ready) {
   const { index } = ready;
