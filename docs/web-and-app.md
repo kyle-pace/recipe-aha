@@ -74,6 +74,13 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
+### 2026-12-12: The app's Search home is the box, in the middle of the screen
+
+- **Decision (Kyle, 2026-12-12):** the app's home screen had become "like a second browse page" and "it's not clear right away the primary cta is to search". Of three mockups he picked the box in the middle of the screen, as on the website, "then the box can drop to the bottom later in the flow".
+- **Web:** unchanged: the home page is already one centered box with the line "Find a dish from independent cooks worth knowing.", the dish ideas and the links under it.
+- **App:** "What are you hungry for?" and the box in the middle of the screen (a solid field with the website's placeholder "A dish, ingredient or cook" and the die), the website's home line, four quick ideas as chips ("Tapped Dish Idea", `dish`, as on the web), then one line for the recipe opened last and one example to ask. Once there's a search, the box is the bar at the bottom over the results. The shelves that were on the home screen (New this week, cuisines, a cook spotlight, ingredients, the seasonal shelf, videos) stay in Browse, Watch and Creators. findish-app branch `claude/centered-search-home`.
+- **How they relate:** *same* idea, *adapted* layout: the app keeps its bar at the bottom over results, where the website's box moves to the top.
+
 ### 2026-12-12: A page for the app on the website
 
 - **Decision (Kyle, 2026-12-12):** an app page on recipeaha.com to go with the App Store launch, unlisted until the app is out, with a download banner to come.
@@ -405,9 +412,9 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Moods ("comforting", "light") | No | Yes | App only for now; candidates for `search-core.mjs` |
 | Sides to go with a main | Yes | Yes | App shows it once per cuisine on the page |
 | Related dishes | Yes | Yes | App bundles `related.mjs` with the search |
-| New this week | Yes (footer) | Yes | App: a home shortcut and a filter |
+| New this week | Yes (footer) | Yes | App: a quick idea on the home screen (when the week has some), a Browse rail and a filter |
 | Pages for each cuisine, course and ingredient (`/browse/` lists them) | Yes | Browse tab (2026-11-30): cuisines with 5 or more recipes and the popular ingredients have a page of recipes; a course opens Search | See the decision log, 2026-11-30 |
-| Surprise me (a random recipe) | Yes: a die in the home page's box, and in the count line | Yes (findish-app#7, 2026-11-27): a die in the ask box on the home screen | See the decision log, 2026-11-27. The app has no die over results yet |
+| Surprise me (a random recipe) | Yes: a die in the home page's box, and in the count line | Yes (findish-app#7, 2026-11-27): a die in the box on the home screen (in the middle of the screen since 2026-12-12) | See the decision log, 2026-11-27. The app has no die over results yet |
 | The week's shelves (collections) | Yes, on `/explore/#shelves` since 2026-11-26 (`/discover/` forwards there) | Yes (findish-app#7, 2026-11-27): "Recipes for this week" in Explore's Cuisines, three shelves and "All" | Built from `/discover.json`, which the app reads as is. The app has no "See all" for one shelf yet; "See all" is the search held to a shelf (`collection=`, keys in `/discover/keys.json`); same shelf ids and event names |
 | Explore: a page for every cuisine, dish and ingredient, Every ingredient | No since 2026-12-06: they moved to the Cooking Reference (cookreference.com), with the globe; browse pages and one-dish searches link there | No, on purpose since 2026-11-30: the app has Browse instead, and a Browse page links to the website | See the decision log, 2026-11-30 |
 | Today's dish on Explore | No (the site still publishes the list, `/explore/app/data/web/daily.json`, for app builds from before 2026-11-30) | No since 2026-11-30 (it went with Explore) | See the decision log, 2026-11-30 |
