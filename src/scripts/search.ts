@@ -991,7 +991,7 @@ function loadLinks() {
       }
       const ingredients: Record<string, Note> = {};
       for (const [id, n] of Object.entries(l.ingredients as Record<string, Partial<Note>>))
-        if (typeof n?.name === 'string' && typeof n.page === 'string' && /^https:\/\/cooking\.kylepace\.net\/globe\/ingredient\/[a-z0-9-]+\/$/.test(n.page)) ingredients[id] = { name: n.name, page: n.page };
+        if (typeof n?.name === 'string' && typeof n.page === 'string' && /^https:\/\/cookreference\.com\/globe\/ingredient\/[a-z0-9-]+\/$/.test(n.page)) ingredients[id] = { name: n.name, page: n.page };
       links = { dishes, ingredients };
     })
     .catch(() => {});
