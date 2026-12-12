@@ -1,7 +1,7 @@
 # Recipe Aha on the web and in the app: keeping them in step
 
 Recipe Aha (finDish until 2026-11-29) has two front ends: the website (this repo, `kyle-pace/recipe-aha`, at recipeaha.com) and the iPhone and iPad app
-(`kyle-pace/findish-app`, private, checked out next to this repo as `~/Developer/findish-app`).
+(`kyle-pace/recipe-aha-app`, private, called findish-app until 2026-12-12; checked out next to this repo, often still as `~/Developer/findish-app`).
 They should feel like one product. Someone who searches "mapo tofu" on the site and in the app
 should get the same recipes in the same order, see the same creators and the same ways to back
 them, and find the same features unless there's a reason one side does something differently.

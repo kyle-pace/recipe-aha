@@ -245,9 +245,9 @@ Findish (findish.now; called Recipe search until 2026-11-16, when it moved off k
 - Ingredient names come from KitchenCatalog (kyle-pace/kitchen-catalog, which has a JS matcher), so ids match Grocery Deals and Henwood.
 - Pantry data never comes to this site. "Use what I have" in the app belongs in Henwood, reading this site's static index; on the web it's typed in. The one exception is Grocery Deals' list lookup (next section), which Kyle approved on 2026-11-14: a few catalog ids, never typed text, answered and forgotten.
 
-### The app (findish-app) stays in step
+### The app (recipe-aha-app) stays in step
 
-Findish also has an iPhone and iPad app, `kyle-pace/findish-app` (private), checked out next to this repo. It reads `https://findish.now/index.json` and runs this repo's `src/lib/search-core.mjs` on the device, bundled by its `App/update-search.sh`. [docs/web-and-app.md](docs/web-and-app.md) is the agreement between the two: what they share, the rules, and a table of which features each side has. In short:
+Findish also has an iPhone and iPad app, `kyle-pace/recipe-aha-app` (private; called findish-app until 2026-12-12, and GitHub forwards the old address), checked out next to this repo, often still in a `findish-app` folder. It reads `https://findish.now/index.json` and runs this repo's `src/lib/search-core.mjs` on the device, bundled by its `App/update-search.sh`. [docs/web-and-app.md](docs/web-and-app.md) is the agreement between the two: what they share, the rules, and a table of which features each side has. In short:
 
 - Search and ranking change here only. After a merge that changes `search-core.mjs`, rebundle the app (`App/update-search.sh` there) and commit it.
 - `index.json` only grows: add fields, never remove, rename, reorder or retype one until an app version that copes is out.
