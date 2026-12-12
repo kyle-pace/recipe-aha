@@ -26,7 +26,7 @@
     "@modelcontextprotocol/server": "^2.4.0",
     "agents": "^0.33.0",
     "astro": "^7.4.7",
-    "kp-design": "github:kyle-pace/kp-design#a08b9317a020e7f11e9314c4b66e085a2551f9c5",
+    "kp-design": "github:kyle-pace/kp-design#31c21fe9e7056afb6b9127b7379b6d10c5a38785",
     "zod": "^4.6.7"
   },
   "devDependencies": {
