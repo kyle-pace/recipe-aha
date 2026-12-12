@@ -381,8 +381,10 @@ and The globe. Mocked up as option 3 of three on 2026-11-26.
   current place.
 - **Colors:** the site's own (src/styles/theme.css): cream page, raised cream, brown-black ink,
   muted brown, tomato, and black behind the player.
-- **Layout:** title, one line, then two words, Videos and Shorts, underlined in tomato when
-  current (not pills). Shelves: heading on the left, one plain link and two round buttons on the
+- **Layout:** title with Videos and Shorts beside it as a small two-part switch (bordered,
+  square-shouldered like the search field, the current one filled in ink; since 2026-12-12, when
+  Kyle found the old underlined words "a bit odd" because they copied the menu above), then one
+  line. Shelves: heading on the left, one plain link and two round buttons on the
   right (the buttons only where a row overflows, and never on a phone, which swipes). Cards are a
   thumbnail, the title in two lines and "Cook, Nov 30" (a comma, like the recipe rows, no dot).
   Shorts are tall cards. The player is a dialog: the video, its title, the cook, "Watch on
@@ -434,7 +436,7 @@ and The globe. Mocked up as option 3 of three on 2026-11-26.
 - **Why:** Watch showed about 700 of 16,000 videos and read as small. Ideas taken from Mobbin's
   streaming and video-library screens (Netflix's and Disney+'s large lead title, MasterClass's
   search over themed rows, YouTube's line of topics), kept in this site's clothes.
-- **The order:** title; the real counts in the line under it; a search box with the topics under
+- **The order:** title; a line under it with no totals (Kyle, 2026-12-12: no counts of videos or Shorts at the top level, only where a number helps, like a search's results or "See all N"); a search box with the topics under
   it as underlined words in a wrapping line (one line that scrolls sideways on a phone; never
   pills); Videos and Shorts; one video large, its picture on the left and its title big on the
   right, with one ink Play button and "More from <cook>"; shelves; "Every cook on Watch" in
