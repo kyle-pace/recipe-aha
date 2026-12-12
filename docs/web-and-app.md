@@ -74,6 +74,13 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
+### 2026-12-12: Report a problem, into Jira Customer Service Management
+
+- **Decision (Kyle, 2026-12-12):** people should be able to report problems with search results and other things "right from the apps", as tickets, "via a jira ticket", in "the jira csm product".
+- **Web:** `/report/`, linked from the footer, from the end of the count line over results and from "Something wrong with this recipe?" under a recipe's ingredients. The form takes the kind of problem, a note, an optional email for a reply, and the search and recipe being looked at (shown, and can be left out). `POST /api/report` files it as a request in the Support service project on kylepace.atlassian.net.
+- **App:** the same form and the same endpoint, from Settings and a recipe's preview, with the app's version and device added (findish-app).
+- **How they relate:** *same*: one endpoint, the same kinds and words, the same events ("Opened Report Form", "Sent Problem Report", "Failed Problem Report").
+
 ### 2026-12-12: No video or Shorts totals at the top of Watch
 
 - **Decision (Kyle, 2026-12-12):** "There's no need to list the number of videos or shorts on the web or in the apps. Not at this level anyway. Only where it makes more sense."
@@ -409,6 +416,7 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Works offline | No | Yes | App keeps the last index |
 | Assistants (MCP) | Yes | No | Web only: it's a server |
 | Recipes for a shopping list (`/api/with`) | Yes | No | Web only: used by the Grocery Deals app |
+| Report a problem (into Jira CSM) | Yes (footer, results, a recipe's ingredients) | Yes (Settings, a recipe's preview) | Same endpoint, `/api/report`, the same kinds and events. Added 2026-12-12 |
 | Send feedback (email to Kyle) | Yes (footer) | Yes (Settings) | Same words, "Send feedback", and the same event, "Opened Feedback Link" (`opened_from`: welcome, footer, settings). Added 2026-11-23 |
 | Shorts viewer: full screen, swipe for the next, the cook credited on each | Yes (2026-12-08) | No | See the decision log, 2026-12-08 |
 | Watch: cooking videos and Shorts, playing in the page | Yes (`/watch/`, `/watch/shorts/`, shelves on creator and cuisine pages, and among Browse's week of shelves since 2026-12-06; search, topics and "See all" since 2026-12-04) | No | Added 2026-12-03 |

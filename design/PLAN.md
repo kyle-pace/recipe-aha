@@ -471,3 +471,7 @@ From the December Mobbin comparison and mock tests. Nothing new to look at, only
 - On a phone, the lines above the first result get tighter (Narrow it, the count), Watch drops its intro and topic line once there are results, and Browse's list of shelves becomes a wrapped run of links.
 - Cuisine pages open with the cuisine's own cooks and their plainly-of-the-cuisine dishes; roundups never lead a page.
 
+
+## Report a problem (2026-12-12)
+
+For anyone who hits a wrong result, a dead link or a missing recipe and wants it fixed. It's a plain form in the reading column, nothing bold: radio choices for what went wrong, what you were looking at set off by the shelves' tomato rule (with a box to leave it out), a note, an optional email, and the ink "Send report" button. The links to it are words in the places a problem shows up: the count line, a recipe's ingredients, the footer. On sending, the form gives way to "Thanks, it's in".

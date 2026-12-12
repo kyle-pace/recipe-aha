@@ -12,7 +12,7 @@ import '../styles/theme.css';
 import '../styles/prose.css';
 import { ASSISTANTS_PAGE } from '../lib/assistants';
 
-const updated = 'December 11, 2026';
+const updated = 'December 12, 2026';
 ---
 
 <LabLayout
@@ -185,11 +185,26 @@ const updated = 'December 11, 2026';
       </p>
     </section>
 
+    <section aria-labelledby="reports">
+      <h2 id="reports">Reporting a problem</h2>
+      <p>
+        <a href="/report/">Report a problem</a> sends what you write, and only when you press Send. With it go the kind of problem you
+        picked, the search or recipe you were looking at (the form shows it, and you can leave it out), and whether it came from the
+        website or the app, with the app’s version and the kind of device. An email address goes with it only if you type one, and is
+        used only to reply to that report.
+      </p>
+      <p>
+        Reports are kept in Recipe Aha’s support desk, which runs on Atlassian’s Jira, until the problem is dealt with, and are deleted on
+        request. This site’s server passes each one to Jira and keeps no copy; it notes only whether sending worked. Nothing in a report
+        goes to analytics.
+      </p>
+    </section>
+
     <section aria-labelledby="sharing">
       <h2 id="sharing">Who else is involved</h2>
       <p>
         Nothing is sold, and nothing is shared for advertising. Two services help run the site and the app and only do that job: Cloudflare hosts the site and{' '}
-        <a href="https://amplitude.com">Amplitude</a> holds the anonymous usage. Apple delivers the app. Apart from the recipe photos and the videos (see <a href="#watch">Watching videos</a>), everything, fonts included, is
+        <a href="https://amplitude.com">Amplitude</a> holds the anonymous usage, and Atlassian’s Jira holds the problem reports people send. Apple delivers the app. Apart from the recipe photos and the videos (see <a href="#watch">Watching videos</a>), everything, fonts included, is
         served from this site.
       </p>
       <p>

@@ -41,6 +41,8 @@ export const SITE = {
     { href: '/?saved=1', label: 'Saved' },
     { href: '/about/', label: 'About' },
     { href: '/privacy/', label: 'Privacy' },
+    // "Report a problem" (2026-12-12): files a request in Kyle's Jira CSM (src/pages/report.astro).
+    { href: '/report/', label: 'Report a problem' },
   ],
   accessibilityHref: 'https://kylepace.dev/accessibility/',
   // "Send feedback" in the welcome dialog and first in every page's footer (Kyle,
