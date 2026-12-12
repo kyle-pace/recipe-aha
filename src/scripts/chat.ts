@@ -5,9 +5,9 @@
 //
 // Nothing is sent without the person choosing it: while a question is being typed, the
 // suggestions offer "Ask: …" with a line saying it goes to Claude, next to "Search for these
-// words" (search.ts). Picking Ask sends it here as a "findish:ask" event. The answer comes
+// words" (search.ts). Picking Ask sends it here as a "recipe-aha:ask" event. The answer comes
 // back as a sentence or two plus a search; the search goes back to search.ts as
-// "findish:show", which shows it with the page's own results, tags and filters, and the
+// "recipe-aha:show", which shows it with the page's own results, tags and filters, and the
 // sentence shows as one line above the results. Asking again while those results are up
 // carries on the same chat ("make it vegetarian"); changing the search by hand ends it.
 //
@@ -21,7 +21,7 @@ import '../styles/chat.css';
 
 const MAX_TURNS = 4; // then a fresh chat, to keep each one short and cheap
 const MAX_CHARS = 400;
-const STORE = 'findish-ask-answers';
+const STORE = 'recipe-aha-ask-answers';
 const KEPT = 8; // answers remembered for the visit
 
 /** One answer, as remembered: what was asked, what Ask said, and the chat up to it. */
@@ -99,9 +99,9 @@ function restore() {
   turns = a.turns;
   app.dataset.fromAsk = '1';
   draw(a);
-  dispatchEvent(new Event('findish:ask-ready')); // the box's hint now offers a follow-up
+  dispatchEvent(new Event('recipe-aha:ask-ready')); // the box's hint now offers a follow-up
 }
-addEventListener('findish:url', restore);
+addEventListener('recipe-aha:url', restore);
 
 // When the person changes the search by hand, search.ts drops data-from-ask: the chat is over.
 new MutationObserver(() => {
@@ -113,12 +113,12 @@ new MutationObserver(() => {
 
 const show = (query: string) => {
   const detail: { query: string; count?: number } = { query };
-  dispatchEvent(new CustomEvent('findish:show', { detail }));
+  dispatchEvent(new CustomEvent('recipe-aha:show', { detail }));
   return detail.count ?? 0;
 };
 
 /** The person's own words, searched by the page as if typed and entered. `notice` is shown with the count (Ask couldn't answer). */
-const searchWords = (text: string, notice = '') => dispatchEvent(new CustomEvent('findish:plain', { detail: { text: text.slice(0, 120), notice } }));
+const searchWords = (text: string, notice = '') => dispatchEvent(new CustomEvent('recipe-aha:plain', { detail: { text: text.slice(0, 120), notice } }));
 
 plain.addEventListener('click', () => {
   turns = [];
@@ -154,7 +154,7 @@ searchForm.addEventListener(
   true,
 );
 
-addEventListener('findish:ask', async (e) => {
+addEventListener('recipe-aha:ask', async (e) => {
   const text = String((e as CustomEvent<{ text: string }>).detail.text || '').trim().slice(0, MAX_CHARS);
   if (!text || busy) return;
   const asked = turns.filter((t) => t.role === 'user').length;
@@ -216,4 +216,4 @@ addEventListener('findish:ask', async (e) => {
 });
 
 restore();
-dispatchEvent(new Event('findish:ask-ready'));
+dispatchEvent(new Event('recipe-aha:ask-ready'));

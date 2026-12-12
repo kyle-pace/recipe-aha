@@ -13,7 +13,7 @@ this repo only; the app repo links to it rather than keeping a copy.
 
 | Piece | Source of truth | How the other side gets it |
 | --- | --- | --- |
-| The recipes, videos, creators, support links, cuisines, courses | `public/index.json`, built by `scripts/build-index.mjs` | The app downloads `https://findish.now/index.json` and reads it in `App/Sources/Index/RecipeIndex.swift` |
+| The recipes, videos, creators, support links, cuisines, courses | `public/index.json`, built by `scripts/build-index.mjs` | The app downloads `https://recipeaha.com/index.json` and reads it in `App/Sources/Index/RecipeIndex.swift` |
 | Search and ranking (typo fixing, dish-first order, diets, related rules) | `src/lib/search-core.mjs` | Bundled into the app with `src/lib/related.mjs` by `App/update-search.sh` (`App/Resources/findish-search.js`) and run on the device in JavaScriptCore |
 | Which sites are in Recipe Aha and how to back each creator | `sources.yaml` and the index's `support` | Through the index; the app has no list of its own |
 | Analytics events | The Recipe Aha Amplitude project's tracking plan | Both send to the same project with the same event names |
