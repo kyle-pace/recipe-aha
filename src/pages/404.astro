@@ -1,10 +1,30 @@
 ---
-// Not found, for any address recipeaha.com doesn't have.
+// Not found, for any address recipeaha.com doesn't have. Cloudflare serves it with a 404
+// status (the Worker hands a missing file to Astro's handler, which answers with this page).
+//
+// Rebuilt 2026-12-12 (Kyle: "a better 404 page"). Someone here followed an old link or made a
+// typo, and the fastest way back is the thing the site is for, so the page leads with a search
+// box. Then, when the address says something: the words in it are put in the box
+// ("/cuisine/sri-lankan/" gives "sri lankan"), and a page that moved to the Cooking Reference
+// (the globe, one cuisine, dish or ingredient, 2026-12-06) gets a link to where it went. Both
+// come from src/lib/not-found.mjs (tested), run by src/scripts/not-found.ts. Without
+// JavaScript the box is empty and everything else works.
+//
+// The one bold thing is the empty plate: the wordmark's plate, drawn big in tomato, as the
+// search page draws it small for a recipe with no photo. design/PLAN.md, "Page not found".
 import LabLayout from 'kp-design/layouts/LabLayout.astro';
-import { SITE } from '../lib/site';
+import { SITE, EXPLORE_LISTED } from '../lib/site';
 import SiteHead from '../components/SiteHead.astro';
 import '../styles/theme.css';
 import '../styles/prose.css';
+import '../styles/not-found.css';
+
+const places = [
+  { href: EXPLORE_LISTED ? '/explore/' : '/browse/', id: 'browse', name: 'Browse', what: 'This week’s recipes, and every cuisine, course and ingredient.' },
+  { href: '/watch/', id: 'watch', name: 'Watch', what: 'Cooking videos from the same cooks.' },
+  { href: '/creators/', id: 'creators', name: 'Creators', what: 'Every cook here, and how to back them.' },
+  { href: '/?saved=1', id: 'saved', name: 'Saved', what: 'The recipes you saved on this device.' },
+];
 ---
 
 <LabLayout
@@ -21,8 +41,42 @@ import '../styles/prose.css';
   noindex
 >
   <SiteHead />
-  <article class="prose">
-    <h1>Page not found</h1>
-    <p>There’s nothing at this address. <a href="/">Search for a recipe</a> instead.</p>
+  <article class="prose not-found" data-page="not-found">
+    <div class="plate" aria-hidden="true"></div>
+    <h1>This page isn’t here</h1>
+    <p class="lede">The link may be old, or the address may have a typo. The recipes are all still here.</p>
+
+    <p class="moved" id="moved" hidden data-amp-mask data-amp-mask-attributes="aria-label,title,href">
+      <span>That page moved.</span> <a id="moved-link" href="https://cookreference.com/" data-nf="moved"></a>
+    </p>
+
+    <form class="nf-search" action="/" method="get" role="search" data-nf="search" data-amp-mask data-amp-mask-attributes="aria-label,title,href,value">
+      <label for="nf-q">Search recipes and videos</label>
+      <div class="find-row">
+        <input id="nf-q" name="q" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" placeholder="A dish, an ingredient or a cook" aria-describedby="nf-from" />
+        <button type="submit">Search</button>
+      </div>
+      <p class="from" id="nf-from" hidden>We put the words from the address in the box.</p>
+    </form>
+
+    <h2>Or look around</h2>
+    <ul class="places">
+      {
+        places.map((p) => (
+          <li>
+            <a href={p.href} data-nf={p.id}>{p.name}</a>
+            <span>{p.what}</span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="tell">
+      Did a link on Recipe Aha bring you here? <a href="/report/" data-nf="report">Tell us it’s broken</a> and it’ll get fixed.
+    </p>
   </article>
 </LabLayout>
+
+<script>
+  import '../scripts/not-found.ts';
+</script>
