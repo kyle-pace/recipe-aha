@@ -95,6 +95,13 @@ it rather than adding a contradicting one below it.
 - **App:** the same form and the same endpoint, from Settings and a recipe's preview, with the app's version and device added (findish-app).
 - **How they relate:** *same*: one endpoint, the same kinds and words, the same events ("Opened Report Form", "Sent Problem Report", "Failed Problem Report").
 
+### 2026-12-12: The app's Recipes and Videos are full-width tabs, and "Start over" is a word
+
+- **Decision (Kyle, 2026-12-12):** the app's Recipes/Videos switch, a narrow segmented control in the search toolbar, was "odd and too narrow", and the pencil icon for a new search was unclear. He picked full-width tabs with counts over a full-width segmented control.
+- **Web:** unchanged: the results already have "Recipes N" and "Videos N" tabs over the count line (`#kind-tabs`), and "Start over" in the count line.
+- **App:** two tabs the width of the screen under the toolbar, "Recipes 31" and "Videos 27", the picked one bold over a tomato rule; at the accessibility text sizes the counts drop off the tabs and stay in the count line. The toolbar's pencil is now a "Start over" text button. Picking a tab sends the website's "Changed Results Tab" (findish-app PR 49).
+- **How they relate:** *same*.
+
 ### 2026-12-12: No video or Shorts totals at the top of Watch
 
 - **Decision (Kyle, 2026-12-12):** "There's no need to list the number of videos or shorts on the web or in the apps. Not at this level anyway. Only where it makes more sense."
