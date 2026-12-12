@@ -61,6 +61,7 @@ npm run preview   # builds, then runs it the way Cloudflare will
 | Sitemap | `src/pages/sitemap.xml.ts` (hand-written pages in `PAGES`; creator and browse pages from the index, dated by the latest crawl) |
 | Security headers | `public/_headers` |
 | Install as an app | `public/manifest.webmanifest`, icons in `public/icons/` (redraw with `node scripts/app-icons.mjs`) |
+| The app page (`/app/`, unlisted until `APP.live` in `src/lib/app-page.mjs`) | `src/pages/app.astro`; screens made from the App Store screenshots by `node scripts/app-shots.mjs` into `public/app/shots/` |
 | Share cards | `design/og*.html`, rendered to `public/og*.png` |
 | Outside hosts (recipe photos) | `.agents/allowed-hosts.txt` |
 

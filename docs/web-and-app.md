@@ -74,6 +74,13 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
+### 2026-12-12: A page for the app on the website
+
+- **Decision (Kyle, 2026-12-12):** an app page on recipeaha.com to go with the App Store launch, unlisted until the app is out, with a download banner to come.
+- **Web:** `/app/`, noindex and unlinked while `APP.live` in `src/lib/app-page.mjs` is off; on, it shows Apple's badge and Safari's download banner and joins the sitemap and footer. Its screens are the store screenshots with the store's headlines.
+- **App:** nothing to change. The page describes what the app adds (offline search, stars, press and hold, own words); keep those lines true when the app changes.
+- **How they relate:** web only: it is the app's page on the web.
+
 ### 2026-12-12: Report a problem, into Jira Customer Service Management
 
 - **Decision (Kyle, 2026-12-12):** people should be able to report problems with search results and other things "right from the apps", as tickets, "via a jira ticket", in "the jira csm product".
@@ -414,6 +421,7 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Preview what goes in a recipe before opening it | No | Yes (2026-12-08): press and hold a result | App only for now |
 | Clean recipe card, scaling, cook mode | No | Yes | App only: reads the creator's page inside the app |
 | Works offline | No | Yes | App keeps the last index |
+| A page about the app (`/app/`) | Yes (2026-12-12, unlisted until launch) | No | Web only: it's the app's page on the web |
 | Assistants (MCP) | Yes | No | Web only: it's a server |
 | Recipes for a shopping list (`/api/with`) | Yes | No | Web only: used by the Grocery Deals app |
 | Report a problem (into Jira CSM) | Yes (footer, results, a recipe's ingredients) | Yes (Settings, a recipe's preview) | Same endpoint, `/api/report`, the same kinds and events. Added 2026-12-12 |
