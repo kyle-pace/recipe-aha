@@ -5,27 +5,27 @@
     "1-home": {
       "file": "1-home.webp",
       "width": 600,
-      "height": 1253
+      "height": 1255
     },
     "2-dish": {
       "file": "2-dish.webp",
       "width": 600,
-      "height": 1251
+      "height": 1255
     },
     "3-ingredients": {
       "file": "3-ingredients.webp",
       "width": 600,
-      "height": 1251
+      "height": 1255
     },
     "4-watch": {
       "file": "4-watch.webp",
       "width": 600,
-      "height": 1253
+      "height": 1255
     },
     "5-creator": {
       "file": "5-creator.webp",
       "width": 600,
-      "height": 1253
+      "height": 1255
     }
   }
 }

@@ -25,27 +25,27 @@ export const SHOT_WIDTH = 600;
 export const SHOTS = [
   {
     id: '1-home',
-    headline: 'Recipes from cooks worth knowing',
-    alt: 'The app’s home screen: “What are you hungry for?”, new recipes this week and cuisines to start with, with a search box at the bottom.',
+    headline: 'Find a dish from cooks worth knowing',
+    alt: 'The app’s home screen: “What are you hungry for?” with “dumplings” typed in the box and suggestions under it, an ingredient and dumpling recipes from different cooks.',
   },
   {
     id: '2-dish',
-    headline: 'One search, every cook',
-    alt: 'Results for dumplings: momo, gyoza, potstickers and mandu from different cooks, each with its time and cuisine.',
+    headline: 'Search 100+ cooks at once',
+    alt: 'Results for dumplings: momo, potstickers, mandu and pierogi from four different cooks, each with its time and cuisine, and quick filters at the bottom.',
   },
   {
     id: '3-ingredients',
-    headline: 'Cook with what you have',
-    alt: 'Results for chicken and rice, starting with the recipes that use both.',
+    headline: 'Start with what’s in your fridge',
+    alt: 'Results for cabbage and pork, starting with the 7 recipes that use both: potsticker dumplings, gołąbki cabbage rolls and kimchi mandu.',
   },
   {
     id: '4-watch',
-    headline: 'Watch them cook',
-    alt: 'The Watch tab: a cook’s video to play, cuisines to pick from and a row of Shorts.',
+    headline: 'Watch them make it',
+    alt: 'The Watch tab: a cook’s video of folding pork and cabbage jiaozi, ready to play, cuisines to pick from and a row of Shorts.',
   },
   {
     id: '5-creator',
-    headline: 'Every recipe opens on the cook’s site',
-    alt: 'A cook’s page: their site, ways to back them, and their recipes.',
+    headline: 'Get to know the cook, and support them',
+    alt: 'A cook’s page: who they are, a link to their site, their membership and cookbook to back them, and their recipes.',
   },
 ];
