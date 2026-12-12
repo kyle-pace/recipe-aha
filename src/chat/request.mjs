@@ -1,4 +1,4 @@
-// Small guards for POST /api/chat and POST /api/with (src/pages/api/), kept here without any
+// Small guards for POST /api/chat, /api/with and /api/search (src/pages/api/), kept here without any
 // Worker code so `npm test` can run them.
 
 /**

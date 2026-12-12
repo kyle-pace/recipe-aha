@@ -62,7 +62,7 @@ export function cleanTitle(title = '') {
 }
 
 /** How many of each channel's newest uploads go in watch.json. */
-import { cuisineInTitle, PARENTS } from './cuisine.mjs';
+import { cuisineInTitle, PARENTS, VIDEO_NAMED } from './cuisine.mjs';
 
 export const PER_CHANNEL = { videos: 24, shorts: 30 };
 
@@ -160,7 +160,7 @@ export function videoCuisine(title, channelCuisine = '', channelName = '') {
   // Cooking 101") isn't naming a cuisine: take the name out first.
   const own = String(channelName).trim();
   const t = own ? String(title).split(own).join(' ') : String(title);
-  return cuisineInTitle(t) || channelCuisine || '';
+  return cuisineInTitle(t, VIDEO_NAMED) || channelCuisine || '';
 }
 
 // Where a cook lives says little about what they cook: these are never a channel's cuisine.

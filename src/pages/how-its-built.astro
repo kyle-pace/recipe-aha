@@ -41,7 +41,7 @@ const creators: number = index.sources.length;
         <div><dt>Recipes</dt><dd>{n(recipes)}</dd></div>
         <div><dt>Videos</dt><dd>{n(videos)}</dd></div>
         <div><dt>Creators</dt><dd>{n(creators)}</dd></div>
-        <div><dt>Search server</dt><dd>none</dd></div>
+        <div><dt>Search server</dt><dd>first search only</dd></div>
       </dl>
     </section>
 
@@ -94,7 +94,7 @@ const creators: number = index.sources.length;
           If the index comes out with far fewer recipes or videos than the last crawl counted, or with one of its sites or channels missing, the build stops and the site keeps the one it has.
         </li>
         <li>
-          <strong>No search server.</strong> The browser downloads the index and searches it locally. Its copy is packed smaller
+          <strong>Almost no search server.</strong> The browser downloads the index and searches it locally. Its copy is packed smaller
           (<code>src/lib/index-format.mjs</code>) and comes in three files: the recipes first, about 1.3 megabytes as sent for
           40,000 recipes, then their photos (about 490 kilobytes), which download while the phone gets the recipes ready to
           search, then the videos (about 540 kilobytes). On a mid-range phone with good 4G, a search link shows its first
@@ -104,7 +104,9 @@ const creators: number = index.sources.length;
           the page shows it in under a second while the rest of the index arrives. Each
           file is named after what's in it, so your browser keeps it and downloads it again only after a crawl changes it.
           Unpacked, it's exactly <code>index.json</code>, which feeds the MCP server (<code>src/pages/mcp.ts</code>) and the
-          Grocery Deals lookup (<code>api/with.ts</code>), the only parts that run on the server.
+          Grocery Deals lookup (<code>api/with.ts</code>). A search made before the recipes arrive is the one exception: the
+          page sends just its words to <code>api/search.ts</code>, which runs the MCP server's search and answers with a few
+          cards until the page's own search takes over. Those are the only parts that run on the server.
         </li>
       </ol>
     </section>

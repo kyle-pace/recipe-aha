@@ -218,7 +218,7 @@ check('Surprise me is a die in the box on the home page, named for screen reader
   await phone.context().close();
   const wide = await open('/', { width: 1280, height: 800 });
   assert.ok((await wide.locator('.dice-words').boundingBox()).width > 40);
-  assert.deepEqual(await wide.locator('.home-actions a').allTextContents(), ['Browse', 'Watch', 'Creators']);
+  assert.deepEqual(await wide.locator('.home-actions a').allTextContents(), ['Browse', 'Watch', 'Creators', 'Cooking Reference']);
   await wide.context().close();
 });
 
@@ -299,7 +299,7 @@ check('a shelf\'s "See all" link is laid out as results, with its tag, before th
   await context.close();
 });
 
-check('a search that is exactly one dish, or one ingredient, with a page on the cooking reference gets one line to it', async () => {
+check('a search that is exactly one dish, or one ingredient, with a page on the Cooking Reference gets one line to it', async () => {
   const page = await open('/');
   // The links arrive after the recipes and videos, when the browser is idle
   const links = JSON.parse(readFileSync(join(dist, 'explore/links.json'), 'utf8'));
@@ -308,7 +308,7 @@ check('a search that is exactly one dish, or one ingredient, with a page on the 
   await page.waitForTimeout(300);
   await searchFor(page, 'bibimbap');
   const note = page.locator('#note a[data-explore-note="dish"]');
-  assert.equal(await note.getAttribute('href'), 'https://cooking.kylepace.net/dishes/bibimbap/');
+  assert.equal(await note.getAttribute('href'), 'https://cookreference.com/dishes/bibimbap/');
   assert.match(await note.innerText(), /^About Bibimbap$/);
   // One more word and it is no longer exactly that dish
   await searchFor(page, 'easy weeknight bibimbap bowls');
@@ -318,7 +318,7 @@ check('a search that is exactly one dish, or one ingredient, with a page on the 
   await page.waitForSelector('#app[data-state="ready"]');
   await page.waitForTimeout(1200);
   assert.equal(await page.locator('#note:visible a[data-explore-note]').count(), 0);
-  // One ingredient tag with a page on the cooking reference
+  // One ingredient tag with a page on the Cooking Reference
   const [id, ing] = Object.entries(links.ingredients)[0];
   await page.goto(`${origin}/?with=${id}`);
   await page.waitForSelector('#app[data-state="ready"]');
@@ -391,7 +391,8 @@ check('A Short opens the full-screen viewer, steps to the next without autoplayi
   await page.keyboard.press('ArrowUp');
   await page.waitForFunction((id) => [...document.querySelectorAll('dialog.reel iframe')].some((f) => f.src.includes(id)), ids[1]);
   await page.keyboard.press('Escape');
-  await page.waitForTimeout(100);
+  // The close event empties the track; wait for it rather than a fixed 100 ms (flaky, 2026-12-11)
+  await page.waitForFunction(() => !document.querySelector('dialog.reel iframe'), null, { timeout: 2000 }).catch(() => {});
   assert.equal(await page.locator('dialog.reel iframe').count(), 0);
   assert.equal(await page.evaluate(() => document.activeElement?.dataset?.video), ids[1]);
   await page.context().close();
@@ -624,4 +625,112 @@ check('a common link shows its first page before the index, and the index draws 
     photosIn();
     await context.close();
   }
+});
+
+// 2026-12-11: on a slow first visit the recipes take seconds to arrive. A search made before
+// then goes to the server (/api/search, which this static server doesn't have, so it is
+// answered here), its answer is drawn as plain cards marked provisional, and the page's own
+// search replaces them completely once the recipes are in.
+const EARLY = {
+  total: 2,
+  recipes: [
+    { name: 'Server Early Card One', url: 'https://example.com/one/', from: 'The Woks of Life', source: 'woks', key: 'woks:/one/', minutes: 30, cuisine: 'Chinese', image: 'https://example.com/one.jpg' },
+    { name: 'Server Early Card Two', url: 'https://example.com/two/', from: 'Hot Thai Kitchen', source: 'htk', key: 'htk:/two/', minutes: null, cuisine: '', image: null },
+  ],
+};
+/** A phone whose recipes wait until `release()`, and whose /api/search answers with `answer` (null: it fails). */
+async function slowFirstVisit(answer = EARLY) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.route((url) => url.hostname !== '127.0.0.1', (route) => route.abort());
+  // The early card's photo loads (one that fails gives way to the empty plate).
+  await page.route('https://example.com/one.jpg', (route) => route.fulfill({ status: 200, contentType: 'image/png', body: readFileSync(join(dist, 'favicon-v5-96.png')) }));
+  let release;
+  const held = new Promise((done) => (release = done));
+  await page.route('**/i/recipes.*', async (route) => {
+    await held;
+    await route.continue().catch(() => {});
+  });
+  const asked = [];
+  await page.route('**/api/search**', (route) => {
+    const r = route.request();
+    asked.push({ method: r.method(), url: r.url(), body: r.postData() });
+    return answer ? route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(answer) }) : route.fulfill({ status: 500, body: '' });
+  });
+  return { context, page, asked, release: () => release() };
+}
+
+check('first visit: a search before the recipes load is answered by the server, then replaced by the page’s own', async () => {
+  const { context, page, asked, release } = await slowFirstVisit();
+  await page.goto(origin + '/');
+  // Enter on an empty box sends nothing.
+  await page.press('#q', 'Enter');
+  await page.waitForTimeout(200);
+  assert.equal(asked.length, 0);
+  await page.fill('#q', 'mapo tofu');
+  await page.press('#q', 'Enter');
+  await page.waitForSelector('#results[data-provisional] .row');
+  assert.equal(await page.evaluate(() => document.getElementById('app').dataset.state), 'loading');
+  // Only the words, in the body of a POST, never in the address.
+  assert.deepEqual(asked.map((a) => [a.method, new URL(a.url).search, JSON.parse(a.body)]), [['POST', '', { q: 'mapo tofu' }]]);
+  assert.equal(await page.locator('#status').textContent(), '2 recipes.');
+  const first = page.locator('#results .row').first();
+  assert.equal(await first.locator('h3 a').getAttribute('href'), 'https://example.com/one/');
+  assert.match(await first.locator('.meta').textContent(), /^30 minutes, Chinese, from The Woks of Life\.$/);
+  assert.equal(await first.locator('.photo img').getAttribute('src'), 'https://example.com/one.jpg');
+  assert.equal(await page.locator('#results .row').nth(1).locator('.no-photo').count(), 1);
+  // Not dimmed like a list that is waiting.
+  assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('results')).opacity), '1');
+
+  release();
+  await page.waitForSelector('#app[data-state="ready"]');
+  await page.waitForTimeout(250);
+  assert.equal(await page.evaluate(() => document.getElementById('results').hasAttribute('data-provisional')), false);
+  assert.equal(await page.locator('#results').getByText('Server Early Card').count(), 0);
+  assert.ok((await page.locator('#results .row').count()) > 0, 'the page’s own results');
+  assert.match(await page.locator('#status').textContent(), /\d+ recipes/);
+  assert.equal(await page.evaluate(() => new URLSearchParams(location.search).get('q')), 'mapo tofu');
+  // Searches from here on stay in the browser.
+  await searchFor(page, 'pad thai');
+  assert.equal(asked.length, 1);
+  await context.close();
+});
+
+check('first visit: a link to a search is answered early too, and a failed answer changes nothing', async () => {
+  // "tofu" has no ready-made first page (scripts/quick-results.mjs), so the server answers it.
+  const one = await slowFirstVisit();
+  await one.page.goto(origin + '/?q=tofu');
+  await one.page.waitForSelector('#results[data-provisional] .row');
+  assert.deepEqual(one.asked.map((a) => JSON.parse(a.body)), [{ q: 'tofu' }]);
+  one.release();
+  await one.page.waitForSelector('#app[data-state="ready"]');
+  await one.page.waitForTimeout(250);
+  assert.equal(await one.page.locator('#results').getByText('Server Early Card').count(), 0);
+  assert.ok((await one.page.locator('#results .row').count()) > 0);
+  await one.context.close();
+
+  // "mapo tofu" has a ready-made first page: it wins, and the server's answer never draws over it.
+  const quick = await slowFirstVisit();
+  await quick.page.goto(origin + '/?q=mapo+tofu');
+  await quick.page.waitForSelector('#app[data-preview] #results .row');
+  await quick.page.waitForTimeout(500);
+  assert.equal(await quick.page.locator('#results').getByText('Server Early Card').count(), 0);
+  assert.equal(await quick.page.evaluate(() => document.getElementById('results').hasAttribute('data-provisional')), false);
+  quick.release();
+  await quick.page.waitForSelector('#app[data-state="ready"]');
+  await quick.context.close();
+
+  const two = await slowFirstVisit(null);
+  await two.page.goto(origin + '/');
+  await two.page.fill('#q', 'mapo tofu');
+  await two.page.press('#q', 'Enter');
+  await two.page.waitForTimeout(500);
+  assert.equal(two.asked.length, 1);
+  assert.equal(await two.page.locator('#status').textContent(), 'Loading the recipes…');
+  assert.equal(await two.page.locator('#results .row').count(), 0);
+  two.release();
+  await two.page.waitForSelector('#app[data-state="ready"]');
+  await two.page.waitForTimeout(250);
+  assert.ok((await two.page.locator('#results .row').count()) > 0);
+  await two.context.close();
 });

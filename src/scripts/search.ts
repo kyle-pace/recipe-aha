@@ -1,6 +1,7 @@
 // Recipe Aha, in the browser. Loads the index once, then every keystroke searches it locally:
-// no server and no search service. What's typed stays on the page, unless Ask is on and it
-// reads like a question (see the end of this file).
+// no search service. What's typed stays on the page, unless Ask is on and it reads like a
+// question (see the end of this file), or it was searched before the recipes had loaded
+// (earlySearch: the server answers that one search until the page can).
 //
 // The index comes in two files (src/scripts/index-load.ts): the recipes first, about
 // 290 KB over the wire, then the videos, about 170 KB, once the recipes are on the page.
@@ -221,6 +222,10 @@ function preview(q: Quick): Recipe[] | null {
     moreBtn.hidden = true;
     $('narrow').hidden = true;
     app.dataset.preview = '';
+    // The ready-made page is the page's own search: the server's early answer (earlySearch)
+    // is no longer wanted, whether it came first or is still on its way.
+    earlySeq++;
+    delete resultsEl.dataset.provisional;
     drew = recipes;
   }
   data = undefined as unknown as Index;
@@ -279,6 +284,8 @@ async function load() {
   // "See all" on a Discover shelf, or a link to one.
   if (history.state == null && state.keep === 'collection') track('Opened Collection Search', { collection_id: state.collection, recipe_count: state.listKeys.length });
   state.shown = entryShown = shownFrom(history.state);
+  // The server's early answer, if any, makes way for the page's own (drawn just below).
+  dropEarly();
   app.dataset.state = 'ready';
   // Enter was pressed before the recipes had loaded: search for what's in the box now.
   // Anything typed meanwhile stays in the box; the page is never drawn over it.
@@ -697,7 +704,11 @@ function render() {
     statusEl.innerHTML = hits.length === 1 ? 'Nothing has every word, so this 1 recipe has most of them.' : `Nothing has every word, so these ${plural(hits.length, 'recipe')} have most of them.`;
   else if (state.show === 'videos' && !videos.length) statusEl.textContent = videosMissing ? 'The videos didn’t load this time. Refresh the page to try again.' : 'No videos match all of that.';
   else if (!hits.length && videos.length) statusEl.innerHTML = `<strong>${videos.length.toLocaleString()}</strong> ${videos.length === 1 ? 'video' : 'videos'} on YouTube.`;
-  else if (!hits.length) statusEl.textContent = 'Nothing matches all of that.';
+  else if (!hits.length) {
+    // Only words, and nothing has them: "all of that" read oddly for one word (as in the app).
+    const words = soleQuery(queryOf(state).toString());
+    statusEl.textContent = words ? `No recipe here is called “${words}”.` : 'Nothing matches all of that.';
+  }
   else if (state.with.length > 1) {
     // Lead with what was asked for: how many use every one. The looser count follows.
     const all = hits.filter((h) => h.used.length === state.with.length).length;
@@ -1062,7 +1073,7 @@ function renderVideos(hits: VideoRow[], q: string[], only: boolean) {
 
 // ---------------------------------------------------------------------------------------
 // When a search is just one cuisine, one quiet line above the results links to that cuisine's
-// page on the cooking reference (since 2026-12-06; before that /explore/cuisine/<slug>/ here).
+// page on the Cooking Reference (since 2026-12-06; before that /explore/cuisine/<slug>/ here).
 // Until 2026-11-16 it was a card with a Wikipedia sentence; Kyle dropped it as filler.
 // The links load (public/notes.json) only the first time the line is needed.
 
@@ -1071,7 +1082,7 @@ let notes: { cuisines: Record<string, Note> } | null = null;
 let notesLoading = false;
 
 // The same line for a search that is exactly one dish the explorer has a page for, or exactly one
-// ingredient with a page on the cooking reference, where both live since 2026-12-06
+// ingredient with a page on the Cooking Reference, where both live since 2026-12-06
 // (2026-11-27, then pages here): /explore/links.json, written at
 // build time. It is fetched once the recipes are in, while the browser is idle, and a search
 // drawn before it lands simply has no line: nothing is held open for it and nothing moves.
@@ -1086,17 +1097,17 @@ function loadLinks() {
       for (const [ref, d] of Object.entries(l.dishes as Record<string, { name?: unknown }>)) {
         if (typeof d?.name !== 'string' || !/^dish\/[a-z0-9-]+$/.test(ref)) continue;
         const key = words(d.name).join(' ');
-        if (key && !dishes.has(key)) dishes.set(key, { name: d.name, page: `https://cooking.kylepace.net/dishes/${ref.slice(5)}/` });
+        if (key && !dishes.has(key)) dishes.set(key, { name: d.name, page: `https://cookreference.com/dishes/${ref.slice(5)}/` });
       }
       const ingredients: Record<string, Note> = {};
       for (const [id, n] of Object.entries(l.ingredients as Record<string, Partial<Note>>))
-        if (typeof n?.name === 'string' && typeof n.page === 'string' && /^https:\/\/cooking\.kylepace\.net\/globe\/ingredient\/[a-z0-9-]+\/$/.test(n.page)) ingredients[id] = { name: n.name, page: n.page };
+        if (typeof n?.name === 'string' && typeof n.page === 'string' && /^https:\/\/cookreference\.com\/globe\/ingredient\/[a-z0-9-]+\/$/.test(n.page)) ingredients[id] = { name: n.name, page: n.page };
       links = { dishes, ingredients };
     })
     .catch(() => {});
 }
 
-/** A dish or ingredient page on the cooking reference for this search, when the search is exactly that one thing. */
+/** A dish or ingredient page on the Cooking Reference for this search, when the search is exactly that one thing. */
 function exploreNote(): string {
   if (!links || state.picked >= 0) return '';
   const others = state.sites.size || state.without.length || state.notWords.length || state.fresh || state.cuisine || state.course || state.diet || state.time || state.keep;
@@ -1253,7 +1264,11 @@ function supportLine(id: string, from = 'results'): string {
 // "Surprise me" ("Pick one at random" until 2026-11-26): from what you're looking at, or from everything.
 
 function pickRandom() {
-  const pool = isBlank() ? recipes.map((r) => ({ r })) : search();
+  const all = isBlank() ? recipes.map((r) => ({ r })) : search();
+  // A pick is a recipe to look at, so it comes with its photo when the pool has any (Kyle,
+  // 2026-12-10). A pool of only photo-less recipes still picks from them.
+  const withPhoto = all.filter((h) => h.r.img);
+  const pool = withPhoto.length ? withPhoto : all;
   if (!pool.length) return;
   let next = pool[Math.floor(Math.random() * pool.length)].r.i;
   if (pool.length > 1 && next === state.picked) next = pool[(pool.findIndex((h) => h.r.i === next) + 1) % pool.length].r.i;
@@ -2081,6 +2096,81 @@ const askChosen = {
   },
 };
 
+// ---------------------------------------------------------------------------------------
+// The first search, before the recipes have loaded
+//
+// On a slow connection the recipes take seconds to arrive. A search made before then is
+// sent to the server (src/pages/api/search.ts): only the words, in the body of a POST, never
+// in an address. Its answer is drawn as plain cards, marked data-provisional on the list,
+// and load() wipes them for the page's own search the moment the recipes are ready. If the
+// server is slow or fails, nothing changes: the page says "Loading the recipes…" as before.
+
+type EarlyRecipe = { name: string; url: string; from: string; source?: string; key?: string; minutes?: number | null; cuisine?: string; image?: string | null };
+type EarlyAnswer = { total: number; recipes: EarlyRecipe[]; loose?: boolean };
+
+/** Counts the early searches, so only the latest one's answer is drawn. load() moves it on too. */
+let earlySeq = 0;
+const EARLY_WAIT = 8000; // ms; after this the recipes are nearly in anyway
+
+function earlySearch(text: string) {
+  const q = text.trim().slice(0, 200);
+  if (!q || ready) return;
+  const seq = ++earlySeq;
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), EARLY_WAIT);
+  fetch('/api/search', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q }), signal: stop.signal })
+    .then((r) => (r.ok ? (r.json() as Promise<EarlyAnswer>) : null))
+    .then((a) => {
+      if (a && seq === earlySeq && !ready && app.dataset.state === 'loading') drawEarly(a);
+    })
+    .catch(() => {})
+    .finally(() => clearTimeout(timer));
+}
+
+const webLink = (u: unknown) => typeof u === 'string' && /^https?:\/\//i.test(u);
+
+function drawEarly(a: EarlyAnswer) {
+  // A ready-made first page (preview) is already up, and it's the better answer.
+  if ('preview' in app.dataset) return;
+  const list = (Array.isArray(a.recipes) ? a.recipes : []).filter((r) => r && typeof r.name === 'string' && webLink(r.url));
+  const total = Math.max(Number(a.total) || 0, list.length);
+  // Nothing found: the page's own answer (with its ideas for what to try) is worth the wait.
+  if (!list.length) return;
+  resultsEl.dataset.provisional = '1';
+  resultsEl.innerHTML = list
+    .map((r, n) => {
+      const photo = r.image && (webLink(r.image) || r.image.startsWith('/'))
+        ? `<img src="${esc(r.image)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="480" height="360">`
+        : `<span class="no-photo" aria-hidden="true"></span>`;
+      const bits = [r.minutes ? fmtTime(r.minutes) : '', r.cuisine || ''].filter(Boolean);
+      const id = String(r.source || '');
+      const who = id ? `<a href="/creators/${esc(id.replace(/-yt$/, ''))}/" data-creator-page="${esc(id)}" data-from="results">${esc(r.from)}</a>` : esc(r.from);
+      return `<li><article class="row">
+    <div class="text">
+      <h3><a href="${esc(r.url)}" data-pos="${n + 1}" data-src-id="${esc(id || 'unknown')}"${r.key ? ` data-key="${esc(r.key)}"` : ''} data-from="results">${esc(r.name)}</a></h3>
+      <p class="meta">${bits.length ? `${esc(bits.join(', '))}, from ` : 'From '}${who}.</p>
+    </div>
+    <div class="photo">${photo}</div>
+  </article></li>`;
+    })
+    .join('');
+  moreBtn.hidden = true;
+  statusEl.innerHTML = a.loose
+    ? total === 1
+      ? 'Nothing has every word, so this 1 recipe has most of them.'
+      : `Nothing has every word, so these ${plural(total, 'recipe')} have most of them.`
+    : `<strong>${total.toLocaleString()}</strong> ${total === 1 ? 'recipe' : 'recipes'}.`;
+}
+
+/** The recipes are in: the early answer goes, and the page's own search takes its place. */
+function dropEarly() {
+  earlySeq++;
+  if (!resultsEl.dataset.provisional) return;
+  delete resultsEl.dataset.provisional;
+  resultsEl.innerHTML = '';
+  statusEl.textContent = '';
+}
+
 /**
  * Search for what's in the box. `how` is 'enter' for the Enter key or the button, 'ask'
  * when the person picked "Ask: …", and 'plain' for "Search for these words".
@@ -2092,6 +2182,8 @@ function submit(how: 'enter' | 'ask' | 'plain' = 'enter') {
     submitWaiting = true;
     page.dataset.mode = 'results';
     statusEl.textContent = 'Loading the recipes…';
+    // Meanwhile the server can answer this one search (see earlySearch).
+    earlySearch(qInput.value);
     return;
   }
   submitWaiting = false;
@@ -2342,7 +2434,9 @@ qInput.addEventListener('input', () => {
   }
   suggest.open();
 });
-qInput.addEventListener('focus', () => suggest.panel.hidden && suggest.open());
+/** Set while the page itself moves focus to the box, so the suggestions don't open over it. */
+let quietFocus = false;
+qInput.addEventListener('focus', () => !quietFocus && suggest.panel.hidden && suggest.open());
 qInput.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
@@ -2564,7 +2658,15 @@ app.addEventListener('click', (e) => {
     render();
     writeUrl(true);
     remember();
-    qInput.focus();
+    // Taking off the last tag used to put the cursor in the box, which on a phone opened the
+    // keyboard and the recent searches over the rest of the search, covering the filter
+    // tags left (Kyle's review, 2026-12-11). A keyboard user (no pointer: detail 0) still
+    // lands in the box, without the recent searches; a tap just lets go of the button.
+    if ((e as MouseEvent).detail === 0) {
+      quietFocus = true;
+      qInput.focus();
+      quietFocus = false;
+    } else (el as HTMLElement).blur();
   } else if (el.dataset.fix) {
     if (el.dataset.fix === 'clear') clearAll();
     else emptyFixes[Number(el.dataset.fix)]?.();
@@ -2578,6 +2680,9 @@ app.addEventListener('click', (e) => {
     // Browse, Watch and Creators beside the wordmark after a search (2026-12-06).
     const head = el.dataset.head;
     track(head === 'watch' ? 'Opened Watch' : head === 'creators' ? 'Opened Creators' : 'Opened Explore', { opened_from: 'results' });
+  } else if (el.dataset.switch) {
+    // "Cooking Reference" under the box, the way over to the reference (2026-12-10).
+    track('Opened Cooking Reference', { opened_from: 'home' });
   } else if (el.dataset.creators === 'home') {
     track('Opened Creators', { opened_from: 'home' });
   } else if (el.dataset.explore === 'home') {
@@ -2743,6 +2848,11 @@ addEventListener('findish:plain', (e) => {
 // Read before the page loads: a link that is only words has its address rewritten (see
 // load), which would take the ?chat=1 switch with it.
 const askWanted = askOn();
+// A link that is only words (/?q=mapo+tofu), opened fresh: the server answers it while the
+// recipes load, as it does a search typed before then. Not with a creator or a shared list
+// in the link, which the server's answer wouldn't hold to.
+const arrivedWith = history.state == null && !new URLSearchParams(location.search).has('site') && !/^#list=/.test(location.hash) ? soleQuery(location.search) : '';
+if (arrivedWith) earlySearch(arrivedWith);
 load().then(() => {
   if (askWanted) import('./chat.ts');
 });

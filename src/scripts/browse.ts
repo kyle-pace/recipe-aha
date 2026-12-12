@@ -30,7 +30,7 @@ document.addEventListener('click', (e) => {
   const d = a.dataset;
   const section = a.closest<HTMLElement>('[data-section]')?.dataset.section;
   const where = section ? { browse_section: section } : {};
-  // The lines to this cuisine's or ingredient's page on the cooking reference (since 2026-12-06,
+  // The lines to this cuisine's or ingredient's page on the Cooking Reference (since 2026-12-06,
   // when the About section moved there).
   if (d.reference) track('Opened Cooking Reference', { opened_from: kind, browse_page: slug, cuisine: d.reference });
   else if (d.referenceIngredient) track('Opened Cooking Reference', { opened_from: kind, browse_page: slug });

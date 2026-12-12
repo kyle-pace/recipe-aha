@@ -21,7 +21,7 @@ test('the new address, and any other host, is answered here', () => {
 });
 
 test('what assistants and older apps call is answered in place', () => {
-  for (const p of ['/mcp', '/api/with', '/api/chat', '/index.json', '/discover.json', '/discover/keys.json', '/i/recipes.abc.json', '/explore/app/data/web/daily.json', '/explore/links.json']) {
+  for (const p of ['/mcp', '/api/with', '/api/chat', '/api/search', '/index.json', '/discover.json', '/discover/keys.json', '/i/recipes.abc.json', '/explore/app/data/web/daily.json', '/explore/links.json']) {
     assert.equal(old(p), null, p);
     assert.equal(old(p, { method: 'POST' }), null, p);
   }

@@ -238,6 +238,9 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
           {EXPLORE_LISTED && <a class="lucky" href="/explore/" data-explore="home">Browse</a>}
           <a class="lucky" href="/watch/" data-watch="home">Watch</a>
           <a class="lucky" href="/creators/" data-creators="home">Creators</a>
+          <!-- The way over to the Cooking Reference (Kyle, 2026-12-10: an easy way back and forth
+               that blends in). The reference's home page links back beside "What is this?". -->
+          <a class="lucky" href="https://cookreference.com/" data-switch="cooking_reference">Cooking Reference</a>
         </p>
       </form>
 
@@ -2150,14 +2153,38 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
     color: var(--ink);
   }
 
+  /* "Pick another" is the card's one action, so it is a filled button, not a text link. */
   .picked .lucky {
-    margin-top: var(--space-4);
-    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-6);
+    padding: 0 var(--space-5, 1.25rem);
+    border-radius: 0.35rem;
+    background: var(--go);
+    color: var(--go-ink);
+    font-weight: 700;
+    text-decoration: none;
   }
 
+  .picked .lucky:hover {
+    filter: brightness(1.08);
+  }
+
+  .picked .lucky:focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 2px;
+  }
+
+  /* On a phone the photo goes on top, full width, and the words under it. */
   @media (max-width: 30rem) {
     .picked :global(.row) {
       grid-template-columns: 1fr;
+    }
+
+    .picked :global(.row .text) {
+      grid-row: 2;
+      grid-column: 1;
     }
   }
 
@@ -2285,7 +2312,7 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
     color: var(--ink);
   }
 
-  .app[data-state='loading'] .results {
+  .app[data-state='loading'] .results:not([data-provisional]) {
     opacity: 0.5;
   }
 

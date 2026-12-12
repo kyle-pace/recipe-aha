@@ -1,5 +1,6 @@
 // The one place the server reads the index: the MCP endpoint (src/pages/mcp.ts), Ask
-// (src/pages/api/chat.ts) and the list endpoint (src/pages/api/with.ts) all call loadIndex(),
+// (src/pages/api/chat.ts), the list endpoint (src/pages/api/with.ts) and the page's first
+// search (src/pages/api/search.ts) all call loadIndex(),
 // so a running copy of the Worker (an isolate) parses the 2 MB file once and shares it,
 // instead of each endpoint keeping its own copy.
 //

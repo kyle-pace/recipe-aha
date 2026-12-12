@@ -22,7 +22,7 @@ import VideoShelf from './VideoShelf.astro';
 import { forCuisine } from '../lib/watch';
 
 const { b } = Astro.props as { b: Browse };
-// "How to cook it" on the cooking reference (Kyle, 2026-12-06, after the globe moved there):
+// "How to cook it" on the Cooking Reference (Kyle, 2026-12-06, after the globe moved there):
 // both sites take cuisine slugs from the world cuisine explorer, so our explorer match is
 // the reference's slug. Only when the reference has that page (scripts/reference-cuisines.mjs).
 const referenceSlug = b.kind === 'cuisine' ? exploreRef(b)?.replace(/^cuisine\//, '') : undefined;
@@ -78,7 +78,7 @@ const quickSearch = `${b.search}&time=${QUICK_MINUTES}`;
 // cuisine pages that cook with it most.
 const lean = b.kind === 'cuisine' ? signatureIngredients(b) : [];
 const courseWords = b.courses.map((c) => COURSE_WORDS[c.id]).filter(Boolean).slice(0, 3);
-// An ingredient's page on the cooking reference (since 2026-12-06, when the explorer's pages
+// An ingredient's page on the Cooking Reference (since 2026-12-06, when the explorer's pages
 // and this page's About section moved there): where it's cooked and grown, and what goes with it.
 const ingredientPage = referenceIngredient(b);
 const kinds = kindsOf(b);

@@ -91,11 +91,11 @@ find something, so it shouldn't take the first screen. He wants it on its own pa
 very findable, and Explore about finding recipes and creators, with what's in season.
 `/explore/` is now the week's shelves and Browse (top cuisines and ingredients, the courses,
 a line to creators), with one ink button at the top, "The globe", which went to `/explore/globe/`
-(the old top of the page) until 2026-12-06, when the globe moved to the cooking reference at
-cooking.kylepace.net/globe/ (Kyle's call; no redirect). Still to think through with Kyle: whether `/browse/` folds in
+(the old top of the page) until 2026-12-06, when the globe moved to the Cooking Reference at
+cookreference.com/globe/ (Kyle's call; no redirect). Still to think through with Kyle: whether `/browse/` folds in
 fully, how creators show up here beyond one line, and whether the globe also wants a link
 from the home page or footer.
 
 ## 2026-12-06: moved on
 
-The globe, Every ingredient, the item pages and the About sections moved to the cooking reference (kyle-pace/cooking-reference) at Kyle's call, with no redirects. Recipe Aha keeps Browse at `/explore/`, the explorer copy and `/explore/app/` for the app, the photo route and `/explore/links.json`. The rest of this plan is history.
+The globe, Every ingredient, the item pages and the About sections moved to the Cooking Reference (kyle-pace/cooking-reference) at Kyle's call, with no redirects. Recipe Aha keeps Browse at `/explore/`, the explorer copy and `/explore/app/` for the app, the photo route and `/explore/links.json`. The rest of this plan is history.
