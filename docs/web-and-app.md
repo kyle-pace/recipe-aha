@@ -74,6 +74,13 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
+### 2026-12-12: A recipe page in the app stays on the cook's site
+
+- **Decision (Kyle, 2026-12-12, "ok on the age rating"):** in the app, links that leave the cook's site open in Safari, so the App Store rates the app 4+ instead of 16+ for unrestricted web access.
+- **Web:** nothing to change: a recipe already opens on the cook's site in the browser.
+- **App:** the in-app recipe page moves freely around the cook's own site; a tapped link to any other site, mail or phone opens outside the app (`SiteLinks` in `RecipePage.swift`).
+- **How they relate:** *app only*, because only the app has its own browser.
+
 ### 2026-12-10: Common search links show their first results before the index
 
 - **Decision (Kyle, 2026-12-10, "Build it"):** a link people often arrive on (a dish, a cuisine, a course, a creator, a common ingredient) shows its first page of results in about a second, from a small ready-made file, while the whole index loads.
