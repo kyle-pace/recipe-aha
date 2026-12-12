@@ -530,3 +530,99 @@ check('usability pass: ideas before load, one sides line, ingredients in place, 
   assert.ok((await p.locator('#also a').count()) > 3);
   await p.context().close();
 });
+
+// 2026-12-11: on a slow first visit the recipes take seconds to arrive. A search made before
+// then goes to the server (/api/search, which this static server doesn't have, so it is
+// answered here), its answer is drawn as plain cards marked provisional, and the page's own
+// search replaces them completely once the recipes are in.
+const EARLY = {
+  total: 2,
+  recipes: [
+    { name: 'Server Early Card One', url: 'https://example.com/one/', from: 'The Woks of Life', source: 'woks', key: 'woks:/one/', minutes: 30, cuisine: 'Chinese', image: 'https://example.com/one.jpg' },
+    { name: 'Server Early Card Two', url: 'https://example.com/two/', from: 'Hot Thai Kitchen', source: 'htk', key: 'htk:/two/', minutes: null, cuisine: '', image: null },
+  ],
+};
+/** A phone whose recipes wait until `release()`, and whose /api/search answers with `answer` (null: it fails). */
+async function slowFirstVisit(answer = EARLY) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.route((url) => url.hostname !== '127.0.0.1', (route) => route.abort());
+  // The early card's photo loads (one that fails gives way to the empty plate).
+  await page.route('https://example.com/one.jpg', (route) => route.fulfill({ status: 200, contentType: 'image/png', body: readFileSync(join(dist, 'favicon-v5-96.png')) }));
+  let release;
+  const held = new Promise((done) => (release = done));
+  await page.route('**/i/recipes.*', async (route) => {
+    await held;
+    await route.continue().catch(() => {});
+  });
+  const asked = [];
+  await page.route('**/api/search**', (route) => {
+    const r = route.request();
+    asked.push({ method: r.method(), url: r.url(), body: r.postData() });
+    return answer ? route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(answer) }) : route.fulfill({ status: 500, body: '' });
+  });
+  return { context, page, asked, release: () => release() };
+}
+
+check('first visit: a search before the recipes load is answered by the server, then replaced by the page’s own', async () => {
+  const { context, page, asked, release } = await slowFirstVisit();
+  await page.goto(origin + '/');
+  // Enter on an empty box sends nothing.
+  await page.press('#q', 'Enter');
+  await page.waitForTimeout(200);
+  assert.equal(asked.length, 0);
+  await page.fill('#q', 'mapo tofu');
+  await page.press('#q', 'Enter');
+  await page.waitForSelector('#results[data-provisional] .row');
+  assert.equal(await page.evaluate(() => document.getElementById('app').dataset.state), 'loading');
+  // Only the words, in the body of a POST, never in the address.
+  assert.deepEqual(asked.map((a) => [a.method, new URL(a.url).search, JSON.parse(a.body)]), [['POST', '', { q: 'mapo tofu' }]]);
+  assert.equal(await page.locator('#status').textContent(), '2 recipes.');
+  const first = page.locator('#results .row').first();
+  assert.equal(await first.locator('h3 a').getAttribute('href'), 'https://example.com/one/');
+  assert.match(await first.locator('.meta').textContent(), /^30 minutes, Chinese, from The Woks of Life\.$/);
+  assert.equal(await first.locator('.photo img').getAttribute('src'), 'https://example.com/one.jpg');
+  assert.equal(await page.locator('#results .row').nth(1).locator('.no-photo').count(), 1);
+  // Not dimmed like a list that is waiting.
+  assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('results')).opacity), '1');
+
+  release();
+  await page.waitForSelector('#app[data-state="ready"]');
+  await page.waitForTimeout(250);
+  assert.equal(await page.evaluate(() => document.getElementById('results').hasAttribute('data-provisional')), false);
+  assert.equal(await page.locator('#results').getByText('Server Early Card').count(), 0);
+  assert.ok((await page.locator('#results .row').count()) > 0, 'the page’s own results');
+  assert.match(await page.locator('#status').textContent(), /\d+ recipes/);
+  assert.equal(await page.evaluate(() => new URLSearchParams(location.search).get('q')), 'mapo tofu');
+  // Searches from here on stay in the browser.
+  await searchFor(page, 'pad thai');
+  assert.equal(asked.length, 1);
+  await context.close();
+});
+
+check('first visit: a link to a search is answered early too, and a failed answer changes nothing', async () => {
+  const one = await slowFirstVisit();
+  await one.page.goto(origin + '/?q=mapo+tofu');
+  await one.page.waitForSelector('#results[data-provisional] .row');
+  assert.deepEqual(one.asked.map((a) => JSON.parse(a.body)), [{ q: 'mapo tofu' }]);
+  one.release();
+  await one.page.waitForSelector('#app[data-state="ready"]');
+  await one.page.waitForTimeout(250);
+  assert.equal(await one.page.locator('#results').getByText('Server Early Card').count(), 0);
+  assert.ok((await one.page.locator('#results .row').count()) > 0);
+  await one.context.close();
+
+  const two = await slowFirstVisit(null);
+  await two.page.goto(origin + '/');
+  await two.page.fill('#q', 'mapo tofu');
+  await two.page.press('#q', 'Enter');
+  await two.page.waitForTimeout(500);
+  assert.equal(two.asked.length, 1);
+  assert.equal(await two.page.locator('#status').textContent(), 'Loading the recipes…');
+  assert.equal(await two.page.locator('#results .row').count(), 0);
+  two.release();
+  await two.page.waitForSelector('#app[data-state="ready"]');
+  await two.page.waitForTimeout(250);
+  assert.ok((await two.page.locator('#results .row').count()) > 0);
+  await two.context.close();
+});

@@ -1,7 +1,7 @@
 // Checks for the MCP search, on a small made-up index in the shape scripts/build-index.mjs writes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ingredientFor, listSources, prepare, recipesWith, searchRecipes, words } from './search.mjs';
+import { firstSearch, ingredientFor, listSources, prepare, recipesWith, searchRecipes, words } from './search.mjs';
 
 // ing: [id, name, recipe count, parent positions, ...other names]
 const ing = [
@@ -332,4 +332,45 @@ test('quickest puts recipes named for the words before ones that only use them',
   const r = searchRecipes(ready, { query: 'pork', sort: 'quickest' });
   assert.equal(r.recipes[0].name, 'Red Braised Pork Belly');
   assert.ok(names(r).includes('Pad See Ew'));
+});
+
+test('the first search: the MCP search, recipes only, cut down to cards with photos', () => {
+  const r = firstSearch(ready, '  mapo tofu ');
+  assert.equal(r.total, 2);
+  assert.deepEqual(names(r).sort(), ['Mapo Tofu', 'Vegan Mapo Tofu']);
+  const card = r.recipes.find((x) => x.name === 'Mapo Tofu');
+  assert.deepEqual(card, {
+    name: 'Mapo Tofu',
+    url: 'https://thewoksoflife.com/mapo-tofu/',
+    from: 'The Woks of Life',
+    source: 'woks',
+    key: 'woks:/mapo-tofu/',
+    minutes: 30,
+    cuisine: 'Chinese',
+    image: 'x.jpg',
+  });
+  // No videos, and nothing the page doesn't draw.
+  assert.deepEqual(Object.keys(r).sort(), ['recipes', 'total']);
+  // The same order an assistant gets.
+  assert.deepEqual(names(r), names(searchRecipes(ready, { query: 'mapo tofu', show: 'recipes' })));
+  // The MCP's own answer keeps its shape: no photo added there.
+  assert.equal('image' in searchRecipes(ready, { query: 'mapo tofu' }).recipes[0], false);
+});
+
+test('the first search: no photo is null, nothing to search is nothing, and a long query is cut', () => {
+  assert.equal(firstSearch(ready, 'bok choy').recipes[0].image, null);
+  assert.deepEqual(firstSearch(ready, '   '), { total: 0, recipes: [] });
+  assert.deepEqual(firstSearch(ready, undefined), { total: 0, recipes: [] });
+  assert.deepEqual(names(firstSearch(ready, 'tofu' + ' '.repeat(200) + 'pork belly')), names(firstSearch(ready, 'tofu')));
+  assert.ok(firstSearch(ready, 'tofu').recipes.length <= 12);
+  const none = firstSearch(ready, 'quick pork belly');
+  assert.equal(none.total, 0);
+  assert.equal(none.relaxed?.dropped, 'max_minutes');
+});
+
+test('the first search: says when nothing has every word, so the page can say so too', () => {
+  const r = firstSearch(ready, 'mapo noodles');
+  assert.equal(r.loose, true);
+  assert.equal(r.total, 3);
+  assert.equal(firstSearch(ready, 'mapo tofu').loose, undefined);
 });

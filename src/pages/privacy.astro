@@ -12,7 +12,7 @@ import '../styles/theme.css';
 import '../styles/prose.css';
 import { ASSISTANTS_PAGE } from '../lib/assistants';
 
-const updated = 'December 6, 2026';
+const updated = 'December 11, 2026';
 ---
 
 <LabLayout
@@ -44,7 +44,10 @@ const updated = 'December 6, 2026';
     <section aria-labelledby="page">
       <h2 id="page">The search page</h2>
       <p>
-        The whole index of recipes downloads to your browser once, and the search runs there. What you type is never sent to this site. The
+        The whole index of recipes downloads to your browser once, and the search runs there. One search can be the exception: if you
+        search before the recipes have finished downloading (the first few seconds of a visit, longer on a slow connection), the words
+        of that search are sent to this site’s server so it can show results straight away. They go inside the request, not in its
+        address, and the server answers and doesn’t keep or log them. Once the recipes are in, what you type stays in your browser. The
         only thing counted about a search is described under <a href="#analytics">Anonymous usage</a>.
       </p>
       <p id="kept">
@@ -165,8 +168,9 @@ const updated = 'December 6, 2026';
       </p>
       <p>
         Cloudflare, which runs the site, keeps routine records of each request (the time, the address requested, whether it worked and
-        network details like an IP address) for a few days, to keep the site running and safe. A search you type on the page never
-        reaches them, because it happens in your browser, and what an assistant asks is sent inside the request, not in its address.
+        network details like an IP address) for a few days, to keep the site running and safe. A search you type on the page doesn’t
+        reach them: it happens in your browser, or, before the recipes have loaded, is sent inside the request, not in its address, the
+        same way as what an assistant asks.
         One case is different: a link that already has a search in it (recipeaha.com/?q=mapo+tofu), opened directly or reloaded. The
         search is part of the address your browser asks for, so it is in those records like any other address.
       </p>
