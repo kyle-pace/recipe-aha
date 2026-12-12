@@ -45,6 +45,8 @@ test('dairy, eggs and honey are flagged for vegan, but not their plant namesakes
   assert.ok(has(wordFlags('egg yolks'), EGG));
   assert.ok(has(wordFlags('kewpie mayo'), EGG));
   assert.ok(has(wordFlags('honey'), OTHER));
+  // 2026-12-12: I Am a Food Blog's two-ingredient Boursin pasta came up in a "no dairy" search.
+  for (const line of ['boursin', 'grated manchego', 'labneh', 'cotija cheese crumbles']) assert.ok(has(wordFlags(line, { line: true }), DAIRY), line);
   for (const line of ['coconut milk', 'coconut cream', 'cream of tartar', 'oat milk', 'cocoa butter', 'butter beans', 'eggplant', 'dairy-free butter', 'egg-free mayo'])
     assert.equal(wordFlags(line) & VEGAN, 0, line);
   assert.equal(titleFlags('Vegan Chocolate Peanut Butter Silk Tart') & VEGAN, 0);
