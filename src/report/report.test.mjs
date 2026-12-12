@@ -89,9 +89,9 @@ function pretendJira(answers) {
 }
 
 test('a report with no email is raised by the account, with basic auth', async () => {
-  const { calls, fetcher } = pretendJira((p) => (p === '/rest/servicedeskapi/request' ? [201, { issueKey: 'SUP-1' }] : null));
+  const { calls, fetcher } = pretendJira((p) => (p === '/rest/servicedeskapi/request' ? [201, { issueKey: 'AHA-1' }] : null));
   const res = await fileRequest({ summary: 's', description: 'd' }, { email: 'kyle@example.com', token: 't', fetcher });
-  assert.deepEqual(res, { ok: true, key: 'SUP-1' });
+  assert.deepEqual(res, { ok: true, key: 'AHA-1' });
   assert.equal(calls.length, 1);
   assert.deepEqual(calls[0].body, { serviceDeskId: '1', requestTypeId: '1', requestFieldValues: { summary: 's', description: 'd' } });
   assert.equal(calls[0].headers.authorization, `Basic ${btoa('kyle@example.com:t')}`);
@@ -101,10 +101,10 @@ test('with an email, the reporter becomes a customer and the request is raised f
   const { calls, fetcher } = pretendJira((p) => {
     if (p === '/rest/servicedeskapi/customer') return [201, { accountId: 'acc-1' }];
     if (p === '/rest/servicedeskapi/servicedesk/1/customer') return [204, {}];
-    if (p === '/rest/servicedeskapi/request') return [201, { issueKey: 'SUP-2' }];
+    if (p === '/rest/servicedeskapi/request') return [201, { issueKey: 'AHA-2' }];
   });
   const res = await fileRequest({ summary: 's', description: 'd', email: 'cook@example.com' }, { email: 'k', token: 't', fetcher });
-  assert.equal(res.key, 'SUP-2');
+  assert.equal(res.key, 'AHA-2');
   assert.equal(calls.at(-1).body.raiseOnBehalfOf, 'acc-1');
 });
 
@@ -112,10 +112,10 @@ test('a customer who already exists is found instead', async () => {
   const { calls, fetcher } = pretendJira((p) => {
     if (p === '/rest/servicedeskapi/customer') return [400, { errorMessage: 'exists' }];
     if (p.startsWith('/rest/servicedeskapi/servicedesk/1/customer?')) return [200, { values: [{ accountId: 'acc-9', emailAddress: 'Cook@Example.com' }] }];
-    if (p === '/rest/servicedeskapi/request') return [201, { issueKey: 'SUP-3' }];
+    if (p === '/rest/servicedeskapi/request') return [201, { issueKey: 'AHA-3' }];
   });
   const res = await fileRequest({ summary: 's', description: 'd', email: 'cook@example.com' }, { email: 'k', token: 't', fetcher });
-  assert.equal(res.key, 'SUP-3');
+  assert.equal(res.key, 'AHA-3');
   assert.equal(calls.at(-1).body.raiseOnBehalfOf, 'acc-9');
 });
 
@@ -123,10 +123,10 @@ test('if raising it for the customer fails, it is raised by the account instead'
   const { calls, fetcher } = pretendJira((p, init) => {
     if (p === '/rest/servicedeskapi/customer') return [201, { accountId: 'acc-1' }];
     if (p === '/rest/servicedeskapi/servicedesk/1/customer') return [204, {}];
-    if (p === '/rest/servicedeskapi/request') return JSON.parse(init.body).raiseOnBehalfOf ? [400, {}] : [201, { issueKey: 'SUP-4' }];
+    if (p === '/rest/servicedeskapi/request') return JSON.parse(init.body).raiseOnBehalfOf ? [400, {}] : [201, { issueKey: 'AHA-4' }];
   });
   const res = await fileRequest({ summary: 's', description: 'd', email: 'cook@example.com' }, { email: 'k', token: 't', fetcher });
-  assert.equal(res.key, 'SUP-4');
+  assert.equal(res.key, 'AHA-4');
   assert.equal(calls.at(-1).body.raiseOnBehalfOf, undefined);
 });
 

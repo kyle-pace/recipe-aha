@@ -77,7 +77,7 @@ it rather than adding a contradicting one below it.
 ### 2026-12-12: Report a problem, into Jira Customer Service Management
 
 - **Decision (Kyle, 2026-12-12):** people should be able to report problems with search results and other things "right from the apps", as tickets, "via a jira ticket", in "the jira csm product".
-- **Web:** `/report/`, linked from the footer, from the end of the count line over results and from "Something wrong with this recipe?" under a recipe's ingredients. The form takes the kind of problem, a note, an optional email for a reply, and the search and recipe being looked at (shown, and can be left out). `POST /api/report` files it as a request in the Support service project on kylepace.atlassian.net.
+- **Web:** `/report/`, linked from the footer, from the end of the count line over results and from "Something wrong with this recipe?" under a recipe's ingredients. The form takes the kind of problem, a note, an optional email for a reply, and the search and recipe being looked at (shown, and can be left out). `POST /api/report` files it as a request in the Recipe Aha! service project (AHA) on kylepace.atlassian.net.
 - **App:** the same form and the same endpoint, from Settings and a recipe's preview, with the app's version and device added (findish-app).
 - **How they relate:** *same*: one endpoint, the same kinds and words, the same events ("Opened Report Form", "Sent Problem Report", "Failed Problem Report").
 

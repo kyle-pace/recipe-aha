@@ -1,7 +1,7 @@
 // The one file that talks to Jira: it files a "Report a problem" as a request in Kyle's Jira
 // Customer Service Management, through the Jira Service Management REST API.
 //
-// Where it goes: kylepace.atlassian.net, the Support service project (SUP, service desk 1),
+// Where it goes: kylepace.atlassian.net, the Recipe Aha! service project (AHA, service desk 1),
 // request type "Submit a request or incident" (1), whose fields are a summary and details.
 // The account is the one whose API token is in the Worker secrets JIRA_EMAIL and
 // JIRA_API_TOKEN (set in Cloudflare, never in Git or the app). Change the project or request
