@@ -74,6 +74,13 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
+### 2026-12-12: No video or Shorts totals at the top of Watch
+
+- **Decision (Kyle, 2026-12-12):** "There's no need to list the number of videos or shorts on the web or in the apps. Not at this level anyway. Only where it makes more sense."
+- **Web:** the line under Watch and Shorts no longer says "18,700 cooking videos and 5,800 Shorts". Counts stay where they help someone choose: a search's Videos and Shorts tabs, "See all N" on a shelf, and each cook's counts in "Every cook on Watch". The page descriptions for search engines keep their numbers; nobody sees them on the page.
+- **App:** the same rule when Watch arrives in Browse: no totals at the top, counts only on results and lists.
+- **How they relate:** *same* (the app follows when Watch is built).
+
 ### 2026-12-12: Videos and Shorts is a small switch by Watch's heading
 
 - **Decision (Kyle, 2026-12-12):** the Shorts tab on the Watch page was "a bit odd": a second row of underlined words under the search box that looked like a copy of the Browse, Watch, Creators menu above it. He picked a small two-part switch beside the heading.

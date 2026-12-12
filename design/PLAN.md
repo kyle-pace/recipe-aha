@@ -428,7 +428,7 @@ and The globe. Mocked up as option 3 of three on 2026-11-26.
 - **Why:** Watch showed about 700 of 16,000 videos and read as small. Ideas taken from Mobbin's
   streaming and video-library screens (Netflix's and Disney+'s large lead title, MasterClass's
   search over themed rows, YouTube's line of topics), kept in this site's clothes.
-- **The order:** title; the real counts in the line under it; a search box with the topics under
+- **The order:** title; a line under it with no totals (Kyle, 2026-12-12: no counts of videos or Shorts at the top level, only where a number helps, like a search's results or "See all N"); a search box with the topics under
   it as underlined words in a wrapping line (one line that scrolls sideways on a phone; never
   pills); Videos and Shorts; one video large, its picture on the left and its title big on the
   right, with one ink Play button and "More from <cook>"; shelves; "Every cook on Watch" in
