@@ -170,3 +170,10 @@ test('one theme a week, from the ones in season, each with real topics', () => {
   assert.equal(themeFor('2026-12-05').id, dec.id, 'the same all week');
   assert.ok(themeFor('2026-07-10').id !== 'holiday-baking');
 });
+
+test('videos can name more cuisines than recipes do (2026-12-11)', () => {
+  assert.equal(videoCuisine('Moroccan Chicken Tagine'), 'Moroccan');
+  assert.equal(videoCuisine('Easy Persian Jeweled Rice'), 'Persian');
+  assert.equal(videoCuisine('Pickled Persian Cucumbers'), '', 'an ingredient, not a cuisine');
+  assert.equal(cuisineInTitle('Moroccan Chicken Tagine'), '', 'recipes keep the shorter list');
+});

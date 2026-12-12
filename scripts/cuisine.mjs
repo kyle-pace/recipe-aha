@@ -146,7 +146,21 @@ export const NAMED = {
   spanish: 'Spanish', filipino: 'Filipino', malaysian: 'Malaysian', indonesian: 'Indonesian', taiwanese: 'Taiwanese',
   singaporean: 'Singaporean', burmese: 'Burmese', turkish: 'Turkish', lebanese: 'Lebanese', hawaiian: 'Hawaiian',
 };
-export const INGREDIENT_NEXT = /^(sausages?|broccoli|cabbage|greens|chives?|celery|eggplants?|bbq|barbecue|five|5|coffee|basil|chil[ie]s?|chilli|mustard|kale|spinach|leeks?|yams?|okra|pears?|radish|cucumbers?|mint|coriander|oregano|toast|fries|fry|dip|yogh?urt|seasoning|mayo|mayonnaise|sweet|pumpkin|donuts?|doughnuts?|long|soy|tea|peppers?|pepper-\w+|chocolate|dressing|bread)$/;
+// More cuisines a video's title can name, for Watch only (Kyle, 2026-12-11: Watch's cuisine
+// chips weren't "all the cuisines we have"). Every value is a cuisine the recipe index uses.
+// Recipes keep NAMED alone: their labels come from the sites first.
+export const VIDEO_NAMED = {
+  ...NAMED,
+  szechuan: 'Chinese', afghan: 'Afghan', algerian: 'Algerian', argentinian: 'Argentinian', armenian: 'Armenian',
+  austrian: 'Austrian', brazilian: 'Brazilian', cajun: 'Cajun', caribbean: 'Caribbean', colombian: 'Colombian',
+  croatian: 'Croatian', cuban: 'Cuban', czech: 'Czech', egyptian: 'Egyptian', german: 'German', ghanaian: 'Ghanaian',
+  hungarian: 'Hungarian', iraqi: 'Iraqi', irish: 'Irish', jamaican: 'Jamaican', jewish: 'Jewish', jordanian: 'Jordanian',
+  lao: 'Lao', laotian: 'Lao', moroccan: 'Moroccan', nepali: 'Nepali', nepalese: 'Nepali', nigerian: 'Nigerian',
+  norwegian: 'Norwegian', palestinian: 'Palestinian', persian: 'Persian', iranian: 'Persian', peruvian: 'Peruvian',
+  polish: 'Polish', portuguese: 'Portuguese', russian: 'Russian', scottish: 'Scottish', somali: 'Somali',
+  sudanese: 'Sudanese', swedish: 'Swedish', uzbek: 'Uzbek',
+};
+export const INGREDIENT_NEXT = /^(sausages?|broccoli|cabbage|greens|chives?|celery|eggplants?|bbq|barbecue|five|5|coffee|basil|chil[ie]s?|chilli|mustard|kale|spinach|leeks?|yams?|okra|pears?|radish|cucumbers?|mint|coriander|oregano|toast|fries|fry|dip|yogh?urt|seasoning|mayo|mayonnaise|sweet|pumpkin|donuts?|doughnuts?|long|soy|tea|peppers?|pepper-\w+|chocolate|dressing|bread|limes?)$/;
 
 // Dishes that belong to one cuisine whoever cooks them. Checked only when a site's usual
 // cuisine is all the recipe has to go on.
@@ -332,11 +346,11 @@ export function parentsAmong(names) {
  * Videos have no label of their own, so Watch goes by this before a channel's usual cuisine
  * (scripts/watch.mjs). Not when the next word makes it an ingredient ("Chinese Broccoli").
  */
-export function cuisineInTitle(title) {
+export function cuisineInTitle(title, names = NAMED) {
   const n = String(title || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
   const ws = n.replace(/[^a-z0-9/ -]/g, ' ').split(/[\s/-]+/).filter(Boolean);
   for (let i = 0; i < ws.length; i++) {
-    const c = NAMED[ws[i]];
+    const c = names[ws[i]];
     if (c && !INGREDIENT_NEXT.test(ws[i + 1] || '')) return c;
   }
   for (const [re, c] of [...DISHES, ...BROAD_DISHES]) if (re.test(n)) return c;
