@@ -210,6 +210,26 @@ scottishscran.com
 www.the-pasta-project.com
 www.vienna-sunday.kitchen
 
+# Recipe photos from the Americas sources Kyle kept on 2026-12-12, each on its own results, lazily
+# and with no referrer. Added under the content-image rule, 2026-12-12.
+camilamade.com
+chipabythedozen.com
+www.eatperu.com
+familiakitchen.com
+kennethtemple.com
+www.lanascooking.com
+www.laylita.com
+metemgee.com
+mjskitchen.com
+muybuenoblog.com
+mydominicankitchen.com
+onolicioushawaii.com
+puravidamoms.com
+thesoulfoodpot.com
+www.vietworldkitchen.com
+food.ebci-nsn.gov
+www.savorythoughts.com
+
 # Jira Customer Service Management, called by the Worker only (never a page): "Report a problem"
 # files each report as a request in the Support project. Asked for by Kyle, 2026-12-12.
 kylepace.atlassian.net
