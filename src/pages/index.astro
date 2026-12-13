@@ -1047,10 +1047,11 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
     box-shadow: inset 4px 0 0 var(--accent-ink);
   }
 
-  /* A line between things you add (creators, ingredients), recipes you open, and the
-     plain search for the words. */
+  /* A line between the plain search for the words, things you add (creators,
+     ingredients), dishes, and recipes you open. */
   .panel :global([role='group'] + [role='group']),
-  .panel :global([role='group'] + [role='option']) {
+  .panel :global([role='group'] + [role='option']),
+  .panel :global([role='option'] + [role='group']) {
     margin-top: var(--space-1);
     padding-top: var(--space-1);
     border-top: 1px solid var(--line);
