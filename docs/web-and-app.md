@@ -84,7 +84,7 @@ it rather than adding a contradicting one below it.
 ### 2026-12-13: The app is out, and the website says so
 
 - **Decision (Kyle, 2026-12-13, the day Apple approved 1.0):** turn the app page on and add a download way in.
-- **Web:** `/app/` is listed (badge, sitemap, footer "The app", About). Safari's own App Store banner shows on the search, Browse, Watch, Creators, About and the app page, on iPhones and iPads only. The home page shows Apple's badge under the dish ideas on wide screens (Kyle: bigger on desktop) and an "iPhone app" link under the box on smaller ones. Nothing in the header.
+- **Web:** `/app/` is listed (badge, sitemap, footer "The app", About). Safari's own App Store banner shows on the search, Browse, Watch, Creators, About and the app page, on iPhones and iPads only. On wide screens the home page shows a row under the dish ideas, the app's icon, "Recipe Aha! for iPhone and iPad" and "Get the app", linking to the app page (Kyle: people on a computer won't tap an App Store badge), and an "iPhone app" link under the box on smaller ones. Nothing in the header.
 - **App:** nothing to change.
 - **How they relate:** web only: the website points phone visitors to the app.
 

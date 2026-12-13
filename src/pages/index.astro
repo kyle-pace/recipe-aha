@@ -12,7 +12,7 @@
 import LabLayout from 'kp-design/layouts/LabLayout.astro';
 import { jsonForScript } from '../lib/json-script.mjs';
 import { SITE, EXPLORE_LISTED } from '../lib/site';
-import { APP, banner, appStoreUrl } from '../lib/app-page.mjs';
+import { APP, banner } from '../lib/app-page.mjs';
 import Wordmark from '../components/Wordmark.astro';
 import { DISCOVER } from '../lib/discover';
 import indexFiles from '../../public/index-files.json';
@@ -382,13 +382,16 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
         </script>
       </section>
 
-      {/* The app on a computer (Kyle, 2026-12-13: "go a bit bigger on desktop", with Apple's
-           badge). Home page only, on screens wide and tall enough for it; phones keep the
-           "iPhone app" link above and Safari's banner. */}
+      {/* The app on a computer (Kyle, 2026-12-13): the app's icon and name with "Get the
+           app", to the app page. People on a computer won't tap an App Store badge, so this
+           takes them to the page about the app instead. Home page only, on screens wide and
+           tall enough for it; phones keep the "iPhone app" link above and Safari's banner. */}
       {APP.live && (
         <p class="get-app">
-          <a class="get-app-badge" href={appStoreUrl()} data-app-store="home">
-            <img src="/app/app-store-badge.svg" width="150" height="50" alt="Download on the App Store" />
+          <a class="get-app-row" href="/app/" data-app-link="home_row">
+            <img src="/icons/icon-192.png" width="56" height="56" alt="" />
+            <strong>Recipe Aha! for iPhone and iPad</strong>
+            <span class="get-app-go">Get the app</span>
           </a>
         </p>
       )}
@@ -612,7 +615,7 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
     align-items: center;
   }
 
-  /* Apple's badge under the ideas, home page only, when there's room. */
+  /* The app row under the ideas, home page only, when there's room. */
   .get-app {
     display: none;
   }
@@ -630,15 +633,40 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
     }
   }
 
-  .get-app-badge {
-    display: inline-flex;
-    border-radius: 0.5rem;
+  /* One link: the icon spans both lines, the name above "Get the app". */
+  .get-app-row {
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: 0 var(--space-4);
+    text-align: left;
+    color: var(--ink);
+    text-decoration: none;
+    border-radius: 0.8rem;
   }
 
-  .get-app-badge img {
+  .get-app-row img {
+    grid-row: span 2;
     display: block;
-    width: auto;
+    width: 3.5rem;
     height: 3.5rem;
+    border-radius: 0.8rem;
+  }
+
+  .get-app-row strong {
+    font-size: 1.05rem;
+  }
+
+  .get-app-go {
+    font-weight: 700;
+    color: var(--accent-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--field-rule);
+    text-underline-offset: 0.2em;
+  }
+
+  .get-app-row:hover .get-app-go {
+    text-decoration-color: currentColor;
   }
 
   /* On a phone the group sits lower, nearer the thumb: more of the spare height goes
