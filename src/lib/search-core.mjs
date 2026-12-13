@@ -58,6 +58,8 @@ const IRREGULAR = {
   broccolis: 'broccoli', spaghettis: 'spaghetti', gnocchis: 'gnocchi', raviolis: 'ravioli', foies: 'foie', farcis: 'farci', farcie: 'farci', farcies: 'farci',
   // Met when the Balkan, Hungarian and other sites of 2026-12-11 joined.
   biscottis: 'biscotti', pirozhkis: 'pirozhki', kolaches: 'kolache', tepsis: 'tepsi', krumplis: 'krumpli',
+  // Met when the Americas sites of 2026-12-12 joined.
+  polvorones: 'polvoron', tallarines: 'tallarin', corviches: 'corviche', espaguetis: 'espagueti', clafoutis: 'clafouti', pilis: 'pili',
 };
 
 /** A word's singular: cookies and cookie -> cooky, pies -> pie, tomatoes -> tomato. Latin words only. */
