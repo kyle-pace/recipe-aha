@@ -58,6 +58,7 @@ jobs:
         run: node crawler/check-turn.mjs
       - run: npm ci
       - name: Crawl
+        id: crawl
         if: steps.turn.outputs.go == 'true'
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
@@ -70,8 +71,9 @@ jobs:
           [ "${{ github.event_name }}" = "push" ] && args="$args --sample 3"
           node crawler/crawl.mjs $args
       - name: Note this run's problems
-        if: steps.turn.outputs.go == 'true'
+        if: always() && steps.turn.outputs.go == 'true'
         run: |
+          cp data/status.json "$RUNNER_TEMP/status.json" || true
           node -e "const s=require('./data/status.json'); require('fs').writeFileSync(process.env.RUNNER_TEMP+'/alerts.txt', (s.alerts||[]).join('\n'))"
       - name: Commit the data
         if: steps.turn.outputs.go == 'true' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.commit))
@@ -83,9 +85,18 @@ jobs:
       # crawl was once thrown away because a ranking check failed before it began. New data that
       # breaks a check still turns the run red here; it just isn't lost.
       - name: Test
+        id: test
         if: always() && (steps.turn.outputs.go == 'true' || github.event_name == 'push')
         run: npm test
       - name: Report problems
         if: steps.turn.outputs.go == 'true'
         run: |
           if [ -s "$RUNNER_TEMP/alerts.txt" ]; then cat "$RUNNER_TEMP/alerts.txt"; exit 1; fi
+      # Every real crawl reports to #aha in Kyle's Discord (since 2026-12-13): problems as a
+      # list, a clean run as one line. Never a push's smoke test. Posting can't fail the run.
+      - name: Post to Discord
+        if: always() && steps.turn.outputs.go == 'true' && github.event_name != 'push'
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          RUN_TITLE: "${{ github.event_name == 'workflow_dispatch' && inputs.sources && format('Crawl: {0}', inputs.sources) || 'Crawl: all sites' }}"
+        run: node crawler/discord.mjs --status "$RUNNER_TEMP/status.json" --alerts "$RUNNER_TEMP/alerts.txt" --crawl "${{ steps.crawl.outcome }}" --tests "${{ steps.test.outcome }}"
