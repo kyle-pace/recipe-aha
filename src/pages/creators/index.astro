@@ -4,6 +4,7 @@
 // (/creators/<id>/). Added 2026-11-16; grouped by region since 2026-12-06 (it was 38 cuisine
 // headings, most holding one creator). See design/PLAN.md, "Creator pages".
 import LabLayout from 'kp-design/layouts/LabLayout.astro';
+import { banner } from '../../lib/app-page.mjs';
 import { jsonForScript } from '../../lib/json-script.mjs';
 import { SITE } from '../../lib/site';
 import SiteHead from '../../components/SiteHead.astro';
@@ -34,6 +35,7 @@ const cooks = (c: (typeof CREATORS)[number]) =>
   imageAlt="Recipe Aha creators: the people behind the recipes, and how to back them."
   themeColor={{ light: '#fbf5ec', dark: '#1d1714' }}
 >
+  {banner && <meta slot="head" name="apple-itunes-app" content={banner} />}
   <link slot="head" rel="manifest" href="/manifest.webmanifest" />
   <script
     slot="head"

@@ -10,6 +10,7 @@
 // It's a standalone lab: LabLayout gives it only a back link, a footer line, display
 // settings and analytics; its look is src/styles/theme.css.
 import LabLayout from 'kp-design/layouts/LabLayout.astro';
+import { banner } from '../lib/app-page.mjs';
 import { jsonForScript } from '../lib/json-script.mjs';
 import { SITE, EXPLORE_LISTED } from '../lib/site';
 import Wordmark from '../components/Wordmark.astro';
@@ -89,6 +90,7 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
   imageAlt="Recipe Aha: a search box holding ginger and tofu. Recipes from The Woks of Life, Hot Thai Kitchen and more independent cooks."
   themeColor={{ light: '#fbf5ec', dark: '#1d1714' }}
 >
+  {banner && <meta slot="head" name="apple-itunes-app" content={banner} />}
   <!-- Verifies findish.now in Google Search Console (2026-11-16). Keep it while findish.now is a property there. -->
   <meta slot="head" name="google-site-verification" content="_hVdo4bdUjJmjTStuwg87sYAeLc9GErXZCn0_c9hj9I" />
   <!-- Verifies recipeaha.com in Bing Webmaster Tools (2026-11-29). Keep it. -->

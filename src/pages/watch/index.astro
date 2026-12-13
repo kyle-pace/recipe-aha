@@ -10,6 +10,7 @@
 // more from the pool and "Different shelves" draws again (src/scripts/watch-search.ts). One
 // theme a week sits high on the page: three topics under one heading (watch-topics.mjs).
 import LabLayout from 'kp-design/layouts/LabLayout.astro';
+import { banner } from '../../lib/app-page.mjs';
 import { SITE } from '../../lib/site';
 import SiteHead from '../../components/SiteHead.astro';
 import VideoShelf from '../../components/VideoShelf.astro';
@@ -76,6 +77,7 @@ const slotted = SLOTS.map((k) => (k === 'shorts' ? null : fill[k].shift()));
   imageAlt="Rows of cooking video thumbnails under the words Watch, on Recipe Aha."
   themeColor={{ light: '#fbf5ec', dark: '#1d1714' }}
 >
+  {banner && <meta slot="head" name="apple-itunes-app" content={banner} />}
   <link slot="head" rel="manifest" href="/manifest.webmanifest" />
   <SiteHead wide current="watch" />
 

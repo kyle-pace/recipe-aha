@@ -4,6 +4,7 @@
 // address stays /browse/, but the page never calls itself Browse (2026-11-26). Added 2026-11-17; see
 // design/PLAN.md, "Browse pages".
 import LabLayout from 'kp-design/layouts/LabLayout.astro';
+import { banner } from '../../lib/app-page.mjs';
 import { jsonForScript } from '../../lib/json-script.mjs';
 import { SITE } from '../../lib/site';
 import SiteHead from '../../components/SiteHead.astro';
@@ -41,6 +42,7 @@ const ld = {
   imageAlt="Recipe Aha: a search box holding ginger and tofu. Recipes from The Woks of Life, Hot Thai Kitchen, Smitten Kitchen and more."
   themeColor={{ light: '#fbf5ec', dark: '#1d1714' }}
 >
+  {banner && <meta slot="head" name="apple-itunes-app" content={banner} />}
   <link slot="head" rel="manifest" href="/manifest.webmanifest" />
   <script slot="head" type="application/ld+json" set:html={jsonForScript(ld)} />
   <SiteHead wide current="browse" />

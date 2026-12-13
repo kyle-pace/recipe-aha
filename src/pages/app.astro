@@ -12,11 +12,27 @@
 import LabLayout from 'kp-design/layouts/LabLayout.astro';
 import { SITE } from '../lib/site';
 import SiteHead from '../components/SiteHead.astro';
-import { APP, SHOTS, appStoreUrl } from '../lib/app-page.mjs';
+import { APP, SHOTS, appStoreUrl, banner } from '../lib/app-page.mjs';
+import { jsonForScript } from '../lib/json-script.mjs';
 import shotSizes from '../../public/app/shots/shots.json';
 import '../styles/theme.css';
 import '../styles/prose.css';
 import '../styles/app.css';
+
+// The app's own entry for search engines (MobileApplication with its store link), once it's out.
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'MobileApplication',
+  name: 'Recipe Aha!',
+  operatingSystem: 'iOS, iPadOS',
+  applicationCategory: 'LifestyleApplication',
+  description: 'Recipes and cooking videos from independent cooks worth knowing, searched in one place.',
+  url: 'https://recipeaha.com/app/',
+  downloadUrl: appStoreUrl(),
+  installUrl: appStoreUrl(),
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  publisher: { '@type': 'Person', '@id': 'https://kylepace.net/#kyle', name: 'Kyle Pace', url: 'https://kylepace.net/' },
+};
 
 const shots = SHOTS.map((s) => ({ ...s, ...(shotSizes.shots as Record<string, { file: string; width: number; height: number }>)[s.id] }));
 ---
@@ -34,7 +50,8 @@ const shots = SHOTS.map((s) => ({ ...s, ...(shotSizes.shots as Record<string, { 
   themeColor={{ light: '#fbf5ec', dark: '#1d1714' }}
 >
   {!APP.live && <meta slot="head" name="robots" content="noindex, follow" />}
-  {APP.live && <meta slot="head" name="apple-itunes-app" content={`app-id=${APP.storeId}`} />}
+  {banner && <meta slot="head" name="apple-itunes-app" content={banner} />}
+  {APP.live && <script slot="head" type="application/ld+json" set:html={jsonForScript(ld)} />}
   <SiteHead />
   <article class="prose app-page" data-page="app">
     <header class="app-top">
