@@ -39,7 +39,7 @@ export function crawlMessage({ status = {}, alerts = [], crawl = 'success', test
 
 // Posts one message. Returns true when Discord took it, false otherwise; never throws, so a
 // Discord outage can't turn a good crawl red.
-export async function postToDiscord(content, { url = process.env.DISCORD_WEBHOOK_URL, fetchImpl = fetch } = {}) {
+export async function postToDiscord(content, { url = process.env.DISCORD_WEBHOOK_URL, fetchImpl = fetch, username = 'Crawler' } = {}) {
   if (!url) {
     console.log('Discord skipped (no DISCORD_WEBHOOK_URL).');
     return false;
@@ -49,7 +49,7 @@ export async function postToDiscord(content, { url = process.env.DISCORD_WEBHOOK
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       // No pings, and no link previews (error messages carry sites' addresses). 4 = SUPPRESS_EMBEDS.
-      body: JSON.stringify({ username: 'Crawler', content, allowed_mentions: { parse: [] }, flags: 4 }),
+      body: JSON.stringify({ username, content, allowed_mentions: { parse: [] }, flags: 4 }),
       signal: AbortSignal.timeout(15_000),
     });
     if (!res.ok) {
