@@ -81,6 +81,13 @@ it rather than adding a contradicting one below it.
 - **App:** "What are you hungry for?" and the box in the middle of the screen (a solid field with the website's placeholder "A dish, ingredient or cook" and the die), the website's home line, four quick ideas as chips ("Tapped Dish Idea", `dish`, as on the web), then one line for the recipe opened last and one example to ask. Once there's a search, the box is the bar at the bottom over the results. The shelves that were on the home screen (New this week, cuisines, a cook spotlight, ingredients, the seasonal shelf, videos) stay in Browse, Watch and Creators. findish-app branch `claude/centered-search-home`.
 - **How they relate:** *same* idea, *adapted* layout: the app keeps its bar at the bottom over results, where the website's box moves to the top.
 
+### 2026-12-13: The app is out, and the website says so
+
+- **Decision (Kyle, 2026-12-13, the day Apple approved 1.0):** turn the app page on and add a download way in.
+- **Web:** `/app/` is listed (badge, sitemap, footer "The app", About). Safari's own App Store banner shows on the search, Browse, Watch, Creators, About and the app page, on iPhones and iPads only. No new link on the home page or in the header for now.
+- **App:** nothing to change.
+- **How they relate:** web only: the website points phone visitors to the app.
+
 ### 2026-12-12: A page for the app on the website
 
 - **Decision (Kyle, 2026-12-12):** an app page on recipeaha.com to go with the App Store launch, unlisted until the app is out, with a download banner to come.

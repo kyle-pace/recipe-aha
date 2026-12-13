@@ -3,18 +3,28 @@
 // Unlisted until the app is out (Kyle, 2026-12-12: "it can be unlisted for now since the app is not
 // live yet, but I will plan to put a download banner etc on that page when it goes live").
 //
-// GOING LIVE is one switch: set APP.live to true. That
-//   - shows the App Store badge in the download spot (public/app/app-store-badge-black.svg and
-//     -white.svg: download Apple's own artwork from https://developer.apple.com/app-store/marketing/guidelines/
-//     first; the test in app-page.test.mjs fails while live is on and either file is missing),
-//   - adds Safari's own download banner on this page (<meta name="apple-itunes-app">),
-//   - lets search engines index the page and puts it in the sitemap and the footer.
-// Until then the spot says the app is coming, and nothing links here.
+// Live since 2026-12-13 (Kyle: "yeah lets do it", the day Apple approved 1.0). APP.live:
+//   - shows Apple's App Store badge in the download spot (public/app/app-store-badge.svg, Apple's own
+//     black US artwork, from https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg
+//     (see https://developer.apple.com/app-store/marketing/guidelines/); the test in
+//     app-page.test.mjs fails while live is on and the file is missing),
+//   - adds Safari's own download banner (<meta name="apple-itunes-app">, `banner` below) to the pages
+//     people search and browse on, not only this one (see BANNER_NOTE),
+//   - lets search engines index the page and puts it in the sitemap and the footer ("The app").
+// Off, the spot says the app is coming, and nothing links here.
 export const APP = {
-  live: false,
+  live: true,
   // Recipe Aha! in App Store Connect (bundle ID com.recipeaha).
   storeId: '6846350106',
 };
+// Safari's own App Store banner (Smart App Banner). BANNER_NOTE: it shows only in Safari on an
+// iPhone or iPad, says "Open" instead of "Get" once the app is installed, can be closed and stays
+// closed, and sits above the page, so it moves nothing and needs no code or analytics of ours.
+// That makes it the quietest way to tell phone visitors, which is why it goes on the search,
+// Browse, Watch, Creators and the browse pages, the About page and this one (each page adds
+// {banner && <meta slot="head" name="apple-itunes-app" content={banner} />}). Taps on it can't be
+// counted. To keep it to this page only, take that line out of the others.
+export const banner = APP.live ? `app-id=${APP.storeId}` : '';
 export const appStoreUrl = (id = APP.storeId) => `https://apps.apple.com/app/id${id}`;
 
 // The screens, in the store's order, with the store's headlines. The pictures come from the app's

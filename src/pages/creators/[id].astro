@@ -4,6 +4,7 @@
 // first) and a few of their recipes. Built at build time for every creator in the index
 // (src/lib/creators.ts). Added 2026-11-16; see design/PLAN.md, "Creator pages".
 import LabLayout from 'kp-design/layouts/LabLayout.astro';
+import { banner } from '../../lib/app-page.mjs';
 import { jsonForScript } from '../../lib/json-script.mjs';
 import { SITE } from '../../lib/site';
 import SiteHead from '../../components/SiteHead.astro';
@@ -73,6 +74,7 @@ const ownShorts = watch.shorts.length >= MIN_SHELF ? watch.shorts : [];
   imageAlt="Recipe Aha creators: the people behind the recipes, and how to back them."
   themeColor={{ light: '#fbf5ec', dark: '#1d1714' }}
 >
+  {banner && <meta slot="head" name="apple-itunes-app" content={banner} />}
   <link slot="head" rel="manifest" href="/manifest.webmanifest" />
   {/* Kept out of search results (2026-11-25, Kyle's call): someone searching a creator's
       name should land on the creator's own site, not here. "follow" so search engines

@@ -6,6 +6,7 @@
 // 2026-12-08, Kyle's ask), where a swipe brings the next; each still waits for a tap to play
 // (Kyle kept that rule the same day), so every view counts for the cook.
 import LabLayout from 'kp-design/layouts/LabLayout.astro';
+import { banner } from '../../lib/app-page.mjs';
 import { SITE } from '../../lib/site';
 import SiteHead from '../../components/SiteHead.astro';
 import VideoShelf from '../../components/VideoShelf.astro';
@@ -33,6 +34,7 @@ const shortsBy = new Map(everyCook().map((c) => [c.id, c.shorts]));
   imageAlt="Rows of cooking video thumbnails under the words Watch, on Recipe Aha."
   themeColor={{ light: '#fbf5ec', dark: '#1d1714' }}
 >
+  {banner && <meta slot="head" name="apple-itunes-app" content={banner} />}
   <link slot="head" rel="manifest" href="/manifest.webmanifest" />
   <SiteHead wide current="watch" />
 

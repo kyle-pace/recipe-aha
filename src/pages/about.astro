@@ -4,6 +4,7 @@
 // user agent, so keep "For site owners" accurate. Built at build time from the same index the search uses
 // (public/index.json, written by scripts/build-index.mjs before astro build).
 import LabLayout from 'kp-design/layouts/LabLayout.astro';
+import { banner } from '../lib/app-page.mjs';
 import { SITE } from '../lib/site';
 import SiteHead from '../components/SiteHead.astro';
 import '../styles/theme.css';
@@ -34,6 +35,7 @@ import { ADD_TO_CLAUDE, ASSISTANTS_PAGE, PRIVACY_PAGE } from '../lib/assistants'
   imageAlt="About Recipe Aha: what it is, how it works, where its recipes come from and how to back the people who make them."
   themeColor={{ light: '#fbf5ec', dark: '#1d1714' }}
 >
+  {banner && <meta slot="head" name="apple-itunes-app" content={banner} />}
   <SiteHead />
 
   <article class="prose" data-page="about">
@@ -54,6 +56,9 @@ import { ADD_TO_CLAUDE, ASSISTANTS_PAGE, PRIVACY_PAGE } from '../lib/assistants'
       <p>
         Not sure what to search for? <a href="/explore/">Browse</a> has shelves of recipes picked for the week and every
         <a href="/browse/">cuisine, course and ingredient</a>. For the world’s cuisines themselves, there is <a href="https://cookreference.com/globe/">the globe</a>, on Kyle’s Cooking Reference.
+      </p>
+      <p>
+        On an iPhone or iPad, <a href="/app/">the app</a> does the same search, works without a connection and keeps your saved recipes on your phone.
       </p>
 
     </section>

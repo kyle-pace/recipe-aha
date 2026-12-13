@@ -5,6 +5,7 @@
 // design/PLAN.md, "Browse pages". The structured data is a plain list of links (ItemList)
 // and a breadcrumb: never Recipe markup, because the recipes aren't ours.
 import LabLayout from 'kp-design/layouts/LabLayout.astro';
+import { banner } from '../lib/app-page.mjs';
 import { jsonForScript } from '../lib/json-script.mjs';
 import { SITE } from '../lib/site';
 import SiteHead from './SiteHead.astro';
@@ -122,6 +123,7 @@ const ld = {
   imageAlt="Recipe Aha: a search box holding ginger and tofu. Recipes from The Woks of Life, Hot Thai Kitchen, Smitten Kitchen and more."
   themeColor={{ light: '#fbf5ec', dark: '#1d1714' }}
 >
+  {banner && <meta slot="head" name="apple-itunes-app" content={banner} />}
   <link slot="head" rel="manifest" href="/manifest.webmanifest" />
   <script slot="head" type="application/ld+json" set:html={jsonForScript(ld)} />
   <SiteHead wide current="browse" />
