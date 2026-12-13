@@ -86,11 +86,17 @@ export async function checkSite({ expectCommit = '', waitSeconds = 0, everySecon
     if (p) { await sleep(5000); p = pageProblem(path, expected, await load(path)); }
     if (p) problems.push(p);
   }
-  const search = await load('/api/search', {
-    json: true,
-    init: { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q: 'chicken' }) },
-  });
-  const s = searchProblem(search);
+  // Search can answer 503 for a few seconds right after a deploy, while a fresh Worker loads
+  // the index (seen on the check's first run, 2026-12-13), so it gets three tries, 15 s apart.
+  let s;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    s = searchProblem(await load('/api/search', {
+      json: true,
+      init: { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q: 'chicken' }) },
+    }));
+    if (!s) break;
+    if (attempt < 3) { console.log(`Search try ${attempt}: ${s}`); await sleep(15_000); }
+  }
   if (s) problems.push(s);
   return { commit: stamp.body?.commit ?? '', pages: Object.keys(files).length, problems };
 }

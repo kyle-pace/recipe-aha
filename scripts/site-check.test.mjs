@@ -83,3 +83,15 @@ test('the Discord message lists the problems, or says it is fixed', () => {
   assert.match(siteMessage({ commit: 'abcdef123', problems: [] }, { outcome: 'success' }), /^\*\*Fixed.*abcdef1/);
   assert.match(siteMessage(null, { outcome: 'failure' }), /see the run/);
 });
+
+test('search that fails once right after a deploy, then works, is not a problem', async () => {
+  let searches = 0;
+  const load = async (path) => {
+    if (path === '/build.json') return { status: 200, body: { commit: 'x', files: { '/': home } } };
+    if (path === '/api/search') return ++searches === 1 ? { status: 503, body: {} } : goodSearch;
+    return { status: 200, ...home };
+  };
+  const r = await checkSite({ load, sleep: async () => {} });
+  assert.deepEqual(r.problems, []);
+  assert.equal(searches, 2);
+});
