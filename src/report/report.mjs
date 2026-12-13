@@ -33,7 +33,7 @@ export const KINDS = {
 export const REQUEST_TYPES = {
   feedback: 'Share feedback',
   wrong: 'Report a search problem',
-  broken: 'Report something broken',
+  broken: 'Report a bug',
   missing: 'Suggest a recipe or cook',
   remove: 'Ask to be removed',
   other: 'Submit a request or incident',
