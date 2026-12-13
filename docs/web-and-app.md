@@ -74,6 +74,13 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
+### 2026-12-13: The app's home screen is the question, the box and three ideas
+
+- **Decision (Kyle, 2026-12-13):** the app's home screen was "getting too full of stuff and losing out on the primary cta of searching" (the question, the box, the home line, five chips, the recipe opened last and four tips). Of three mockups he picked "box and three ideas".
+- **Web:** unchanged for now: the home page is already one centered box with one line, the dish ideas and a few links.
+- **App:** "What are you hungry for?", the box, and three quick ideas on one line ("Tapped Dish Idea", as before). The home line is gone. The recipe opened last and the "You can search for" tips show under the box once it has focus and nothing is typed, as the website's empty box shows recent searches. recipe-aha-app branch `claude/project-thread-s430qb`.
+- **How they relate:** *adapted*: the same one-box home, with the app's help behind a tap where the website shows its recent searches.
+
 ### 2026-12-13: A recipe called exactly what was typed leads the suggestions
 
 - **Decision (Kyle, 2026-12-13):** typing "pizza" put the recipe called "Pizza" under "pizza sauce", "00 pizza flour" and three dish ideas, which "didn't make sense". Of three options he picked "exact name match first".
