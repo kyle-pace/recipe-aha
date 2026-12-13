@@ -74,6 +74,13 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
+### 2026-12-13: A recipe called exactly what was typed leads the suggestions
+
+- **Decision (Kyle, 2026-12-13):** typing "pizza" put the recipe called "Pizza" under "pizza sauce", "00 pizza flour" and three dish ideas, which "didn't make sense". Of three options he picked "exact name match first".
+- **Web:** when one of the four recipe suggestions is named exactly what was typed, it is the first suggestion (and the first the down arrow reaches); the rest keep their order, and "Search for …" stays last.
+- **App:** *later*: check how the app orders its suggestions and lead with an exact-name recipe the same way.
+- **How they relate:** *same* rule intended on both.
+
 ### 2026-12-12: The app's Search home is the box, in the middle of the screen
 
 - **Decision (Kyle, 2026-12-12):** the app's home screen had become "like a second browse page" and "it's not clear right away the primary cta is to search". Of three mockups he picked the box in the middle of the screen, as on the website, "then the box can drop to the bottom later in the flow".

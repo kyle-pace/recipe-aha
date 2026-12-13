@@ -68,6 +68,20 @@ const searchFor = async (page, text) => {
   await page.waitForTimeout(250);
 };
 
+check('a recipe called exactly what was typed is the first suggestion, and the first the down arrow reaches', async () => {
+  const page = await open('/');
+  await page.click('#q');
+  await page.keyboard.type('pizza', { delay: 30 });
+  await page.waitForSelector('#q-list [role="option"]');
+  const opts = page.locator('#q-list [role="option"]');
+  assert.equal(await opts.first().getAttribute('data-kind'), 'recipe');
+  assert.match(await opts.first().textContent(), /^Pizza/);
+  assert.equal(await opts.last().getAttribute('data-kind'), 'all');
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await page.locator('#q-list [aria-selected="true"]').getAttribute('id'), await opts.first().getAttribute('id'));
+  await page.context().close();
+});
+
 check('phone: "Clear filters" in the sheet unchecks what was picked, and it can be picked again', async () => {
   const page = await open('/');
   await searchFor(page, 'curry');
