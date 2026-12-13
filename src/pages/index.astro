@@ -10,9 +10,9 @@
 // It's a standalone lab: LabLayout gives it only a back link, a footer line, display
 // settings and analytics; its look is src/styles/theme.css.
 import LabLayout from 'kp-design/layouts/LabLayout.astro';
-import { banner } from '../lib/app-page.mjs';
 import { jsonForScript } from '../lib/json-script.mjs';
 import { SITE, EXPLORE_LISTED } from '../lib/site';
+import { APP, banner } from '../lib/app-page.mjs';
 import Wordmark from '../components/Wordmark.astro';
 import { DISCOVER } from '../lib/discover';
 import indexFiles from '../../public/index-files.json';
@@ -243,6 +243,9 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
           <!-- The way over to the Cooking Reference (Kyle, 2026-12-10: an easy way back and forth
                that blends in). The reference's home page links back beside "What is this?". -->
           <a class="lucky" href="https://cookreference.com/" data-switch="cooking_reference">Cooking Reference</a>
+          {/* The app (2026-12-13, Kyle asked for a mock-up): the way to it for visitors on a computer;
+               iPhone and iPad visitors in Safari also get Safari's own banner. */}
+          {APP.live && <a class="lucky" href="/app/" data-app-link="home">iPhone app</a>}
         </p>
       </form>
 

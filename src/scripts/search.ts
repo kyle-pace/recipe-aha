@@ -2704,6 +2704,9 @@ app.addEventListener('click', (e) => {
   } else if (el.dataset.switch) {
     // "Cooking Reference" under the box, the way over to the reference (2026-12-10).
     track('Opened Cooking Reference', { opened_from: 'home' });
+  } else if (el.dataset.appLink) {
+    // "iPhone app" under the box, to the app page (2026-12-13).
+    track('Opened App Page', { opened_from: 'home' });
   } else if (el.dataset.creators === 'home') {
     track('Opened Creators', { opened_from: 'home' });
   } else if (el.dataset.explore === 'home') {
