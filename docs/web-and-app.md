@@ -74,12 +74,12 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
-### 2026-12-13: "Search for" what was typed leads the suggestions
+### 2026-12-13: A recipe called exactly what was typed leads the suggestions
 
-- **Decision (Kyle, 2026-12-13):** typing "pizza" showed "Search for “pizza” (371 recipes)" at the very bottom of the suggestions, under the ingredients, dishes and four recipes; "that should be flipped".
-- **Web:** the plain search for the words is the first suggestion, and the first one the down arrow reaches; ingredients, creators and cuisines, then dishes, then recipes follow, each group under a line. Under a question with Ask on, "Ask" and "Search for these words" still lead.
-- **App:** *later*: check whether the app's search suggestions put the plain search last and, if so, move it first to match.
-- **How they relate:** *same* order intended on both.
+- **Decision (Kyle, 2026-12-13):** typing "pizza" put the recipe called "Pizza" under "pizza sauce", "00 pizza flour" and three dish ideas, which "didn't make sense". Of three options he picked "exact name match first".
+- **Web:** when one of the four recipe suggestions is named exactly what was typed, it is the first suggestion (and the first the down arrow reaches); the rest keep their order, and "Search for …" stays last.
+- **App:** *later*: check how the app orders its suggestions and lead with an exact-name recipe the same way.
+- **How they relate:** *same* rule intended on both.
 
 ### 2026-12-12: The app's Search home is the box, in the middle of the screen
 

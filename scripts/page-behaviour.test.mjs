@@ -68,19 +68,17 @@ const searchFor = async (page, text) => {
   await page.waitForTimeout(250);
 };
 
-check('the plain search for what was typed is the first suggestion, and the first the down arrow reaches', async () => {
+check('a recipe called exactly what was typed is the first suggestion, and the first the down arrow reaches', async () => {
   const page = await open('/');
   await page.click('#q');
   await page.keyboard.type('pizza', { delay: 30 });
   await page.waitForSelector('#q-list [role="option"]');
-  const first = page.locator('#q-list [role="option"]').first();
-  assert.equal(await first.getAttribute('data-kind'), 'all');
-  assert.match(await first.textContent(), /^Search for “pizza”/);
+  const opts = page.locator('#q-list [role="option"]');
+  assert.equal(await opts.first().getAttribute('data-kind'), 'recipe');
+  assert.match(await opts.first().textContent(), /^Pizza/);
+  assert.equal(await opts.last().getAttribute('data-kind'), 'all');
   await page.keyboard.press('ArrowDown');
-  assert.equal(await page.locator('#q-list [aria-selected="true"]').getAttribute('data-kind'), 'all');
-  await page.keyboard.press('Enter');
-  await page.waitForTimeout(250);
-  assert.equal(await page.evaluate(() => new URLSearchParams(location.search).get('q')), 'pizza');
+  assert.equal(await page.locator('#q-list [aria-selected="true"]').getAttribute('id'), await opts.first().getAttribute('id'));
   await page.context().close();
 });
 

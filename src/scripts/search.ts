@@ -1678,7 +1678,8 @@ type Option =
   | { kind: 'ing'; p: number }
   // A common dish that finishes what's typed ("map" -> "mapo tofu"), from the index's phrases.
   | { kind: 'complete'; phrase: string; at: number; length: number; n: number }
-  | { kind: 'recipe'; h: Hit; n: number }
+  // `top`: the recipe is called exactly what was typed ("Pizza" for pizza), so it leads.
+  | { kind: 'recipe'; h: Hit; n: number; top?: boolean }
   | { kind: 'all'; n: number; text: string }
   // With Ask on: send what's typed to Ask, or search the words here instead.
   | { kind: 'ask'; text: string }
@@ -1701,21 +1702,25 @@ const suggest = {
     this.options = buildOptions(text);
     if (!this.options.length) return this.close();
     this.active = -1;
-    // The plain search for the words comes first (Kyle, 2026-12-13: it's what most people
-    // want after typing a dish), then groups by what picking one does, each named for screen
-    // readers: things that join the search, dishes, and recipes that open on their own site.
+    // Grouped by what picking one does, each group named for screen readers: things that
+    // join the search, recipes that open on their own site, then the plain search.
     const option = (o: Option, n: number) =>
       `<span role="option" id="q-opt-${n}" aria-selected="false" data-n="${n}" data-kind="${o.kind}">${optionLabel(o, text)}</span>`;
     const group = (label: string, kinds: Option['kind'][]) => {
-      const inside = this.options.map((o, n) => (kinds.includes(o.kind) ? option(o, n) : '')).join('');
+      const inside = this.options.map((o, n) => (kinds.includes(o.kind) && !(o.kind === 'recipe' && o.top) ? option(o, n) : '')).join('');
+      return inside ? `<div role="group" aria-label="${label}">${inside}</div>` : '';
+    };
+    const top = (label: string) => {
+      const inside = this.options.map((o, n) => (o.kind === 'recipe' && o.top ? option(o, n) : '')).join('');
       return inside ? `<div role="group" aria-label="${label}">${inside}</div>` : '';
     };
     this.list.innerHTML =
       group('Ask or search', ['ask', 'words']) +
-      this.options.map((o, n) => (o.kind === 'all' ? option(o, n) : '')).join('') +
+      top('Recipe called exactly that, opens on its own site') +
       group('Add to your search', ['not', 'creator', 'cuisine', 'ing']) +
       group('Dishes to search for', ['complete']) +
-      group('Recipes, each opens on its own site', ['recipe']);
+      group('Recipes, each opens on its own site', ['recipe']) +
+      this.options.map((o, n) => (o.kind === 'all' ? option(o, n) : '')).join('');
     this.panel.hidden = false;
     qInput.setAttribute('aria-expanded', 'true');
     qInput.removeAttribute('aria-activedescendant');
@@ -1831,9 +1836,17 @@ function plainOptions(text: string): Option[] {
     hits = few;
     total = few.total;
   }
-  out.push(...hits.slice(0, 4).map((h, n) => ({ kind: 'recipe' as const, h, n: n + 1 })));
-  // First in the list, so the arrow keys meet it first, in the same order it's drawn.
-  if (total) out.unshift({ kind: 'all', n: total, text });
+  const shown = hits.slice(0, 4).map((h, n) => ({ kind: 'recipe' as const, h, n: n + 1, top: false }));
+  // A recipe called exactly what was typed leads the whole list, ahead of the ingredients and
+  // dishes that only start with it (Kyle, 2026-12-13: "Pizza" sat under "00 pizza flour").
+  const typed = words(text).join(' ');
+  const exact = shown.find((o) => words(o.h.r.name).join(' ') === typed);
+  if (exact) {
+    exact.top = true;
+    out.unshift(exact);
+  }
+  out.push(...shown.filter((o) => o !== exact));
+  if (total) out.push({ kind: 'all', n: total, text });
   return out;
 }
 
