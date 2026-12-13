@@ -10,9 +10,9 @@
 // It's a standalone lab: LabLayout gives it only a back link, a footer line, display
 // settings and analytics; its look is src/styles/theme.css.
 import LabLayout from 'kp-design/layouts/LabLayout.astro';
-import { banner } from '../lib/app-page.mjs';
 import { jsonForScript } from '../lib/json-script.mjs';
 import { SITE, EXPLORE_LISTED } from '../lib/site';
+import { APP, banner, appStoreUrl } from '../lib/app-page.mjs';
 import Wordmark from '../components/Wordmark.astro';
 import { DISCOVER } from '../lib/discover';
 import indexFiles from '../../public/index-files.json';
@@ -243,6 +243,9 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
           <!-- The way over to the Cooking Reference (Kyle, 2026-12-10: an easy way back and forth
                that blends in). The reference's home page links back beside "What is this?". -->
           <a class="lucky" href="https://cookreference.com/" data-switch="cooking_reference">Cooking Reference</a>
+          {/* The app (2026-12-13): a plain link on a phone, where Safari also shows its own
+               banner. On a wide screen Apple's badge under the ideas takes its place. */}
+          {APP.live && <a class="lucky app-link" href="/app/" data-app-link="home">iPhone app</a>}
         </p>
       </form>
 
@@ -378,6 +381,18 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
           } catch (e) {}
         </script>
       </section>
+
+      {/* The app on a computer (Kyle, 2026-12-13: "go a bit bigger on desktop", with Apple's
+           badge). Home page only, on screens wide and tall enough for it; phones keep the
+           "iPhone app" link above and Safari's banner. */}
+      {APP.live && (
+        <p class="get-app">
+          <a class="get-app-badge" href={appStoreUrl()} data-app-store="home">
+            <img src="/app/app-store-badge.svg" width="150" height="50" alt="Download on the App Store" />
+          </a>
+          <span>Recipe Aha! is on iPhone and iPad. <a href="/app/" data-app-link="home_badge">See the app</a></span>
+        </p>
+      )}
 
       <p class="also" id="also" hidden data-amp-mask data-amp-mask-attributes="aria-label,title,href"></p>
 
@@ -596,6 +611,41 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
   .home-actions a {
     display: inline-flex;
     align-items: center;
+  }
+
+  /* Apple's badge under the ideas, home page only, when there's room. */
+  .get-app {
+    display: none;
+  }
+
+  @media (min-width: 48rem) and (min-height: 700px) {
+    [data-mode='home'] .get-app {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-4);
+      margin: clamp(var(--space-6), 6svh, var(--space-12)) 0 0;
+      color: var(--ink-muted);
+    }
+
+    [data-mode='home'] .app-link {
+      display: none;
+    }
+  }
+
+  .get-app-badge {
+    display: inline-flex;
+    border-radius: 0.5rem;
+  }
+
+  .get-app-badge img {
+    display: block;
+    width: auto;
+    height: 3.5rem;
+  }
+
+  .get-app span a {
+    color: var(--ink);
   }
 
   /* On a phone the group sits lower, nearer the thumb: more of the spare height goes
