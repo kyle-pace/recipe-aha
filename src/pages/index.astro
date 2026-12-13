@@ -390,7 +390,6 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
           <a class="get-app-badge" href={appStoreUrl()} data-app-store="home">
             <img src="/app/app-store-badge.svg" width="150" height="50" alt="Download on the App Store" />
           </a>
-          <span>Recipe Aha! is on iPhone and iPad. <a href="/app/" data-app-link="home_badge">See the app</a></span>
         </p>
       )}
 
@@ -623,9 +622,7 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: var(--space-4);
       margin: clamp(var(--space-6), 6svh, var(--space-12)) 0 0;
-      color: var(--ink-muted);
     }
 
     [data-mode='home'] .app-link {
@@ -642,10 +639,6 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
     display: block;
     width: auto;
     height: 3.5rem;
-  }
-
-  .get-app span a {
-    color: var(--ink);
   }
 
   /* On a phone the group sits lower, nearer the thumb: more of the spare height goes
