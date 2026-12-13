@@ -74,6 +74,13 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
+### 2026-12-13: Push notifications in the app, sent from this repo
+
+- **Decision (Kyle, 2026-12-13):** the app should ping people, weekly with what their starred cooks posted, and when Kyle has something to say (new cooks, a theme, news). He picked the setup Grocery Deals and Henwood already use: Firebase Cloud Messaging topics, sent from GitHub Actions.
+- **App:** four switches under Notifications in Settings (New from your cooks, New cooks, Ideas for the week, News), all off until turned on; it asks once, after the first star. Each switch joins a topic. A notification extension rewrites the weekly push on the phone to name only the starred cooks, so that list never leaves the phone. Tapping opens a cook, Creators, Browse, Watch, New this week or a search.
+- **Web:** sends them: `.github/workflows/push.yml` (Mondays after the crawl is live, and "Run workflow" for a written message), `scripts/push/`. The site itself shows no notifications: web push would need a service worker and isn't planned.
+- **How they relate:** *one side only*, the app; the website is the sender.
+
 ### 2026-12-13: A recipe called exactly what was typed leads the suggestions
 
 - **Decision (Kyle, 2026-12-13):** typing "pizza" put the recipe called "Pizza" under "pizza sauce", "00 pizza flour" and three dish ideas, which "didn't make sense". Of three options he picked "exact name match first".
@@ -418,6 +425,7 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Feature | Web | App | Notes |
 | --- | --- | --- | --- |
 | Search by dish words and ingredients | Yes | Yes | Same `search-core.mjs` |
+| Push notifications (new from your cooks, new cooks, ideas, news) | Sends them (2026-12-13) | Yes, next build (2026-12-13) | See the decision log, 2026-12-13 |
 | A recipe's ingredient names on its result row ("Ingredients" toggle) | Yes (2026-12-08) | Not yet | See the decision log, 2026-12-08 |
 | Typo fixing, plurals, dish-first ranking | Yes | Yes | Comes with the bundle |
 | Filters: cuisine, time, sites | Yes | Yes | |
