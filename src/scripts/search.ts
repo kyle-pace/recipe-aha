@@ -1701,9 +1701,8 @@ const suggest = {
     this.options = buildOptions(text);
     if (!this.options.length) return this.close();
     this.active = -1;
-    // The plain search for the words comes first (Kyle, 2026-12-13: it's what most people
-    // want after typing a dish), then groups by what picking one does, each named for screen
-    // readers: things that join the search, dishes, and recipes that open on their own site.
+    // Grouped by what picking one does, each group named for screen readers: things that
+    // join the search, recipes that open on their own site, then the plain search.
     const option = (o: Option, n: number) =>
       `<span role="option" id="q-opt-${n}" aria-selected="false" data-n="${n}" data-kind="${o.kind}">${optionLabel(o, text)}</span>`;
     const group = (label: string, kinds: Option['kind'][]) => {
@@ -1712,10 +1711,10 @@ const suggest = {
     };
     this.list.innerHTML =
       group('Ask or search', ['ask', 'words']) +
-      this.options.map((o, n) => (o.kind === 'all' ? option(o, n) : '')).join('') +
       group('Add to your search', ['not', 'creator', 'cuisine', 'ing']) +
       group('Dishes to search for', ['complete']) +
-      group('Recipes, each opens on its own site', ['recipe']);
+      group('Recipes, each opens on its own site', ['recipe']) +
+      this.options.map((o, n) => (o.kind === 'all' ? option(o, n) : '')).join('');
     this.panel.hidden = false;
     qInput.setAttribute('aria-expanded', 'true');
     qInput.removeAttribute('aria-activedescendant');
@@ -1832,8 +1831,7 @@ function plainOptions(text: string): Option[] {
     total = few.total;
   }
   out.push(...hits.slice(0, 4).map((h, n) => ({ kind: 'recipe' as const, h, n: n + 1 })));
-  // First in the list, so the arrow keys meet it first, in the same order it's drawn.
-  if (total) out.unshift({ kind: 'all', n: total, text });
+  if (total) out.push({ kind: 'all', n: total, text });
   return out;
 }
 

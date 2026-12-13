@@ -68,22 +68,6 @@ const searchFor = async (page, text) => {
   await page.waitForTimeout(250);
 };
 
-check('the plain search for what was typed is the first suggestion, and the first the down arrow reaches', async () => {
-  const page = await open('/');
-  await page.click('#q');
-  await page.keyboard.type('pizza', { delay: 30 });
-  await page.waitForSelector('#q-list [role="option"]');
-  const first = page.locator('#q-list [role="option"]').first();
-  assert.equal(await first.getAttribute('data-kind'), 'all');
-  assert.match(await first.textContent(), /^Search for “pizza”/);
-  await page.keyboard.press('ArrowDown');
-  assert.equal(await page.locator('#q-list [aria-selected="true"]').getAttribute('data-kind'), 'all');
-  await page.keyboard.press('Enter');
-  await page.waitForTimeout(250);
-  assert.equal(await page.evaluate(() => new URLSearchParams(location.search).get('q')), 'pizza');
-  await page.context().close();
-});
-
 check('phone: "Clear filters" in the sheet unchecks what was picked, and it can be picked again', async () => {
   const page = await open('/');
   await searchFor(page, 'curry');

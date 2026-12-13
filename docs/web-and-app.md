@@ -74,13 +74,6 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
-### 2026-12-13: "Search for" what was typed leads the suggestions
-
-- **Decision (Kyle, 2026-12-13):** typing "pizza" showed "Search for “pizza” (371 recipes)" at the very bottom of the suggestions, under the ingredients, dishes and four recipes; "that should be flipped".
-- **Web:** the plain search for the words is the first suggestion, and the first one the down arrow reaches; ingredients, creators and cuisines, then dishes, then recipes follow, each group under a line. Under a question with Ask on, "Ask" and "Search for these words" still lead.
-- **App:** *later*: check whether the app's search suggestions put the plain search last and, if so, move it first to match.
-- **How they relate:** *same* order intended on both.
-
 ### 2026-12-12: The app's Search home is the box, in the middle of the screen
 
 - **Decision (Kyle, 2026-12-12):** the app's home screen had become "like a second browse page" and "it's not clear right away the primary cta is to search". Of three mockups he picked the box in the middle of the screen, as on the website, "then the box can drop to the bottom later in the flow".
