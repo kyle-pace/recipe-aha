@@ -19,7 +19,7 @@ export function crawlMessage({ status = {}, alerts = [], crawl = 'success', test
   const notes = ran.filter((s) => s.note).map((s) => `${s.id}: ${s.note}`);
   const problems = [...alerts];
   if (crawl !== 'success') problems.unshift(crawl === 'cancelled' ? 'The crawl was cancelled before it finished.' : 'The crawl stopped with an error before it finished.');
-  if (tests === 'failure') problems.push('The search tests failed on the new data (the data is saved; look before changing a check).');
+  if (tests === 'failure') problems.push('The search tests failed on the new data. Look at the failing check before changing it.');
 
   const what = title.replace(/^Crawl:\s*/, '');
   const head = problems.length
