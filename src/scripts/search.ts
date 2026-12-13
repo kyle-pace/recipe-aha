@@ -2705,7 +2705,7 @@ app.addEventListener('click', (e) => {
     // "Cooking Reference" under the box, the way over to the reference (2026-12-10).
     track('Opened Cooking Reference', { opened_from: 'home' });
   } else if (el.dataset.appLink) {
-    // "iPhone app" under the box (phones) or "See the app" beside the badge (2026-12-13).
+    // "iPhone app" under the box, on phones (2026-12-13).
     track('Opened App Page', { opened_from: el.dataset.appLink });
   } else if (el.dataset.appStore) {
     // Apple's badge on the home page, on a computer (2026-12-13).
