@@ -88,6 +88,13 @@ it rather than adding a contradicting one below it.
 - **App:** a feeling ("light", "healthy", "comforting") and a kitchen tool after "no" ("no oven") are set aside: left out of the search and named in a line over the results. When nothing else was typed it says "Try a dish, an ingredient or a cook" with the home tips. The home ideas Comfort food, Something spicy and Light and fresh are gone; Breakfast is the breakfast course.
 - **How they relate:** *adapted*: the website could do the same in `understand()` (set aside feelings and "no oven" instead of searching them as words); *later*, if Kyle wants it.
 
+### 2026-12-14: The app's home is the question, the box and five ideas
+
+- **Decision (Kyle, 2026-12-13):** the app's home screen was "getting too full of stuff and losing out on the primary cta of searching". A version with only the question, the box and three ideas was "a little too simple"; he kept the screen and moved the tips.
+- **Web:** unchanged: the home page has no tips list; its empty box shows recent searches.
+- **App:** the question, the box, the home line and five ideas, nothing else. The recipe opened last is gone from the home screen (Kyle, 2026-12-14: "people don't need to see the last thing they opened on that screen"), and the "You can search for" list shows under the box once it has focus and nothing is typed. recipe-aha-app PR 62.
+- **How they relate:** *adapted*: both put help in the empty box, the website as recent searches, the app as tips.
+
 ### 2026-12-13: Push notifications in the app, sent from this repo
 
 - **Decision (Kyle, 2026-12-13):** the app should ping people, weekly with what their starred cooks posted, and when Kyle has something to say (new cooks, a theme, news). He picked the setup Grocery Deals and Henwood already use: Firebase Cloud Messaging topics, sent from GitHub Actions.
