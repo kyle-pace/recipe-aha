@@ -3255,40 +3255,6 @@
       }
     },
     {
-      "id": "muybuenoblog",
-      "name": "Muy Bueno",
-      "url": "https://muybuenoblog.com/?p=24",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Mexican-American cuisine"
-      ],
-      "note": "Blog of Mexican-American family recipes.",
-      "region": "americas",
-      "collect": {
-        "status": "ready",
-        "reason": "First pass as FindishBot: robots.txt allows us, 3 of 4 sampled pages carried recipe data, and nothing against indexing was found on its policy pages. Read its terms by hand and test-crawl before adding.",
-        "checked": "2026-11-18"
-      }
-    },
-    {
-      "id": "mjskitchen",
-      "name": "MJ's Kitchen: Chile and New Mexico",
-      "url": "https://mjskitchen.com/recipe-index/chile-and-new-mexico/",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "New Mexican cuisine"
-      ],
-      "note": "New Mexico chile recipes on a Southwest home cooking blog.",
-      "region": "americas",
-      "collect": {
-        "status": "permission-needed",
-        "reason": "Its copyright policy says any use or reproduction of its content requires written consent. robots.txt allows crawling and pages carry recipe data.",
-        "checked": "2026-11-18"
-      }
-    },
-    {
       "id": "homesicktexan",
       "name": "Homesick Texan",
       "url": "https://www.homesicktexan.com/homesick-texan-cookbook-introduction/comment-page-20/",
@@ -3322,23 +3288,6 @@
       }
     },
     {
-      "id": "lanascooking",
-      "name": "Lana's Cooking",
-      "url": "https://www.lanascooking.com/about/",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Cuisine of the Southern United States"
-      ],
-      "note": "Lana Stuart's blog of Southern home cooking from Georgia.",
-      "region": "americas",
-      "collect": {
-        "status": "ready",
-        "reason": "First pass as FindishBot: robots.txt allows us, 4 of 4 sampled pages carried recipe data, and nothing against indexing was found on its policy pages. Read its terms by hand and test-crawl before adding.",
-        "checked": "2026-11-18"
-      }
-    },
-    {
       "id": "asouthernsoul",
       "name": "A Southern Soul: Southern Classics",
       "url": "https://asouthernsoul.com/recipes/southern-classics",
@@ -3356,42 +3305,6 @@
       }
     },
     {
-      "id": "kennethtemple",
-      "name": "Kenneth Temple: Cajun and Creole",
-      "url": "https://kennethtemple.com/recipes/cajun-creole/",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Louisiana Creole cuisine",
-        "Cajun cuisine",
-        "Cuisine of New Orleans"
-      ],
-      "note": "Cajun and Creole recipes from a New Orleans-based cook and video creator.",
-      "region": "americas",
-      "collect": {
-        "status": "ready",
-        "reason": "First pass as FindishBot: robots.txt allows us, 4 of 4 sampled pages carried recipe data, and nothing against indexing was found on its policy pages. robots.txt blocks 28 AI or other crawlers by name, not us. Read its terms by hand and test-crawl before adding.",
-        "checked": "2026-11-18"
-      }
-    },
-    {
-      "id": "thesoulfoodpot",
-      "name": "The Soul Food Pot",
-      "url": "https://thesoulfoodpot.com/recipe-index",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Soul food"
-      ],
-      "note": "Shaunda Necole's blog of soul food and Southern recipes.",
-      "region": "americas",
-      "collect": {
-        "status": "ready",
-        "reason": "Kyle to decide: Its FAQ says it does not allow republication of posts without prior consent. robots.txt allows us and pages carry recipe data.",
-        "checked": "2026-11-18"
-      }
-    },
-    {
       "id": "cookswithsoul",
       "name": "Cooks with Soul",
       "url": "https://cookswithsoul.com/2024-holiday-gift-guide-soul-food-cookbooks-by-black-authors/",
@@ -3405,23 +3318,6 @@
       "collect": {
         "status": "ready",
         "reason": "First pass as FindishBot: robots.txt allows us, 4 of 4 sampled pages carried recipe data, and nothing against indexing was found on its policy pages. Read its terms by hand and test-crawl before adding.",
-        "checked": "2026-11-18"
-      }
-    },
-    {
-      "id": "onolicioushawaii",
-      "name": "Onolicious Hawaii",
-      "url": "https://onolicioushawaii.com",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Cuisine of Hawaii"
-      ],
-      "note": "Hawaii-based blog of local-style recipes.",
-      "region": "americas",
-      "collect": {
-        "status": "ready",
-        "reason": "First pass as FindishBot: robots.txt allows us, 2 of 4 sampled pages carried recipe data, and nothing against indexing was found on its policy pages. Read its terms by hand and test-crawl before adding.",
         "checked": "2026-11-18"
       }
     },
@@ -3444,24 +3340,6 @@
       }
     },
     {
-      "id": "vietworldkitchen",
-      "name": "Viet World Kitchen",
-      "url": "https://vietworldkitchen.com/?p=6967",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Vietnamese Americans#Cuisine",
-        "Vietnamese cuisine"
-      ],
-      "note": "Andrea Nguyen's long-running site on Vietnamese cooking in American kitchens.",
-      "region": "americas",
-      "collect": {
-        "status": "permission-needed",
-        "reason": "Its Permission + Credit page asks for permission first and a credit line. robots.txt allows crawling; the posts sampled carried no recipe data.",
-        "checked": "2026-11-18"
-      }
-    },
-    {
       "id": "takingbelize",
       "name": "Taking Belize: Belizean Recipes",
       "url": "https://takingbelize.blogspot.com/p/belizean-recipes.html",
@@ -3477,23 +3355,6 @@
       }
     },
     {
-      "id": "puravidamoms",
-      "name": "Pura Vida Moms",
-      "url": "https://puravidamoms.com/costa-rican-cookbook/",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Costa Rican cuisine"
-      ],
-      "note": "Costa Rica-focused family site with traditional Costa Rican recipes and its own cookbook.",
-      "region": "americas",
-      "collect": {
-        "status": "ready",
-        "reason": "First pass as FindishBot: robots.txt allows us, 3 of 4 sampled pages carried recipe data, and nothing against indexing was found on its policy pages. Read its terms by hand and test-crawl before adding.",
-        "checked": "2026-11-18"
-      }
-    },
-    {
       "id": "thefoodieskitchen",
       "name": "The Foodies' Kitchen: Guatemalan Recipe Collection",
       "url": "https://www.thefoodieskitchen.com/2011/09/12/guatemalan-recipe-collection/",
@@ -3506,41 +3367,6 @@
       "region": "americas",
       "collect": {
         "status": "not-checked"
-      }
-    },
-    {
-      "id": "familiakitchen",
-      "name": "Familia Kitchen: Guatemala",
-      "url": "https://familiakitchen.com/destination/guatemala/",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Guatemalan cuisine",
-        "Argentine cuisine"
-      ],
-      "note": "Guatemalan recipes and stories on a Latino family cooking site.",
-      "region": "americas",
-      "collect": {
-        "status": "ready",
-        "reason": "First pass as FindishBot: robots.txt allows us, 4 of 4 sampled pages carried recipe data, and nothing against indexing was found on its policy pages. Read its terms by hand and test-crawl before adding.",
-        "checked": "2026-11-18"
-      }
-    },
-    {
-      "id": "chipabythedozen",
-      "name": "Chipa by the Dozen",
-      "url": "https://chipabythedozen.com/en/category/bolivian-food-recipes-savory-sweet/",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Bolivian cuisine"
-      ],
-      "note": "Bolivian-American Lizet Bowen's bilingual blog of Bolivian recipes.",
-      "region": "americas",
-      "collect": {
-        "status": "ready",
-        "reason": "First pass as FindishBot: robots.txt allows us, 3 of 4 sampled pages carried recipe data, and no terms or policy page was found. Read its terms by hand and test-crawl before adding.",
-        "checked": "2026-11-18"
       }
     },
     {
@@ -3610,40 +3436,6 @@
       }
     },
     {
-      "id": "laylita",
-      "name": "Laylita's Recipes",
-      "url": "https://www.laylita.com/recipes/about/comment-page-1/",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Ecuadorian cuisine"
-      ],
-      "note": "Ecuadorian-born Layla Pujol's blog, strong on Ecuadorian and Latin American dishes.",
-      "region": "americas",
-      "collect": {
-        "status": "ready",
-        "reason": "First pass as FindishBot: recipes are under /recipes/ with their own sitemap (/recipes/sitemap_index.xml, about 550 posts); both pages sampled carried recipe data; only a privacy policy was found. Read its terms by hand and test-crawl before adding. Kyle looked on 2026-11-18 and left it out for now.",
-        "checked": "2026-11-18"
-      }
-    },
-    {
-      "id": "metemgee",
-      "name": "Metemgee",
-      "url": "https://metemgee.com/",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Culture of Guyana#Cuisine"
-      ],
-      "note": "Guyanese-born Althea Brown's blog of Guyanese and Caribbean recipes.",
-      "region": "americas",
-      "collect": {
-        "status": "ready",
-        "reason": "First pass as FindishBot: robots.txt allows us, 4 of 4 sampled pages carried recipe data, and nothing against indexing was found on its policy pages. Read its terms by hand and test-crawl before adding.",
-        "checked": "2026-11-18"
-      }
-    },
-    {
       "id": "alicaspepperpot",
       "name": "Alica's Pepperpot",
       "url": "https://alicaspepperpot.com/",
@@ -3662,23 +3454,6 @@
       }
     },
     {
-      "id": "camilamade",
-      "name": "Camila Made: Top 15 Paraguayan Recipes",
-      "url": "https://camilamade.com/top-15-paraguayan-recipes/",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Paraguayan cuisine"
-      ],
-      "note": "Paraguayan recipe roundup on a Latin American home cooking blog.",
-      "region": "americas",
-      "collect": {
-        "status": "ready",
-        "reason": "First pass as FindishBot: robots.txt allows us, 4 of 4 sampled pages carried recipe data, and nothing against indexing was found on its policy pages. Read its terms by hand and test-crawl before adding.",
-        "checked": "2026-11-18"
-      }
-    },
-    {
       "id": "perudelights",
       "name": "Peru Delights",
       "url": "https://perudelights.com/tag/peruvian-home-cooking/",
@@ -3692,24 +3467,6 @@
       "region": "americas",
       "collect": {
         "status": "not-checked"
-      }
-    },
-    {
-      "id": "eatperu",
-      "name": "Eat Peru",
-      "url": "https://www.eatperu.com/category/recipes/?sf_paged=2",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Peruvian cuisine",
-        "Chifa"
-      ],
-      "note": "Guide to Peruvian dishes and ingredients with a recipe section.",
-      "region": "americas",
-      "collect": {
-        "status": "ready",
-        "reason": "First pass as FindishBot: robots.txt allows us, 4 of 4 sampled pages carried recipe data, and nothing against indexing was found on its policy pages. robots.txt blocks 1 AI or other crawlers by name, not us. Read its terms by hand and test-crawl before adding.",
-        "checked": "2026-11-18"
       }
     },
     {
@@ -3966,23 +3723,6 @@
       "collect": {
         "status": "permission-needed",
         "reason": "Its terms say the material cannot be used without prior written consent, and forbid any use for developing, training or operating AI; robots.txt blocks several AI crawlers. Pages carry full recipe data.",
-        "checked": "2026-11-18"
-      }
-    },
-    {
-      "id": "mydominicankitchen",
-      "name": "My Dominican Kitchen",
-      "url": "https://mydominicankitchen.com/category/recipes/main-dishes/",
-      "kind": "site",
-      "vetted": false,
-      "cuisines": [
-        "Dominican Republic cuisine"
-      ],
-      "note": "Blog of Dominican home recipes.",
-      "region": "americas",
-      "collect": {
-        "status": "ready",
-        "reason": "First pass as FindishBot: robots.txt allows us, 3 of 4 sampled pages carried recipe data, and nothing against indexing was found on its policy pages. Read its terms by hand and test-crawl before adding.",
         "checked": "2026-11-18"
       }
     },
@@ -6372,6 +6112,406 @@
         "notes": [
           "default_cuisine: none on purpose; much of the site is everyday cooking from elsewhere, so a recipe takes its cuisine from its own label or name"
         ]
+      }
+    },
+    {
+      "id": "camilamade",
+      "name": "Camila Made",
+      "url": "https://camilamade.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Paraguayan cuisine",
+        "Brazilian cuisine"
+      ],
+      "note": "Camila, who grew up in Paraguay near the Brazilian border: a large bilingual home cooking blog with Paraguayan staples (chipa, sopa paraguaya, mbejú) among general recipes.",
+      "region": "americas",
+      "collect": {
+        "status": "crawl",
+        "checked": "2026-12-12",
+        "reason": "Checked as RecipeAhaBot 2026-12-12: robots.txt allows everyone (it blocks machine-translated language folders), no terms page found, and sampled posts carry recipe data. About 1,200 English posts at the root and a Spanish copy under /es/, so only root posts are read. Kyle kept it in the 2026-12-12 review."
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "format": "json-ld",
+        "include": "^https?://camilamade\\.com/[a-z0-9-]+/?$",
+        "size": "about 1,200 English posts, about 60 Paraguayan"
+      }
+    },
+    {
+      "id": "chipabythedozen",
+      "name": "Chipa by the Dozen",
+      "url": "https://chipabythedozen.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Bolivian cuisine"
+      ],
+      "note": "Bolivian-American Lizet Bowen's bilingual blog, strongest on eastern Bolivian breads and snacks (cuñapé, sonso, salteñas) plus Andean dishes.",
+      "region": "americas",
+      "collect": {
+        "status": "crawl",
+        "checked": "2026-12-12",
+        "reason": "Checked as RecipeAhaBot 2026-12-12: robots.txt allows everyone, no terms against crawling, recipe data on sampled posts. English posts are under /en/ and Spanish under /es/, so only /en/ is read. Kyle kept it in the 2026-12-12 review."
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "format": "json-ld",
+        "include": "^https?://chipabythedozen\\.com/en/[^/]+/?$",
+        "size": "about 150 English posts"
+      }
+    },
+    {
+      "id": "eatperu",
+      "name": "Eat Peru",
+      "url": "https://www.eatperu.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Peruvian cuisine",
+        "Chifa"
+      ],
+      "note": "Team-run guide to Peruvian food with recipes from the coast, Andes and Amazon, ingredient explainers and some chifa.",
+      "region": "americas",
+      "collect": {
+        "status": "crawl",
+        "checked": "2026-12-12",
+        "reason": "Checked as RecipeAhaBot 2026-12-12: robots.txt blocks GPTBot only, no terms against crawling, recipe data labeled Peruvian, no paywall. Kyle kept it in the 2026-12-12 review."
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "format": "json-ld",
+        "default_cuisine": "Peruvian",
+        "size": "about 140 posts"
+      }
+    },
+    {
+      "id": "familiakitchen",
+      "name": "Familia Kitchen",
+      "url": "https://familiakitchen.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Mexican cuisine",
+        "Guatemalan cuisine",
+        "Salvadoran cuisine"
+      ],
+      "note": "Latino family-recipe site with recipes credited to named home cooks from across Latin America, sorted by country; mostly Mexican.",
+      "region": "americas",
+      "collect": {
+        "status": "crawl",
+        "checked": "2026-12-12",
+        "reason": "Checked as RecipeAhaBot 2026-12-12: robots.txt allows everyone, terms have no crawling or AI clause, recipe data on sampled posts, no paywall. Kyle kept it in the 2026-12-12 review."
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "format": "json-ld",
+        "size": "about 1,150 posts"
+      }
+    },
+    {
+      "id": "kennethtemple",
+      "name": "Kenneth Temple",
+      "url": "https://kennethtemple.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Louisiana Creole cuisine",
+        "Cajun cuisine",
+        "Cuisine of New Orleans"
+      ],
+      "note": "New Orleans chef and Chopped champion: Creole and Cajun home dishes (maque choux, stuffed mirliton, sauce piquante) among polished general recipes.",
+      "region": "americas",
+      "collect": {
+        "status": "crawl",
+        "checked": "2026-12-12",
+        "reason": "Checked as RecipeAhaBot 2026-12-12: robots.txt allows us, terms and disclaimer have nothing on crawling, recipe data on sampled posts, no paywall. Kyle kept it in the 2026-12-12 review."
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "format": "json-ld",
+        "size": "about 540 posts, about 65 Creole or Cajun"
+      }
+    },
+    {
+      "id": "lanascooking",
+      "name": "Lana's Cooking",
+      "url": "https://www.lanascooking.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Cuisine of the Southern United States"
+      ],
+      "note": "Lana Stuart's South Georgia family recipes since 2009: everyday Southern comfort food with the stories behind it.",
+      "region": "americas",
+      "collect": {
+        "status": "crawl",
+        "checked": "2026-12-12",
+        "reason": "Checked as RecipeAhaBot 2026-12-12: robots.txt allows everyone, terms have nothing on crawling, recipe data labeled Southern, no paywall. Kyle kept it in the 2026-12-12 review."
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "format": "json-ld",
+        "default_cuisine": "Southern",
+        "size": "about 670 posts"
+      }
+    },
+    {
+      "id": "laylita",
+      "name": "Laylita's Recipes",
+      "url": "https://www.laylita.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Ecuadorian cuisine"
+      ],
+      "note": "Ecuador-born Layla Pujol's long-running blog, deep on Ecuadorian breakfasts, street food, soups, ceviches and empanadas, with Latin and global recipes alongside.",
+      "region": "americas",
+      "collect": {
+        "status": "crawl",
+        "checked": "2026-12-12",
+        "reason": "Checked as RecipeAhaBot 2026-12-12: robots.txt allows us, terms have nothing on crawling, recipe data on sampled posts, no paywall. The English blog lives under /recipes/ with its own sitemap. Kyle kept it in the 2026-12-12 review."
+      },
+      "crawl": {
+        "sitemap": "/recipes/sitemap_index.xml",
+        "format": "json-ld",
+        "include": "^https?://www\\.laylita\\.com/recipes/",
+        "size": "about 570 recipe posts"
+      }
+    },
+    {
+      "id": "metemgee",
+      "name": "Metemgee",
+      "url": "https://metemgee.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Culture of Guyana#Cuisine"
+      ],
+      "note": "Georgetown-born Althea Brown, author of Caribbean Paleo: tested Guyanese recipes (dhal puri, pholourie, pepperpot, black cake), often with gluten-free versions.",
+      "region": "americas",
+      "collect": {
+        "status": "crawl",
+        "checked": "2026-12-12",
+        "reason": "Checked as RecipeAhaBot 2026-12-12: robots.txt allows us, no terms against crawling, recipe data on sampled posts, no paywall. Browsers get a Cloudflare check; the crawler does not. Kyle kept it in the 2026-12-12 review."
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "format": "json-ld",
+        "size": "about 250 posts, about half Guyanese"
+      }
+    },
+    {
+      "id": "mjskitchen",
+      "name": "MJ's Kitchen",
+      "url": "https://mjskitchen.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "New Mexican cuisine"
+      ],
+      "note": "MJ Willis's New Mexico home cooking archive, with about 85 green chile and 110 red chile recipes plus chile guides; no new posts since 2023.",
+      "region": "americas",
+      "collect": {
+        "status": "crawl",
+        "checked": "2026-12-12",
+        "reason": "Checked as RecipeAhaBot 2026-12-12: robots.txt allows everyone. The copyright page asks for written consent to reproduce content, the generic kind the 2026-12-08 rule treats as fine since only names, ingredient names and a link are kept (moved from permission-needed). Recipe data on old and new posts. A security plugin answers browser-like user agents with 406. Kyle kept it in the 2026-12-12 review."
+      },
+      "crawl": {
+        "sitemap": "/post-sitemap.xml",
+        "format": "json-ld",
+        "default_cuisine": "New Mexican",
+        "size": "about 470 posts"
+      }
+    },
+    {
+      "id": "muybuenoblog",
+      "name": "Muy Bueno",
+      "url": "https://muybuenoblog.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Mexican-American cuisine"
+      ],
+      "note": "Yvette Marquez-Sharpnack's El Paso and Juárez border family recipes since 2010, three generations of Mexican-American home cooking behind three cookbooks.",
+      "region": "americas",
+      "collect": {
+        "status": "crawl",
+        "checked": "2026-12-12",
+        "reason": "Checked as RecipeAhaBot 2026-12-12: robots.txt allows us, no terms against crawling, recipe data labeled Mexican, no paywall. Browsers get a Cloudflare check; the crawler does not. Kyle kept it in the 2026-12-12 review."
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "format": "json-ld",
+        "default_cuisine": "Mexican",
+        "size": "about 765 posts"
+      }
+    },
+    {
+      "id": "mydominicankitchen",
+      "name": "My Dominican Kitchen",
+      "url": "https://mydominicankitchen.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Dominican Republic cuisine"
+      ],
+      "note": "Vanessa Mota, author of The Dominican Kitchen: Dominican comida criolla from her family, with party food and Latin-inspired recipes alongside.",
+      "region": "americas",
+      "collect": {
+        "status": "crawl",
+        "checked": "2026-12-12",
+        "reason": "Checked as RecipeAhaBot 2026-12-12: robots.txt allows us, no terms against crawling, recipe data on sampled posts, no paywall. Browsers get a Cloudflare check. Kyle kept it in the 2026-12-12 review."
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "format": "json-ld",
+        "size": "about 180 posts, about 45 Dominican"
+      }
+    },
+    {
+      "id": "onolicioushawaii",
+      "name": "Onolicious Hawaiʻi",
+      "url": "https://onolicioushawaii.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Cuisine of Hawaii"
+      ],
+      "note": "Hawaii-based blog that separates Native Hawaiian dishes (laulau, haupia) from local Hawaii food (saimin, mochiko chicken), plus food guides.",
+      "region": "americas",
+      "collect": {
+        "status": "crawl",
+        "checked": "2026-12-12",
+        "reason": "Checked as RecipeAhaBot 2026-12-12: robots.txt allows us, terms have nothing on crawling, no paywall. About one post in six is a recipe with recipe data; the rest are restaurant and ingredient guides, which the crawler passes over. Kyle kept it in the 2026-12-12 review."
+      },
+      "crawl": {
+        "sitemap": "/post-sitemap.xml",
+        "format": "json-ld",
+        "default_cuisine": "Hawaiian",
+        "size": "about 540 posts, about 90 recipes"
+      }
+    },
+    {
+      "id": "puravidamoms",
+      "name": "Pura Vida Moms",
+      "url": "https://puravidamoms.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Costa Rican cuisine"
+      ],
+      "note": "Costa Rica family and travel site with free traditional Costa Rican recipes (picadillo, estofado, tamal de masa, empanadas) and its own cookbook.",
+      "region": "americas",
+      "youtube": {
+        "id": "puravidamoms-yt",
+        "url": "https://www.youtube.com/@PuraVidaMoms"
+      },
+      "collect": {
+        "status": "crawl",
+        "checked": "2026-12-12",
+        "reason": "Checked as RecipeAhaBot 2026-12-12: robots.txt allows us, no terms against crawling, recipe posts carry recipe data; travel posts and the paid ebook page are passed over. Kyle kept it and its YouTube channel in the 2026-12-12 review."
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "format": "text",
+        "default_cuisine": "Costa Rican",
+        "size": "about 200 posts, about 55 recipes",
+        "notes": [
+          "format: text, because many recipe posts use a Mediavine Create card with no recipe data; posts that do carry it are read from it"
+        ]
+      }
+    },
+    {
+      "id": "thesoulfoodpot",
+      "name": "The Soul Food Pot",
+      "url": "https://thesoulfoodpot.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Soul food"
+      ],
+      "note": "Shaunda Necole's tested soul food recipes, with notes on why Black cooks make dishes a certain way, many adapted for the Instant Pot.",
+      "region": "americas",
+      "collect": {
+        "status": "crawl",
+        "checked": "2026-12-12",
+        "reason": "Checked as RecipeAhaBot 2026-12-12: robots.txt allows us, no terms against crawling, recipe data on sampled posts, no paywall. Browsers get a Cloudflare check. Kyle kept it in the 2026-12-12 review."
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "format": "json-ld",
+        "size": "about 340 posts, about half soul food"
+      }
+    },
+    {
+      "id": "vietworldkitchen",
+      "name": "Viet World Kitchen",
+      "url": "https://www.vietworldkitchen.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Vietnamese Americans#Cuisine",
+        "Vietnamese cuisine"
+      ],
+      "note": "Andrea Nguyen's long-running site on Vietnamese cooking for American kitchens, from the author of Into the Vietnamese Kitchen and The Pho Cookbook.",
+      "region": "americas",
+      "collect": {
+        "status": "crawl",
+        "checked": "2026-12-12",
+        "reason": "Checked as RecipeAhaBot 2026-12-12: robots.txt allows us. Her Permission + Credit page welcomes links and asks that recipes and photos not be republished without permission, the generic kind the 2026-12-08 rule treats as fine (moved from permission-needed). Recipe data on sampled posts, no paywall. Kyle kept it in the 2026-12-12 review."
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "format": "json-ld",
+        "size": "about 1,300 posts"
+      }
+    },
+    {
+      "id": "cherokeefoodways",
+      "name": "Cherokee Foodways (Eastern Band of Cherokee Indians)",
+      "url": "https://food.ebci-nsn.gov",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Cherokee cuisine"
+      ],
+      "note": "The Eastern Band of Cherokee Indians' tribal food program: Cherokee food history era by era, with dishes like bean bread, three sisters stew, sochan and hominy.",
+      "region": "americas",
+      "collect": {
+        "status": "crawl",
+        "checked": "2026-12-12",
+        "reason": "Checked as RecipeAhaBot 2026-12-12: robots.txt allows us with a 10-second crawl delay, no terms page, no recipe data, so it is read as text. Kyle kept the Cherokee foodways recipes only, not the food-box program's everyday recipes, so include lists those posts by name. Tribe-run; nothing new since 2023. Kyle kept it in the 2026-12-12 review."
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "format": "text",
+        "include": "^https?://food\\.ebci-nsn\\.gov/20\\d\\d/\\d\\d/\\d\\d/(watercress|black-walnut-pound-cake|hashed-hominy|one-meal-three-sides-cherokee-style|buffalo-hominy-and-bean-hot-pot-with-blue-corn-pan-pone|wild-green-salad-with-black-walnuts|bean-bread-tuya-disuyi|bean-and-hominy|ramp-cheese-ball|sochan-sotsvna|sauteed-dandelion-greens|spice-wood-tea|three-sisters-salad|sauteed-greens|blue-corn-tortillas|succotash|wild-rice-pilaf-with-wild-mushrooms-roasted-chestnuts-and-dried-cranberries|roasted-chestnut-stuffing|blue-corn-cornbread|farmers-dinner-with-mixbread|wild-rice-three-ways|salmon-and-mushrooms-over-wild-rice-with-tea-broth|aggie-rosss-bean-bread-dinner-with-fish-and-greens|three-sisters-stew|agilisis-dinner|farmhands-breakfast-with-coffee|baked-fish-with-corn-and-bean-stew-hoecakes-and-tea|timberlakes-feast-with-cherokee-bread|sweet-potato-bread|hominy-and-chicken-stew-also-known-as-chicken-pozole|wasna-corn-cakes|pumpkin-soup|venison-chili|pan-seared-walleye)/?$",
+        "default_cuisine": "Cherokee",
+        "delay_seconds": 10,
+        "size": "88 posts, about 34 Cherokee foodways"
+      }
+    },
+    {
+      "id": "savorythoughts",
+      "name": "Savory Thoughts",
+      "url": "https://www.savorythoughts.com",
+      "kind": "site",
+      "vetted": true,
+      "cuisines": [
+        "Haitian cuisine"
+      ],
+      "note": "The largest English collection of Haitian home recipes we found (griot, pikliz, diri djon djon, soup joumou) on a general home cooking blog.",
+      "region": "americas",
+      "collect": {
+        "status": "crawl",
+        "checked": "2026-12-12",
+        "reason": "Checked as RecipeAhaBot 2026-12-12: robots.txt carries Cloudflare's content-signal preamble with no signals set and blocks nobody, terms have nothing on crawling, recipe data on sampled posts, no paywall. Kyle kept it in the 2026-12-12 review."
+      },
+      "crawl": {
+        "sitemap": "/sitemap_index.xml",
+        "format": "json-ld",
+        "size": "about 420 posts, about 65 Haitian"
       }
     },
     {

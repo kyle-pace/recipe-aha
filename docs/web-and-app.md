@@ -74,6 +74,20 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
+### 2026-12-14: The app's home ideas, tips and search words come from recipeaha.com
+
+- **Decision (Kyle, 2026-12-14):** the home chips, the "You can search for" tips and the app's search word lists should change without an app release.
+- **Web:** serves `/app-config.json` (`public/app-config.json`), checked by `scripts/app-config.test.mjs`. How to edit it: [app-config.md](app-config.md). The website itself doesn't read it.
+- **App:** reads it at launch and in the foreground over a bundled copy of the same file, keeping the last good download (`AppConfig.swift` in the app repo, schema in its `docs/app-config.md`).
+- **How they relate:** *app only*: the website changes with every deploy, so it doesn't need a remote copy of its own words.
+
+### 2026-12-14: No moods in the app
+
+- **Decision (Kyle, 2026-12-14):** "something light", "comforting", "healthy", "a dessert with no oven" and the app's mood chips returned nonsense, so moods come out entirely.
+- **Web:** never had moods. "Light" or "healthy" is searched as a word, as before.
+- **App:** a feeling ("light", "healthy", "comforting") and a kitchen tool after "no" ("no oven") are set aside: left out of the search and named in a line over the results. When nothing else was typed it says "Try a dish, an ingredient or a cook" with the home tips. The home ideas Comfort food, Something spicy and Light and fresh are gone; Breakfast is the breakfast course.
+- **How they relate:** *adapted*: the website could do the same in `understand()` (set aside feelings and "no oven" instead of searching them as words); *later*, if Kyle wants it.
+
 ### 2026-12-13: Push notifications in the app, sent from this repo
 
 - **Decision (Kyle, 2026-12-13):** the app should ping people, weekly with what their starred cooks posted, and when Kyle has something to say (new cooks, a theme, news). He picked the setup Grocery Deals and Henwood already use: Firebase Cloud Messaging topics, sent from GitHub Actions.
@@ -439,7 +453,8 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Starred creators ranked first | No | Yes | App only for now: stars live on the device |
 | Ask in your own words | Experiment (`?chat=1`) | Yes | Different engines on purpose (rule 6). Without Apple Intelligence the app reads the sentence with the site's own `understand()`. Since findish-app#10 only sentences (by `looksLikeAsk()`) or changes to a search go to Apple's model |
 | Start over (clear the search and every filter) | Yes (`#clear-all`); no event yet | Yes (findish-app#10): the toolbar button (the chip beside Edit moved there 2026-12-08) and nothing found; both send "Cleared Search" | See the decision log, 2026-11-28. Web should send the event later |
-| Moods ("comforting", "light") | No | Yes | App only for now; candidates for `search-core.mjs` |
+| Moods ("comforting", "light") | No | No (removed 2026-12-14) | The app sets these words aside and says so |
+| Remote app config (`/app-config.json`: home ideas, tips, search words) | Serves it | Reads it | App only (2026-12-14) |
 | Sides to go with a main | Yes | Yes | App shows it once per cuisine on the page |
 | Related dishes | Yes | Yes | App bundles `related.mjs` with the search |
 | New this week | Yes (footer) | Yes | App: a quick idea on the home screen (when the week has some), a Browse rail and a filter |

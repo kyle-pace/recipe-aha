@@ -1,0 +1,72 @@
+name: Site check
+
+# Is recipeaha.com up and serving its build whole? (scripts/site-check.mjs)
+#
+# After every push to main it waits for Cloudflare Workers Builds to put that commit live (up to
+# 20 minutes; a build takes about 5 to 8), then checks: the key pages match the build byte for
+# byte (scripts/stamp-build.mjs writes their fingerprints into /build.json), and a real search
+# returns recipes. Every hour it runs the same check against whatever is live.
+#
+# Why: on 2026-12-13 Seattle Grocery Deals' host served its homepage as an empty file after a
+# green deploy, and nothing noticed for about 90 minutes.
+#
+# It posts to #aha on Discord only when something changes: the first failure, and "Fixed" when a
+# check passes after one that failed. A failure keeps the run red either way. The site deploys
+# outside GitHub, so this can't redeploy it; a failed Cloudflare build shows up as "the deploy
+# didn't land".
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read # to see how the last check went
+
+concurrency:
+  # By kind, so the hourly check never cancels a push's wait for its deploy. A newer push does
+  # cancel an older one's wait, which a newer deploy makes pointless.
+  group: site-check-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            crawler/lib
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: How did the last check go?
+        id: last
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=$(gh run list --repo "${{ github.repository }}" --workflow site-check.yml --status completed --limit 5 \
+            --json conclusion,databaseId -q "[.[] | select(.databaseId != ${{ github.run_id }}) | select(.conclusion == \"success\" or .conclusion == \"failure\")][0].conclusion")
+          echo "conclusion=${last:-success}" >> "$GITHUB_OUTPUT"
+          echo "Last check: ${last:-none}"
+      - name: Check recipeaha.com
+        id: check
+        run: |
+          set -o pipefail
+          if [ "${{ github.event_name }}" = "push" ]; then
+            node scripts/site-check.mjs --expect-commit "${{ github.sha }}" --wait 1200 | tee "$RUNNER_TEMP/check.txt"
+          else
+            node scripts/site-check.mjs | tee "$RUNNER_TEMP/check.txt"
+          fi
+      - name: Post to Discord
+        if: always() && steps.check.outcome != 'skipped' && (steps.check.outcome == 'failure') != (steps.last.outputs.conclusion == 'failure')
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          OUTCOME: ${{ steps.check.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node scripts/site-check-post.mjs "$RUNNER_TEMP/check.txt"
