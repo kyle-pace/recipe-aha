@@ -1,0 +1,130 @@
+name: Push
+# Push notifications to the Recipe Aha! app (Kyle, 2026-12-13), through Firebase Cloud
+# Messaging topics, the same way Grocery Deals and Henwood send theirs. The app joins a topic for
+# each kind someone turned on in Settings (recipe-aha-app, App/Sources/Push.swift). No device
+# tokens are kept anywhere of ours.
+#
+# - "New from your cooks" goes out by itself on Monday mornings, once the Monday crawl is live
+#   on recipeaha.com (scripts/push/weekly.mjs). Two tries, in case the crawl runs long; a
+#   pushed/weekly/<crawl day> tag makes sure it only goes once.
+# - Anything else, Kyle sends by hand: Actions > Push > Run workflow. Start with "Test devices"
+#   (only Debug and TestFlight builds are in that topic), then send to everyone.
+#
+# Signs in to Google Cloud as a push-sender account that can only send Cloud Messaging, through
+# Workload Identity Federation limited to this repo: no stored key. The three repository
+# variables below say which project; until they're set, every run stops with a note.
+on:
+  schedule:
+    - cron: '30 17 * * 1' # Mondays, 9:30 am Seattle time in winter (10:30 in summer)
+    - cron: '30 20 * * 1' # again three hours later, if the crawl wasn't live yet
+  workflow_dispatch:
+    inputs:
+      what:
+        description: What to send
+        type: choice
+        default: A message I write
+        options:
+          - A message I write
+          - This week's New from your cooks
+      audience:
+        description: Who gets it
+        type: choice
+        default: Test devices
+        options:
+          - Test devices
+          - Everyone who turned it on
+      kind:
+        description: "For a message: which switch it's under"
+        type: choice
+        default: news
+        options:
+          - new-cooks
+          - ideas
+          - news
+      title:
+        description: "For a message: title"
+        required: false
+      body:
+        description: "For a message: the text"
+        required: false
+      open:
+        description: "Optional: what a tap opens: creators, browse, watch, new, creator:<id> or search:<words>"
+        required: false
+
+permissions:
+  contents: write # the pushed/weekly/... tag
+  id-token: write # sign in to Google Cloud without a key
+
+concurrency:
+  group: push
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    env:
+      FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
+    steps:
+      - name: Set up yet?
+        id: ready
+        run: |
+          if [ -z "${{ vars.FIREBASE_PROJECT_ID }}" ] || [ -z "${{ vars.PUSH_WIF_PROVIDER }}" ] || [ -z "${{ vars.PUSH_SERVICE_ACCOUNT }}" ]; then
+            echo "::notice::Push isn't set up yet: add the repository variables FIREBASE_PROJECT_ID, PUSH_WIF_PROVIDER and PUSH_SERVICE_ACCOUNT."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.ready.outputs.go == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.ready.outputs.go == 'true'
+        with:
+          node-version: 22
+      - id: google
+        if: steps.ready.outputs.go == 'true'
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.PUSH_WIF_PROVIDER }}
+          service_account: ${{ vars.PUSH_SERVICE_ACCOUNT }}
+          token_format: access_token
+      - name: New from your cooks
+        if: steps.ready.outputs.go == 'true' && (github.event_name == 'schedule' || inputs.what == 'This week''s New from your cooks')
+        env:
+          FCM_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
+          TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.audience == 'Test devices' }}
+        run: |
+          # The crawl that's live on recipeaha.com, and whether it's this week's Monday crawl.
+          crawled=$(curl -sS --fail https://recipeaha.com/index.json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).crawled||""))')
+          today=$(TZ=America/Los_Angeles date +%Y-%m-%d)
+          echo "Live crawl: $crawled. Today: $today."
+          if [ "$TEST" = "true" ]; then
+            node scripts/push/send.mjs weekly --test
+            exit 0
+          fi
+          if [ "$(date -d "$crawled" +%u)" != "1" ] || [ $(( ($(date -d "$today" +%s) - $(date -d "$crawled" +%s)) / 86400 )) -gt 1 ]; then
+            echo "Monday's crawl isn't live yet; not sending."
+            exit 0
+          fi
+          tag="pushed/weekly/$crawled"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+            echo "Already sent for $crawled."
+            exit 0
+          fi
+          out=$(node scripts/push/send.mjs weekly)
+          echo "$out"
+          if echo "$out" | grep -q "^Sent:"; then
+            git tag "$tag" && git push origin "refs/tags/$tag"
+          fi
+      - name: A message
+        if: steps.ready.outputs.go == 'true' && github.event_name == 'workflow_dispatch' && inputs.what == 'A message I write'
+        env:
+          FCM_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
+          KIND: ${{ inputs.kind }}
+          TITLE: ${{ inputs.title }}
+          BODY: ${{ inputs.body }}
+          OPEN: ${{ inputs.open }}
+          AUDIENCE: ${{ inputs.audience }}
+        run: |
+          test_flag=""
+          if [ "$AUDIENCE" = "Test devices" ]; then test_flag="--test"; fi
+          node scripts/push/send.mjs message --kind "$KIND" --title "$TITLE" --body "$BODY" --open "$OPEN" $test_flag

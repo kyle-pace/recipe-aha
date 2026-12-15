@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node scripts/build-index.mjs && node scripts/stage-explore.mjs && astro dev",
     "index": "node scripts/build-index.mjs",
-    "build": "node scripts/build-index.mjs && node scripts/stage-explore.mjs && astro build",
+    "build": "node scripts/build-index.mjs && node scripts/stage-explore.mjs && astro build && node scripts/stamp-build.mjs",
     "preview": "npm run build && wrangler dev",
     "sync-catalog": "node scripts/sync-catalog.mjs",
     "sync-world-cuisine": "node scripts/sync-world-cuisine.mjs",

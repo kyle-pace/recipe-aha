@@ -12,7 +12,7 @@ import '../styles/theme.css';
 import '../styles/prose.css';
 import { ASSISTANTS_PAGE } from '../lib/assistants';
 
-const updated = 'December 12, 2026';
+const updated = 'December 13, 2026';
 ---
 
 <LabLayout
@@ -153,6 +153,15 @@ const updated = 'December 12, 2026';
         build. It never sends what you type, the recipes you save, what a message says or any account or advertising ID, and it doesn’t
         store your IP address, city or carrier. Turn the switch off and it stops.
       </p>
+      <p id="notifications">
+        <strong>Notifications are off unless you turn them on</strong>, under Notifications in the app’s Settings (the app also asks
+        once, the first time you star a cook). Each kind is its own switch: what the cooks you starred posted this week, new cooks,
+        ideas for the week, and news about the app. They’re delivered by Apple and by Google’s
+        <a href="https://firebase.google.com/support/privacy">Firebase Cloud Messaging</a>: the app tells Firebase which kinds you
+        turned on, with an ID Firebase makes for the app on your device, and nothing else about you. Which cooks you starred never
+        leaves your phone: the weekly notification lists every cook who posted, and your phone keeps only the ones you starred before
+        showing it. Turn a switch off and the app leaves that list; turn them all off, or delete the app, and nothing more arrives.
+      </p>
       <p>
         “Get in touch” in the app’s Settings is the same form as this site’s, and sends what you write only when you press Send; see
         <a href="#reports">Messages and problem reports</a>.
@@ -211,7 +220,7 @@ const updated = 'December 12, 2026';
       <h2 id="sharing">Who else is involved</h2>
       <p>
         Nothing is sold, and nothing is shared for advertising. Two services help run the site and the app and only do that job: Cloudflare hosts the site and{' '}
-        <a href="https://amplitude.com">Amplitude</a> holds the anonymous usage, and Atlassian’s Jira holds the messages and problem reports people send. Apple delivers the app. Apart from the recipe photos and the videos (see <a href="#watch">Watching videos</a>), everything, fonts included, is
+        <a href="https://amplitude.com">Amplitude</a> holds the anonymous usage, and Atlassian’s Jira holds the messages and problem reports people send. Apple delivers the app, and Apple and Google’s Firebase deliver its notifications to people who turn them on. Apart from the recipe photos and the videos (see <a href="#watch">Watching videos</a>), everything, fonts included, is
         served from this site.
       </p>
       <p>
