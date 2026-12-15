@@ -177,7 +177,7 @@ it rather than adding a contradicting one below it.
 - **Decision (Kyle):** after a Mobbin pass and mock user tests on the app, "Let's do all the fixes you can". Report: the Claude Doc "Recipe Aha! iPhone app usability pass, December 2026".
 - **Web:** already has a count line, "Uses all 2" groups, the typo note, Save on every row, creator pages and the creators-first welcome (PR 48). It has no press-and-hold preview of what goes in a recipe.
 - **App:** a count line and "Uses both" / "Uses 1 of 2" groups; "Showing results for …" from the core's own `fixes` (the app's glue now passes them on); a bookmark on every result and every recipe page (a link-only save becomes the full card once "Just the recipe" reads it); press and hold a result to see what goes in it; a Creators search box, YouTube-only cooks and a page per cook; the website's creators-first words on the home screen, a one-time welcome and Creators. Start over and Share moved to the toolbar so the chips show first.
-- **How they relate:** *adapted*. Same words and events where both have the feature ("Saved Recipe", "Removed Saved Recipe", "Opened Creator Page"). The preview is *app only* for now: press and hold is a phone gesture; the web could show "what goes in it" under a row later. The app's creator list isn't grouped by region yet (*later*, waiting on Kyle).
+- **How they relate:** *adapted*. Same words and events where both have the feature ("Saved Recipe", "Removed Saved Recipe", "Opened Creator Page"). The preview is *app only* for now: press and hold is a phone gesture; the web could show "what goes in it" under a row later. The app's creator list is grouped by region since findish-app PR 27 (2026-12-10).
 
 ### 2026-12-08: Creators first, in the welcome and the words around the site
 
@@ -288,11 +288,11 @@ Kyle: the creators list was "one long list... hard to navigate". By cuisine it h
   Middle East and Central Asia, Africa, Europe, the Americas, Oceania, then Cooking all over),
   with a line of region links and counts at the top, each row naming its cuisine, and the
   filter box. Clicking a region sends "Opened Creator Region" (`region`).
-- **App:** the Creators tab is being redone in its own piece of work (cuisine groups, a search
-  box, starred creators first, YouTube-only cooks included).
-- **How they relate:** *later*: the app can take the same regions (`regionOf()` in
-  `src/lib/regions.mjs`, or the same names) so both sides group alike; until then the app
-  groups by cuisine.
+- **App:** since findish-app PR 27 (merged 2026-12-10, Dev build 2612092000) the Creators tab
+  groups by the same regions with region chips at the top, a search box that also matches a
+  cook's cuisine, starred creators first, and YouTube-only cooks included.
+- **How they relate:** *same*: the app uses the web's region rules (`regionOf()` in
+  `src/lib/regions.mjs`, bundled into the app), so both sides group alike.
 
 ### 2026-11-28: Short searches skip Apple's model, a new search starts fresh, and Start over in the app
 
@@ -449,7 +449,7 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Leave out an ingredient | Yes | Yes | |
 | Videos from creators' channels | Yes | Yes | Web (2026-12-06): Recipes and Videos tabs, and a row of recipe videos after the fourth recipe. App: six under the recipes with "Show all N videos", played in an in-app browser; tabs and the row later |
 | Ways to back each creator | Yes (creator pages) | Yes (Creators tab) | Same `support` data |
-| A page per creator | Yes | Yes (2026-12-08) | App: search, YouTube-only cooks, ways to back them, their recipes and videos; not grouped by region yet |
+| A page per creator | Yes | Yes (2026-12-08) | App: search, YouTube-only cooks, ways to back them, their recipes and videos; grouped by region since 2026-12-10 |
 | Starred creators ranked first | No | Yes | App only for now: stars live on the device |
 | Ask in your own words | Experiment (`?chat=1`) | Yes | Different engines on purpose (rule 6). Without Apple Intelligence the app reads the sentence with the site's own `understand()`. Since findish-app#10 only sentences (by `looksLikeAsk()`) or changes to a search go to Apple's model |
 | Start over (clear the search and every filter) | Yes (`#clear-all`); no event yet | Yes (findish-app#10): the toolbar button (the chip beside Edit moved there 2026-12-08) and nothing found; both send "Cleared Search" | See the decision log, 2026-11-28. Web should send the event later |
@@ -479,7 +479,7 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Get in touch: feedback, problems, removal (into Jira CSM) | Yes (`/contact/`: Send feedback, results, a recipe's ingredients, the crawler page) | Yes (Settings, a recipe's preview) | Same endpoint, `/api/report`, the same kinds and events. Added 2026-12-12 |
 | Send feedback (email to Kyle) | Yes (footer) | Yes (Settings) | Same words, "Send feedback", and the same event, "Opened Feedback Link" (`opened_from`: welcome, footer, settings). Added 2026-11-23 |
 | Shorts viewer: full screen, swipe for the next, the cook credited on each | Yes (2026-12-08) | No | See the decision log, 2026-12-08 |
-| Watch: cooking videos and Shorts, playing in the page | Yes (`/watch/`, `/watch/shorts/`, shelves on creator and cuisine pages, and among Browse's week of shelves since 2026-12-06; search, topics and "See all" since 2026-12-04) | No | Added 2026-12-03 |
+| Watch: cooking videos and Shorts, playing in the page | Yes (`/watch/`, `/watch/shorts/`, shelves on creator and cuisine pages, and among Browse's week of shelves since 2026-12-06; search, topics and "See all" since 2026-12-04) | Yes (Dev builds since 2026-12-09) | Added 2026-12-03 on the web. App: videos and Shorts, never autoplays, same event names ("Opened Video On YouTube"); its video events still send `source_id` where the web sends `source` |
 | About (what finDish is) | Yes (the About page, linked from the footer; the short "About this site" dialog was removed 2026-11-26) | Yes (Settings has an About section) | Web only: the page. |
 
 **Search terms (2026-11-26, web only so far):** the web's "Searched Recipes" now carries `term_kind`, `term`, `ingredient_ids`, `creator_ids`, `cuisine`, `course` and `diet`, all values from finDish's own lists (`src/lib/known-term.mjs`), never typed text. The app should send the same properties with the same rule before the two are compared in one chart.
