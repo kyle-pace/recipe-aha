@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "homeIdeas": [
+    { "label": "30 minutes or less", "asked": "Something quick", "query": { "maxMinutes": 30 } },
+    { "label": "Vegetarian", "asked": "Something vegetarian", "query": { "vegetarian": true } },
+    { "label": "Noodles", "query": { "text": "noodles" } },
+    { "label": "Something sweet", "query": { "text": "cake" } },
+    { "label": "Soup", "query": { "text": "soup" } },
+    { "label": "Dumplings", "query": { "text": "dumplings" } },
+    { "label": "Salads", "query": { "text": "salad" } },
+    { "label": "Rice dishes", "query": { "text": "rice" } },
+    { "label": "Curry", "query": { "text": "curry" } },
+    { "label": "Breakfast", "query": { "course": "breakfast" } },
+    { "label": "New this week", "query": { "fresh": true } }
+  ],
+  "tips": [
+    { "symbol": "fork.knife", "lead": "A dish", "text": "pad thai, shakshuka, dumplings" },
+    { "symbol": "carrot", "lead": "What you have", "text": "eggs, spinach and feta" },
+    { "symbol": "person.2", "lead": "A cook", "text": "The Woks of Life, RecipeTin Eats" },
+    { "symbol": "slider.horizontal.3", "lead": "Add a limit", "text": "vegetarian, quick, no peanuts" }
+  ],
+  "words": {
+    "vague": ["light", "lighter", "healthy", "healthier", "comforting", "comfort", "cozy", "cosy", "hearty", "heartier", "warming", "wholesome", "nourishing", "indulgent"],
+    "vagueAlone": ["sweet", "savory", "savoury", "fresh", "warm", "filling", "tasty", "delicious", "yummy", "nice", "good"],
+    "filler": ["something", "anything", "a", "an", "the", "bit", "little", "lot", "more", "kind", "sort", "of", "maybe", "kinda", "else", "please", "that", "is", "but", "really", "very", "super", "extra", "food", "dish", "meal", "recipe", "idea", "for", "me", "i", "want", "to", "make"],
+    "tools": ["oven", "stove", "stovetop", "microwave", "air fryer", "instant pot", "pressure cooker", "slow cooker", "crock pot", "grill", "blender", "food processor", "stand mixer", "mixer"]
+  },
+  "features": {
+    "showLastOpened": true,
+    "showNewThisWeek": true,
+    "showTips": true
+  }
+}

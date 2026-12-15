@@ -254,6 +254,7 @@ Findish also has an iPhone and iPad app, `kyle-pace/recipe-aha-app` (private; ca
 - A pull request that adds or changes a feature people see updates the feature table in `docs/web-and-app.md`.
 - **Every decision about what people see is made for both sides.** Wherever it starts, write it in the decision log in `docs/web-and-app.md` in the same change: what the web does, what the app does, and whether that's the same, adapted for the platform, one side only (and why) or later. The two don't have to match; each side needs a deliberate answer.
 - Same event names and the same on-screen words on both sides.
+- **`public/app-config.json`** (2026-12-14) is the app's home ideas, tips and search word lists, read by the app at launch so they change without an app release. The website doesn't use it. `scripts/app-config.test.mjs` checks its shape; how to edit it: [docs/app-config.md](docs/app-config.md). Keep `"schema": 1` unless the app repo says otherwise.
 
 ### Layout
 
