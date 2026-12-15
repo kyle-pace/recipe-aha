@@ -78,7 +78,7 @@ it rather than adding a contradicting one below it.
 
 - **Decision (Kyle, 2026-12-13):** the app's home screen was "getting too full of stuff and losing out on the primary cta of searching". A version with only the question, the box and three ideas was "a little too simple"; he kept the screen and moved the tips.
 - **Web:** unchanged: the home page has no tips list; its empty box shows recent searches.
-- **App:** the question, the box, the home line, five ideas and the recipe opened last stay. The four-line "You can search for" list shows under the box once it has focus and nothing is typed. recipe-aha-app PR 62.
+- **App:** the question, the box, the home line and five ideas, nothing else. The recipe opened last is gone from the home screen (Kyle, 2026-12-14: "people don't need to see the last thing they opened on that screen"), and the "You can search for" list shows under the box once it has focus and nothing is typed. recipe-aha-app PR 62.
 - **How they relate:** *adapted*: both put help in the empty box, the website as recent searches, the app as tips.
 
 ### 2026-12-13: A recipe called exactly what was typed leads the suggestions
