@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dishPhrases } from './phrases.mjs';
+import { dishPhrases, dishWords } from './phrases.mjs';
 
 const names = [
   'Mapo Tofu',
@@ -95,4 +95,18 @@ test('the real index offers dishes, not pieces of them', async () => {
   for (const dish of ['fried rice', 'mapo tofu', 'pad thai', 'beef chow fun', 'kung pao chicken', 'wonton soup', 'chow mein']) assert.ok(p.includes(dish), dish);
   for (const piece of ['beef chow', 'chinese restaurant', 'stir fried', 'kung pao', 'oven baked', 'deep fried', 'sauce chicken', 'thai green', 'sweet and sour', 'chinese fried', 'bento box'])
     assert.ok(!p.includes(piece), piece);
+});
+
+test('one-word dishes: the last word of names from several creators, never an ingredient', () => {
+  const names = [];
+  for (let i = 0; i < 9; i++) names.push([`Lasagna Number ${i}`, 'one'], [`Easy Veggie Lasagna ${i}`.replace(/ \d+$/, ''), `c${i % 3}`]);
+  for (let i = 0; i < 9; i++) names.push([`Crispy Tofu ${i}`.replace(/ \d+$/, ''), `c${i % 3}`]);
+  for (let i = 0; i < 9; i++) names.push([`Spicy Ramen with Egg`, 'only-one']);
+  for (let i = 0; i < 9; i++) names.push([`Pork Biryani Recipe`, `c${i % 4}`]);
+  const got = dishWords(names, new Set(['tofu']));
+  assert.ok(got.includes('lasagna'));
+  assert.ok(got.includes('biryani'), 'the word before "recipe" counts');
+  assert.ok(!got.includes('tofu'), 'an ingredient stays an ingredient');
+  assert.ok(!got.includes('ramen'), 'one creator alone is a series, not a dish');
+  assert.ok(!got.includes('egg') && !got.includes('number'));
 });

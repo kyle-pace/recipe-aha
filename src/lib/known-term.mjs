@@ -19,7 +19,11 @@
  *   ingredients: { id: string, names: string[] }[],
  *   cuisines: string[],
  *   creators: { id: string, name: string }[],
+ *   dishWords?: string[],
  * }} lists
+ *
+ * `dishWords` are one-word dishes from recipe names (`index.dishWords`, scripts/phrases.mjs),
+ * checked last, so a word that is also an ingredient, cuisine or creator counts as that.
  * @returns {{ kind: 'dish' | 'ingredient' | 'cuisine' | 'creator', term: string } | null}
  */
 export function knownTerm(q, lists) {
@@ -29,5 +33,6 @@ export function knownTerm(q, lists) {
   for (const g of lists.ingredients) if (g.names.some((n) => lists.norm(n) === typed)) return { kind: 'ingredient', term: g.id };
   for (const c of lists.cuisines) if (lists.norm(c) === typed) return { kind: 'cuisine', term: c };
   for (const c of lists.creators) if (lists.norm(c.name) === typed) return { kind: 'creator', term: c.id };
+  for (const d of lists.dishWords || []) if (lists.norm(d) === typed) return { kind: 'dish', term: d };
   return null;
 }

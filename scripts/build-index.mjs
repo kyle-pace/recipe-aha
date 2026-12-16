@@ -29,7 +29,8 @@ import { buildQuickParallel } from './quick-results.mjs';
 import { newKeywords } from './keywords.mjs';
 import { floorProblems } from './index-floor.mjs';
 import { KINDS, supportKind } from './support.mjs';
-import { dishPhrases } from './phrases.mjs';
+import { dishPhrases, dishWords } from './phrases.mjs';
+import { words } from '../src/lib/search-core.mjs';
 import { allowedHosts, heldBack, heldBackNote, photoHost, secure } from './photo-hosts.mjs';
 import { buildWatch, buildCatalog, specialistCuisine } from './watch.mjs';
 import { freshRows, dateCoverage } from './fresh.mjs';
@@ -358,6 +359,12 @@ const index = {
   // Common dish phrases from recipe names, most common first, for the search box's
   // completions and the "Related:" line (scripts/phrases.mjs).
   phrases: dishPhrases(recipes.map((r) => [r[1], r[0]])),
+  // One-word dishes from recipe names ("lasagna", "biryani"), so a search for one is counted
+  // as that dish in "Searched Recipes" (src/lib/known-term.mjs, scripts/phrases.mjs).
+  dishWords: dishWords(
+    recipes.map((r) => [r[1], r[0]]),
+    new Set(ing.flatMap((g) => [g[1], ...g.slice(4)]).map((n) => words(String(n)).join(' '))),
+  ),
   ing,
   recipes,
 };

@@ -28,3 +28,11 @@ test('what comes back is always a value from the lists, never the typed text', (
   const out = knownTerm('MAPO   TOFU!!', lists);
   assert.equal(out.term, lists.dishes[0]);
 });
+
+test('one-word dishes count as dishes, after every other list', () => {
+  const more = { ...lists, dishWords: ['lasagna', 'tofu', 'thai'] };
+  assert.deepEqual(knownTerm('Lasagna', more), { kind: 'dish', term: 'lasagna' });
+  assert.deepEqual(knownTerm('tofu', more), { kind: 'ingredient', term: 'tofu' });
+  assert.deepEqual(knownTerm('thai', more), { kind: 'cuisine', term: 'Thai' });
+  assert.equal(knownTerm('lasagna for two', more), null);
+});

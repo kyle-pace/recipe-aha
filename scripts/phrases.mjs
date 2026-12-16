@@ -103,3 +103,43 @@ export function dishPhrases(names, { max = 1500, min = 3, minOne = 6, ends = 0.2
     .slice(0, max)
     .map(([, e]) => [...e.forms.entries()].sort((x, y) => y[1] - x[1] || (x[0] < y[0] ? -1 : 1))[0][0]);
 }
+
+/**
+ * One-word dishes ("lasagna", "ramen", "biryani"), for counting what searches were for
+ * (src/lib/known-term.mjs): `dishPhrases` only finds runs of two or three words, so a plain
+ * "lasagna" used to be counted as `none`. A word counts when it is the last word of a recipe's
+ * name (before "with…", "and…", "in…" or "recipe") in at least `min` names from `creators` or
+ * more creators, and isn't an ingredient's name (`taken`, folded the search's way: those count
+ * as ingredients), filler or a word that says how it's made. Built from recipe names only, so
+ * every entry is a word the site itself published. Gives each the way most names write it,
+ * lowercase, most common first.
+ *
+ * @param {[string, string][]} names `[name, creator]` pairs
+ * @param {Set<string>} taken ingredient names, as `words(name).join(' ')`
+ */
+export function dishWords(names, taken = new Set(), { min = 8, creators = 3, max = 800 } = {}) {
+  /** stem -> { n, creators, forms } */
+  const seen = new Map();
+  for (const [name, creator] of names) {
+    const head = String(name)
+      .replace(/\([^)]*\)/g, ' ')
+      .toLowerCase()
+      .replace(/[’']/g, '')
+      .split(/\s+(?:with|and|in|recipe|recipes)\b/)[0];
+    const last = head.split(/[^\p{L}\p{N}]+/u).filter(Boolean).at(-1);
+    if (!last || last.length < 3 || /\d/.test(last) || /[^\u0000-ɏ]/.test(last)) continue;
+    if (EDGE.has(last) || VAGUE.has(last)) continue;
+    const stem = words(last)[0];
+    if (!stem || isFiller(stem) || taken.has(stem)) continue;
+    let e = seen.get(stem);
+    if (!e) seen.set(stem, (e = { n: 0, creators: new Set(), forms: new Map() }));
+    e.n++;
+    e.creators.add(creator);
+    e.forms.set(last, (e.forms.get(last) || 0) + 1);
+  }
+  return [...seen.values()]
+    .filter((e) => e.n >= min && e.creators.size >= creators)
+    .sort((a, b) => b.n - a.n)
+    .slice(0, max)
+    .map((e) => [...e.forms].sort((a, b) => b[1] - a[1])[0][0]);
+}
