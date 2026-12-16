@@ -74,6 +74,13 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
+### 2026-12-16: Every search records what it was for, on both sides
+
+- **Decision (Kyle, 2026-12-16, after most searches in Amplitude had no term):** a search's `term_kind` and `term` are recorded wherever a search happens, still only as values from the site's own lists.
+- **Web:** "Searched Recipes" now also counts one-word dishes (`index.dishWords`, from recipe names), gives a term to a search that is one tag alone (`term_kind` ingredient, creator or cuisine; `tags` for several), is sent for searches that arrive by link, and says how the search started (`searched_from`: box, tag or link).
+- **App:** "Asked for Recipes" and "Refined Search" carry the same `term_kind` and `term`, worked out by the same `knownTerm()` bundled with the search, and a picked suggestion sends the same kind of term.
+- **How they relate:** *same*: one rule (`src/lib/known-term.mjs`), so the two can be charted together. The app's part ships with its next build.
+
 ### 2026-12-14: The app's home ideas, tips and search words come from recipeaha.com
 
 - **Decision (Kyle, 2026-12-14):** the home chips, the "You can search for" tips and the app's search word lists should change without an app release.
@@ -489,7 +496,7 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Watch: cooking videos and Shorts, playing in the page | Yes (`/watch/`, `/watch/shorts/`, shelves on creator and cuisine pages, and among Browse's week of shelves since 2026-12-06; search, topics and "See all" since 2026-12-04) | No | Added 2026-12-03 |
 | About (what finDish is) | Yes (the About page, linked from the footer; the short "About this site" dialog was removed 2026-11-26) | Yes (Settings has an About section) | Web only: the page. |
 
-**Search terms (2026-11-26, web only so far):** the web's "Searched Recipes" now carries `term_kind`, `term`, `ingredient_ids`, `creator_ids`, `cuisine`, `course` and `diet`, all values from finDish's own lists (`src/lib/known-term.mjs`), never typed text. The app should send the same properties with the same rule before the two are compared in one chart.
+**Search terms (2026-11-26; the app since 2026-12-16):** the web's "Searched Recipes" now carries `term_kind`, `term`, `ingredient_ids`, `creator_ids`, `cuisine`, `course` and `diet`, all values from finDish's own lists (`src/lib/known-term.mjs`), never typed text. The app sends `term_kind` and `term` with the same rule on "Asked for Recipes", "Refined Search" and "Picked Suggestion" (see the decision log, 2026-12-16).
 
 ### Watch search and topics (2026-12-04)
 

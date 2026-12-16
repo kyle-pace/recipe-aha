@@ -67,6 +67,8 @@ type Index = {
   popular: number[];
   /** Common dish phrases from recipe names, most common first (scripts/phrases.mjs). */
   phrases?: string[];
+  /** One-word dishes from recipe names, for counting searches (scripts/phrases.mjs). */
+  dishWords?: string[];
   /** Ingredient positions a vegetarian or vegan search leaves out. */
   diet?: { vegetarian: number[]; vegan: number[] };
   /** Things to leave out that aren't one ingredient ("dairy"): [id, name, flag, ...other names]. */
@@ -239,6 +241,8 @@ function preview(q: Quick): Recipe[] | null {
 
 async function load() {
   let loaded: Awaited<ReturnType<typeof loadIndex>>;
+  // Arriving on this address (not Back or a reload). Read now: rewriting the address below sets a history state.
+  const arriving = history.state == null;
   // A Discover shelf's keys come alongside the recipes, not after them.
   const shelvesLoading = loadShelves();
   const whole = loadIndex();
@@ -295,6 +299,9 @@ async function load() {
     if (!typedEarly) qInput.value = state.q;
     render();
     restoreScroll();
+    // Arriving on an address that holds a search counts as one (the saved view, a shared list
+    // and a shelf have their own events above).
+    if (arriving && !state.keep) searched('link');
   }
   // On a slow link the photos come after the first results, into the places held for them.
   loaded.photos?.().then(photosLanded);
@@ -2097,7 +2104,7 @@ function afterTag(done = true) {
   render();
   if (!done) return;
   writeUrl(true);
-  searched();
+  searched('tag');
 }
 
 function addIngredient(p: number, from: string) {
@@ -2273,10 +2280,17 @@ function takeIn(u: Understood) {
   state.q = cleanQ(u.q);
 }
 
-function searched() {
+/**
+ * Counts a search. `from`: box (Enter, a dish idea, a sentence handed over), tag (a tag or
+ * suggestion added) or link (arriving on an address that holds a search: a shared link, a
+ * creator page's box, Browse's "Search all", the 404 page's box). Only searches made here are
+ * kept as recent ones.
+ */
+function searched(from: 'box' | 'tag' | 'link' = 'box') {
   if (isBlank()) return;
-  remember();
+  if (from !== 'link') remember();
   track('Searched Recipes', {
+    searched_from: from,
     search_type: state.q && state.with.length ? 'both' : state.q ? 'words' : state.with.length ? 'ingredients' : state.sites.size ? 'creator' : 'filters',
     ingredient_count: state.with.length,
     creator_count: state.sites.size,
@@ -2300,9 +2314,16 @@ function searchedFor() {
       ingredients: data.ing.map((g) => ({ id: g[0] as string, names: [g[1] as string, ...(g.slice(4) as string[])] })),
       cuisines: data.cuisines.map(([c]) => c),
       creators: creators.map((c) => ({ id: c.id, name: c.name })),
+      dishWords: data.dishWords,
     });
     out.term_kind = known ? known.kind : 'none';
     if (known) out.term = known.term;
+  } else {
+    // No words: one tag or filter alone is the term ("tofu", a creator, "Thai"); more than
+    // one is `tags`, and they're in the properties below.
+    const one = soleTag();
+    out.term_kind = one ? one.kind : 'tags';
+    if (one) out.term = one.term;
   }
   if (state.with.length) out.ingredient_ids = state.with.map((p) => data.ing[p][0] as string);
   if (state.sites.size) out.creator_ids = [...state.sites];
@@ -2310,6 +2331,16 @@ function searchedFor() {
   if (state.course) out.course = state.course;
   if (state.diet) out.diet = state.diet;
   return out;
+}
+
+/** The one ingredient, creator or cuisine a search with no words is, when it's only that. */
+function soleTag(): { kind: 'ingredient' | 'creator' | 'cuisine'; term: string } | null {
+  if (state.time || state.course || state.diet || state.fresh || state.sidesFor || state.keep || state.without.length || state.notWords.length) return null;
+  const n = state.with.length + state.sites.size + (state.cuisine ? 1 : 0);
+  if (n !== 1) return null;
+  if (state.with.length) return { kind: 'ingredient', term: data.ing[state.with[0]][0] as string };
+  if (state.sites.size) return { kind: 'creator', term: [...state.sites][0] };
+  return { kind: 'cuisine', term: state.cuisine };
 }
 
 function openedRecipe(source: string, position: number, from: string, key = '') {
