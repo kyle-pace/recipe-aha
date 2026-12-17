@@ -246,6 +246,7 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
           {/* The app (2026-12-13): a plain link on a phone, where Safari also shows its own
                banner. On a wide screen Apple's badge under the ideas takes its place. */}
           {APP.live && <a class="lucky app-link" href="/app/" data-app-link="home">iPhone app</a>}
+          <button class="lucky" type="button" data-prefs-open aria-haspopup="dialog">Settings</button>
         </p>
       </form>
 
@@ -297,6 +298,23 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
         </div>
       </dialog>
 
+      <!-- Settings (2026-12-17): a diet and things to always leave out, kept until the browser
+           closes (a session cookie, src/lib/prefs.mjs). Each search started from nothing
+           begins with them; search.ts fills in the choices. -->
+      <dialog class="sheet prefs" id="prefs" aria-labelledby="prefs-title" aria-describedby="prefs-lead">
+        <h2 id="prefs-title" tabindex="-1" autofocus>Settings</h2>
+        <p class="prefs-lead" id="prefs-lead">Every search you start uses these until you close your browser. Take one off a search with its ×.</p>
+        <form id="prefs-form" class="sheet-body" onsubmit="return false">
+          <fieldset><legend>Diet</legend><div class="options" id="prefs-diet"></div></fieldset>
+          <fieldset><legend>Always leave out</legend><div class="options" id="prefs-out"></div></fieldset>
+        </form>
+        <p class="prefs-note">A best guess from each recipe’s ingredients, so check the recipe, especially for allergies.</p>
+        <div class="sheet-foot">
+          <button class="clear-all" type="button" id="prefs-clear">Clear settings</button>
+          <button class="sheet-show" type="button" id="prefs-done">Done</button>
+        </div>
+      </dialog>
+
       <!-- The count, and at its far end the three things to do with a search. They wrap
            under the count together when there isn't room beside it. -->
       <!-- Recipes and videos, each with its count (2026-12-06, in place of the Show filter).
@@ -311,6 +329,7 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
         <p class="acts">
           <button class="lucky" type="button" id="lucky-results">Surprise me</button>
           <button class="lucky" type="button" id="share">Share this search</button>
+          <button class="lucky" type="button" data-prefs-open aria-haspopup="dialog">Settings</button>
           <button class="clear-all" type="button" id="clear-all" hidden>Start over</button>
           <a class="lucky report-link" href="/contact/">Report a problem</a>
         </p>
@@ -1854,6 +1873,29 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
     padding: var(--space-3) calc(var(--space-4) + var(--space-2)) calc(var(--space-3) + env(safe-area-inset-bottom));
     border-top: 1px solid var(--line);
     background: var(--bg-raised);
+  }
+
+  /* Settings: the same sheet, from the bottom on a phone; a box in the middle on a wide screen. */
+  .prefs-lead,
+  .prefs-note {
+    margin: 0 0 var(--space-3);
+    padding: 0 var(--space-2);
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+  }
+
+  @media (min-width: 48rem) {
+    .prefs {
+      inset: 0;
+      max-width: 28rem;
+      margin: auto;
+      border-bottom: 1px solid var(--line);
+      border-radius: 0.75rem;
+    }
+
+    .prefs .sheet-foot {
+      padding-bottom: var(--space-3);
+    }
   }
 
   .sheet-foot .clear-all:disabled {

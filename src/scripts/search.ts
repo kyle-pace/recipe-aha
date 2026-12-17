@@ -38,6 +38,7 @@ import { snapTime, timeWords, underBox, cleanQ, completions, coverLabel, dishNam
 import { KEEP, dropFrom, moveOldLists, keysFromHash, listHash, putFirst, readList, recentKey, rememberOpened, rememberSearch, searchLabel } from '../lib/kept.mjs';
 import { relatedDishes } from '../lib/related.mjs';
 import { rememberReport } from '../lib/report-context.mjs';
+import { PREF_OUT, hasPrefs, prefsCookie, readPrefs, type Prefs } from '../lib/prefs.mjs';
 import { loadIndex, loadQuick, type Quick } from './index-load.ts';
 import { openVideo } from './player';
 
@@ -163,6 +164,8 @@ const state = {
   picked: -1, // a recipe picked at random, by index into recipes
   order: [] as string[], // the tags, in the order they were added (see tagList)
 };
+/** Whether the next search started from nothing should take the person's settings (see Settings, further down). */
+let prefsDue = true;
 
 /** The creator a channel belongs to: its site's id, or its own. */
 const creatorOfChannel = (k: number) => data.videos.sources[k].site || data.videos.sources[k].id;
@@ -293,7 +296,10 @@ async function load() {
   if (submitWaiting) submit();
   else {
     if (!typedEarly) qInput.value = state.q;
+    const due = prefsDue;
     render();
+    // A link's search that just took the settings: the address says so, so Share and a reload agree.
+    if (due && !prefsDue) writeUrl(false, true);
     restoreScroll();
   }
   // On a slow link the photos come after the first results, into the places held for them.
@@ -624,6 +630,11 @@ function row(h: Hit, position: number, terms: unknown[], from = 'results', suppo
  * never replaced.
  */
 function render() {
+  // A search just started from nothing: it takes the person's settings (see Settings below).
+  if (prefsDue && !isBlank()) {
+    prefsDue = false;
+    applyPrefs(readPrefs(document.cookie));
+  }
   const understood = queryWords(state.q);
   const q = understood.words;
   renderTags();
@@ -2429,6 +2440,9 @@ function parse(p: URLSearchParams, hash = ''): Asked {
 function readUrl() {
   const p = new URLSearchParams(location.search);
   Object.assign(state, parse(p, location.hash));
+  // Arriving from a link starts a search, so it takes the settings; Back, Forward and a
+  // reload come back to one as it was left (a setting taken off stays off).
+  prefsDue = history.state == null || isBlank();
   state.shown = PAGE;
   state.picked = keyIndex.get(p.get('pick') || '') ?? -1;
 }
@@ -2787,6 +2801,7 @@ function clearAll() {
   state.picked = -1;
   qInput.value = '';
   recentNow = ''; // what's searched next is a new search to remember
+  prefsDue = true;
 }
 
 for (const id of ['clear-all', 'home-link']) {
@@ -2843,6 +2858,81 @@ addEventListener('popstate', () => {
   restoreScroll();
   dispatchEvent(new Event('recipe-aha:url'));
 });
+
+// ---------------------------------------------------------------------------------------
+// Settings (src/lib/prefs.mjs): a diet and things to always leave out, kept in a session
+// cookie. Every search started from nothing begins with them, as tags the person can take
+// off that search; Back to a search keeps it as it was left.
+
+function applyPrefs(p: Prefs) {
+  if (p.diet && !state.diet) state.diet = p.diet;
+  for (const id of p.out) {
+    const x = ingById.get(id);
+    if (x != null && !state.without.includes(x)) state.without.push(x);
+  }
+}
+
+const prefsSheet = $<HTMLDialogElement>('prefs');
+const prefsForm = $<HTMLFormElement>('prefs-form');
+let prefsBefore: Prefs = readPrefs(document.cookie);
+
+$('prefs-diet').innerHTML = [['', 'Any diet'], ['pescatarian', 'Pescatarian'], ['vegetarian', 'Vegetarian'], ['vegan', 'Vegan']]
+  .map(([v, label]) => `<label><input type="radio" name="pref-diet" value="${v}"> ${label}</label>`)
+  .join('');
+$('prefs-out').innerHTML = PREF_OUT.map(([id, name]) => `<label><input type="checkbox" name="pref-out" value="${id}"> ${name}</label>`).join('');
+
+function prefsOnForm(): Prefs {
+  const f = new FormData(prefsForm);
+  const diet = String(f.get('pref-diet') || '');
+  return { diet: core.isDiet(diet) ? diet : '', out: f.getAll('pref-out').map(String) };
+}
+
+function showPrefs(p: Prefs) {
+  for (const el of prefsForm.querySelectorAll<HTMLInputElement>('input')) el.checked = el.name === 'pref-diet' ? el.value === p.diet : p.out.includes(el.value);
+  $<HTMLButtonElement>('prefs-clear').disabled = !hasPrefs(p);
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-prefs-open]')) b.textContent = hasPrefs(p) ? 'Settings (on)' : 'Settings';
+}
+
+function savePrefs(p: Prefs) {
+  document.cookie = prefsCookie(p, location.protocol === 'https:');
+  showPrefs(p);
+}
+
+for (const b of document.querySelectorAll<HTMLButtonElement>('[data-prefs-open]'))
+  b.addEventListener('click', () => {
+    prefsBefore = readPrefs(document.cookie);
+    showPrefs(prefsBefore);
+    prefsSheet.showModal();
+  });
+prefsForm.addEventListener('change', () => savePrefs(prefsOnForm()));
+$('prefs-clear').addEventListener('click', () => savePrefs({ diet: '', out: [] }));
+$('prefs-done').addEventListener('click', () => prefsSheet.close());
+// A tap on the dimmed page closes it, as the filter sheet does.
+prefsSheet.addEventListener('click', (e) => e.target === prefsSheet && prefsSheet.close());
+
+// Closing: a search on screen follows what changed (a diet newly set or changed, things
+// newly left out or no longer), and the rest of it stays as it was.
+prefsSheet.addEventListener('close', () => {
+  const now = readPrefs(document.cookie);
+  if (!data || isBlank()) return;
+  let moved = false;
+  if (now.diet !== prefsBefore.diet && (now.diet || state.diet === prefsBefore.diet)) {
+    state.diet = now.diet;
+    moved = true;
+  }
+  for (const id of new Set([...now.out, ...prefsBefore.out])) {
+    const x = ingById.get(id);
+    if (x == null || now.out.includes(id) === prefsBefore.out.includes(id)) continue;
+    state.without = now.out.includes(id) ? [...state.without.filter((p) => p !== x), x] : state.without.filter((p) => p !== x);
+    moved = true;
+  }
+  if (!moved) return;
+  state.shown = PAGE;
+  render();
+  writeUrl(true);
+});
+
+showPrefs(prefsBefore);
 
 // ---------------------------------------------------------------------------------------
 // Ask, the chat experiment (src/scripts/chat.ts, src/chat/chat.mjs). Only at ?chat=1 for

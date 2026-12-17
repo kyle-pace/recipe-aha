@@ -81,6 +81,13 @@ it rather than adding a contradicting one below it.
 - **App:** has no "Narrow it" line; its quick changes are chosen differently.
 - **How they relate:** *web only*.
 
+### 2026-12-17: Settings for a diet and things to always leave out
+
+- **Decision (Kyle in #aha, 2026-12-17):** "simple settings... so someone can choose something and have it persist as long as the cookie session is active. lets do web first". The settings are a diet and things to always leave out (dairy, eggs, nuts, shellfish, pork). Light and dark were already in kp-design's display settings, so they aren't repeated.
+- **Web:** "Settings" under the search box on the home page and beside "Share this search" in results opens a sheet (a box in the middle on a wide screen). The choices live in a session cookie, `recipe-aha-settings` (`src/lib/prefs.mjs`), so they last across tabs until the browser closes; the server never reads it. Every search started from nothing (typed from home, Start over, a link) begins with them, as tags that can be taken off that search; Back, Forward and a reload keep a search as it was left. Changing the settings with a search on screen changes that search to match.
+- **App:** later, after Kyle has tried the web.
+- **How they relate:** *later*.
+
 ### 2026-12-16: A pescatarian diet, and a line that says diet filters are a best guess
 
 - **Decision (asked for in #aha, 2026-12-16):** add pescatarian (no meat, fish and seafood welcome) next to vegetarian and vegan, and say on the search page itself, not only on About, that diet and "no ..." filters can be wrong.
@@ -470,6 +477,7 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Pescatarian | Yes (2026-12-16) | Not yet | See the decision log, 2026-12-16 |
 | "Diet filters are a best guess" line beside the results | Yes (2026-12-16) | Not yet | Same words on both sides |
 | Vegan, "no dairy" and other groups | Yes | Yes | App: Diet and Leave out in the Edit sheet |
+| Settings: a diet and things to always leave out | Yes (2026-12-17, session cookie) | Not yet | See the decision log, 2026-12-17 |
 | Leave out an ingredient | Yes | Yes | |
 | Videos from creators' channels | Yes | Yes | Web (2026-12-06): Recipes and Videos tabs, and a row of recipe videos after the fourth recipe. App: six under the recipes with "Show all N videos", played in an in-app browser; tabs and the row later |
 | Ways to back each creator | Yes (creator pages) | Yes (Creators tab) | Same `support` data |
