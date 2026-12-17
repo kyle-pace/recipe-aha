@@ -517,6 +517,16 @@ function metaLine(r: Recipe, from = 'results'): string {
   return `${bits.length ? `${esc(bits.join(', '))}, from ` : 'From '}${who}.`;
 }
 
+/**
+ * Beside Save: report this recipe, worded for what the search left out ("Not pescatarian?",
+ * "Has dairy?"), since that's what most often turns out wrong (Kyle, 2026-12-16). Opens the
+ * report form with the recipe and the search; the words go in sessionStorage, not the link.
+ */
+function reportLink(r: Recipe): string {
+  const problem = state.diet ? `Not ${state.diet}?` : state.without.length ? `Has ${ingName(state.without[0])}?` : 'Report';
+  return ` <a href="/contact/" class="report-it" data-report="${esc(r.key)}" data-report-src="${esc(r.src.name)}" data-problem="${esc(problem)}">${esc(problem)}<span class="visually-hidden"> ${problem === 'Report' ? '' : 'Report '}${esc(r.name)}</span></a>`;
+}
+
 /** "Save" under a recipe keeps it on this device; "Saved" takes it off again. */
 function saveButton(r: Recipe, from: string): string {
   const on = stored.read('saved').includes(r.key);
@@ -603,7 +613,7 @@ function row(h: Hit, position: number, terms: unknown[], from = 'results', suppo
   return `<article class="row">
     <div class="text">
       <h${level}><a href="${esc(r.url)}" data-pos="${position}" data-src-id="${esc(r.src.id)}" data-key="${esc(r.key)}" data-from="${from}">${esc(r.name)}</a></h${level}>
-      <p class="meta">${metaLine(r, from)} ${saveButton(r, from)}</p>${usesLine(h, terms)}${ingredientsLine(r, position, from)}${sidesLine(r, from)}${support}
+      <p class="meta">${metaLine(r, from)} ${saveButton(r, from)}${reportLink(r)}</p>${usesLine(h, terms)}${ingredientsLine(r, position, from)}${sidesLine(r, from)}${support}
     </div>
     <div class="photo">${photo}</div>
   </article>`;
@@ -1061,6 +1071,7 @@ document.addEventListener('click', (e) => {
     page: '/',
     search: location.search.replace(/^\?/, ''),
     ...(key ? { recipe: { key, name: named?.textContent?.trim() || '', link: named?.href || '', source: a.dataset.reportSrc || '' } } : {}),
+    ...(a.dataset.problem && a.dataset.problem !== 'Report' ? { problem: a.dataset.problem.replace(/\?$/, '.') } : {}),
   });
 });
 

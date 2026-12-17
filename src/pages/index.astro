@@ -2186,6 +2186,14 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
     color: var(--ink);
   }
 
+  /* "Not pescatarian?" after Save: the same quiet underlined word, a little apart. */
+  :global(.row .report-it) {
+    display: inline-block;
+    min-height: 1.5rem;
+    margin-left: 0.6em;
+    padding: 0.2rem 0;
+  }
+
   /* Ingredient results under headings: "Uses all 3", "Uses 2 of 3". A heading runs the
      full width, with a rule over every one but the first. */
   .results :global(li.group) {

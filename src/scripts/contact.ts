@@ -22,7 +22,7 @@ const noteHint = document.getElementById('note-hint')!;
 const removePart = document.getElementById('remove-part')!;
 const site = document.getElementById('site') as HTMLInputElement;
 
-type Ctx = { from?: string; kind?: string; search?: string; recipe?: { key: string; name: string; link: string; source: string }; page?: string };
+type Ctx = { from?: string; kind?: string; search?: string; recipe?: { key: string; name: string; link: string; source: string }; page?: string; problem?: string };
 const ctx: Ctx = takeReport() || {};
 const hash = location.hash.slice(1);
 const start = [ctx.kind, hash].find((k) => k && k in KINDS) || 'feedback';
@@ -46,6 +46,9 @@ else if (hasCtx) {
   if (words) parts.push(`${ctx.recipe?.name ? 'in your search' : 'Your search'} ${words}`);
   what.textContent = `About: ${parts.join(', ')}.`;
 }
+
+// "Not pescatarian?" beside a recipe starts the message, for them to add to.
+if (ctx.problem && !note.value) note.value = `${ctx.problem.slice(0, 80)} `;
 
 // Each kind asks for its message a little differently.
 const HINTS: Record<string, string> = {
