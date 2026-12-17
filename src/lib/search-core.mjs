@@ -812,7 +812,8 @@ export function understand(ready, text, { list = false } = {}) {
   // Diet.
   if (/\b(vegan|plant\s+based)\b/.test(t)) out.diet = 'vegan';
   else if (/\b(vegetarian|meatless|meat\s+free)\b/.test(t)) out.diet = 'vegetarian';
-  cut(/\b(vegan|plant\s+based|vegetarian|meatless|meat\s+free)\b/g);
+  else if (PESCATARIAN.test(t)) out.diet = 'pescatarian';
+  cut(/\b(vegan|plant\s+based|vegetarian|meatless|meat\s+free|pesc[ae]tarians?)\b/g);
   // "Veggie" means vegetarian too ("veggie pasta"), but not next to meat: "chicken veggie
   // stir fry" is chicken with vegetables, and asking for vegetarian there finds nothing.
   // "Veggie burger" is a dish's name: vegetarian, and the words stay.
@@ -1090,15 +1091,27 @@ function leftOut(ready, f) {
     if (p >= ready.real) mask |= ready.groups[p - ready.real][2];
     else pos.add(p);
   }
-  if (f.diet === 'vegetarian' || f.diet === 'vegan') {
+  if (isDiet(f.diet)) {
+    // Pescatarian leaves out meat and keeps fish and seafood. Its list is newer than the
+    // other two; an index without it still has every recipe's flags, which cover the same.
     for (const p of ready.index.diet?.[f.diet] || []) pos.add(p);
-    mask |= f.diet === 'vegan' ? 31 : 3;
+    mask |= DIET_MASK[f.diet];
   }
   return { pos, mask, any: pos.size > 0 || mask > 0 };
 }
 
 /**
- * Whether a recipe passes a diet ('vegetarian' | 'vegan'), the way search() decides it: for
+ * The diets a search can ask for, least strict first, and the flags (scripts/diet.mjs) each
+ * leaves out: meat 1, fish and seafood 2, dairy 4, eggs 8, other animal products 16.
+ */
+export const DIETS = ['pescatarian', 'vegetarian', 'vegan'];
+const DIET_MASK = { pescatarian: 1, vegetarian: 3, vegan: 31 };
+/** Whether a value (from a link, an assistant, a form) is one of DIETS. */
+export const isDiet = (d) => DIETS.includes(d);
+const PESCATARIAN = /\bpesc[ae]tarians?\b/;
+
+/**
+ * Whether a recipe passes a diet ('pescatarian' | 'vegetarian' | 'vegan'), the way search() decides it: for
  * counting how many of a search's results a diet keeps, without searching again.
  */
 export function keepsDiet(ready, diet) {

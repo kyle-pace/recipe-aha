@@ -289,13 +289,15 @@ const popular = ing
   .slice(0, 18)
   .map(({ p }) => p);
 
-// "Vegetarian" and "vegan" in a search leave out recipes by the flags above. These lists of
+// "Pescatarian", "vegetarian" and "vegan" in a search leave out recipes by the flags above. These lists of
 // ingredient positions say the same thing for the matched ingredients alone, and are kept
 // for what reads the index without the search (Grocery Deals' site build, older apps).
 const flagOf = ing.map((g) => itemFlags(withParents(g[0]), catalog.items[g[0]]));
 const diet = {
   vegetarian: ing.map((_, p) => p).filter((p) => flagOf[p] & VEGETARIAN),
   vegan: ing.map((_, p) => p).filter((p) => flagOf[p] & (VEGETARIAN | 4 | 8 | 16)),
+  // Added 2026-12-16: meat only, so fish and seafood stay in.
+  pescatarian: ing.map((_, p) => p).filter((p) => flagOf[p] & 1),
 };
 
 // "New this week": recipes their cook published in the week up to the latest crawl, by the

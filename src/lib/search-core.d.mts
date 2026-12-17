@@ -52,7 +52,7 @@ export type Understood = {
   without: number[];
   notWords: string[];
   sites: string[];
-  diet: '' | 'vegetarian' | 'vegan';
+  diet: '' | Diet;
   cuisine: string;
   course: string;
   show: '' | 'recipes' | 'videos';
@@ -69,7 +69,7 @@ export type Filters = {
   cuisine?: string;
   course?: string;
   fresh?: boolean;
-  diet?: '' | 'vegetarian' | 'vegan';
+  diet?: '' | Diet;
   exact?: boolean;
   show?: '' | 'recipes' | 'videos';
 };
@@ -138,8 +138,13 @@ export function viaIngredient(ready: Ready, r: Recipe, terms: unknown[]): number
 export function covers(ready: Ready, chosen: number[], p: number): boolean;
 /** Fills in each recipe's photo once the photos file lands (`has`: which recipes have one). */
 export function addPhotos(ready: Ready, img: string[], has: (i: number) => boolean): void;
+/** The diets a search can ask for, least strict first. */
+export type Diet = 'pescatarian' | 'vegetarian' | 'vegan';
+export const DIETS: Diet[];
+/** Whether a value (from a link, an assistant, a form) is one of DIETS. */
+export function isDiet(d: unknown): d is Diet;
 /** Whether a recipe passes a diet, the way search() decides it. */
-export function keepsDiet(ready: Ready, diet: 'vegetarian' | 'vegan'): (r: Recipe) => boolean;
+export function keepsDiet(ready: Ready, diet: Diet): (r: Recipe) => boolean;
 export function search(ready: Ready, f: Filters, opts: SearchOptions & { count: true }): number;
 export function search(ready: Ready, f: Filters, opts: SearchOptions & { first: number }): Hit[] & { total: number };
 export function search(ready: Ready, f: Filters, opts?: SearchOptions): Hit[];

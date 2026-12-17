@@ -79,7 +79,7 @@ import { ADD_TO_CLAUDE, ASSISTANTS_PAGE, PRIVACY_PAGE } from '../lib/assistants'
         After a search, the words under the box narrow it down: what to show, the course (mains, sides, soups, desserts and so on),
         the cuisine, the creator and the time. Under a main dish, “Thai sides to go with it” (or whichever cuisine it is) finds sides
         from the same kitchen. The course comes from how each site files its recipes, or from a plainly named dish (“soup”,
-        “cookies”), so a recipe no site labels only shows up when no course is picked. Diet (vegetarian or vegan) and
+        “cookies”), so a recipe no site labels only shows up when no course is picked. Diet (pescatarian, vegetarian or vegan) and
         the order (best match, quickest first or newest first) are there too. “Narrow it” under the count names the choices
         that would do something for this search, and “Share this search” gives you its link. In the footer,
         “New this week” lists recipes their cooks published in the past week, going by the date each site gives. A site that gives no date never shows up there.
@@ -148,8 +148,8 @@ import { ADD_TO_CLAUDE, ASSISTANTS_PAGE, PRIVACY_PAGE } from '../lib/assistants'
     <section aria-labelledby="good">
       <h2 id="good">Good to know</h2>
       <p>
-        “Vegetarian” and “vegan” leave out recipes with meat, seafood or things like fish sauce in their name or their ingredients (and
-        for vegan, dairy, eggs and honey). “No dairy”, “no nuts”, “no eggs”, “no shellfish” and “no pork” work the same way. A recipe
+        “Pescatarian” leaves out recipes with meat in their name or their ingredients, and keeps fish and seafood. “Vegetarian” and
+        “vegan” leave out recipes with meat, seafood or things like fish sauce (and for vegan, dairy, eggs and honey). “No dairy”, “no nuts”, “no eggs”, “no shellfish” and “no pork” work the same way. A recipe
         with no ingredient list is left out of all of them. A recipe that leaves the choice to you (“chicken or vegetable stock”) stays
         in, and a video is judged by its name alone, so “Katsudon” and “Smash Burgers” are out. That’s a best guess from names and ingredient lists, not an allergy
         check, so read the recipe if it matters.

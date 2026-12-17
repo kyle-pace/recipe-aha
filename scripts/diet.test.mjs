@@ -67,6 +67,16 @@ test('catalog items are flagged by their shelf, their id and their parents', () 
   assert.equal(itemFlags(['chicken-thighs', 'chicken'], { section: 'meat' }), MEAT);
   assert.equal(itemFlags(['abalone', 'shellfish', 'seafood'], { section: 'seafood' }), FISH | SHELLFISH);
   assert.equal(itemFlags(['salmon', 'fish', 'seafood'], { section: 'seafood' }), FISH);
+  // A plant version filed on the dairy shelf (found 2026-12-16: it was leaving vegan recipes out).
+  assert.equal(itemFlags(['non-dairy-yogurt', 'yogurt'], { section: 'dairy-eggs' }), 0);
+  assert.equal(lineFlags('1 cup non-dairy yogurt'), 0);
+  assert.equal(lineFlags('2 tbsp nondairy creamer'), 0);
+  assert.equal(lineFlags('1 cup plain yogurt'), DAIRY);
+  assert.equal(lineFlags('dairy free vanilla ice cream'), 0);
+  assert.equal(lineFlags('non-dairy sour cream'), 0);
+  assert.equal(lineFlags('coconut whip cream'), 0);
+  assert.equal(lineFlags('1 cup sour cream'), DAIRY);
+  assert.equal(lineFlags('heavy cream, or dairy-free milk'), DAIRY);
   assert.equal(itemFlags(['oyster-sauce'], { section: 'international' }), FISH | SHELLFISH);
   assert.equal(itemFlags(['vegetarian-oyster-sauce'], { section: 'international' }), 0);
   assert.equal(itemFlags(['fish-sauce'], { section: 'international' }), FISH);

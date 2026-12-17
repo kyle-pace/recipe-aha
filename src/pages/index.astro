@@ -184,7 +184,7 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
               });
               if (p.get('cuisine')) add('cuisine', p.get('cuisine') + ' cuisine');
               if (p.get('new') === '1') add('diet', 'new this week');
-              if (p.get('diet') === 'vegetarian' || p.get('diet') === 'vegan') add('diet', p.get('diet'));
+              if (['pescatarian', 'vegetarian', 'vegan'].includes(p.get('diet'))) add('diet', p.get('diet'));
               ids('with').forEach(function (id) {
                 add('ing', plain(id));
               });
@@ -318,6 +318,12 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
 
       <!-- "Narrow it: Chinese (8), 30 minutes or less (5)." Words, not chips; only when they'd narrow something. -->
       <p class="narrow" id="narrow" hidden></p>
+
+      <!-- Whenever a diet or something left out is in the search (2026-12-16: say the filters may be wrong). -->
+      <p class="diet-note" id="diet-note" hidden>
+        Diet and “no …” filters are a best guess from each recipe’s ingredient list. Check the recipe, especially for allergies.{' '}
+        <a href="/about/#good">How they work</a>
+      </p>
 
       <p class="note" id="note" hidden></p>
 
@@ -2386,6 +2392,19 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
   .note {
     margin: 0 0 var(--space-4);
     font-size: var(--step--1);
+  }
+
+  .diet-note {
+    max-width: 44rem;
+    margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+
+  .diet-note a {
+    color: var(--ink);
+    text-decoration-color: var(--field-rule);
+    text-underline-offset: 0.2em;
   }
 
   .note :global(a) {

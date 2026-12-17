@@ -85,6 +85,9 @@ const NUT_W = set('peanut almond cashew walnut pecan pistachio hazelnut macadami
 const ANY_BEFORE = set('vegan vegetarian mock faux meatless veggie');
 // ...for milk, cream, butter, cheese and yogurt only: "coconut milk", "peanut butter".
 const DAIRY_BEFORE = set('coconut peanut almond oat soy cashew rice hemp cocoa cacao apple shea nut macadamia hazelnut pistachio walnut pecan sunflower pumpkin sesame plant based');
+// ...the first word of a dairy food's two-word name, for the word before it to qualify:
+// "coconut whip cream", "oat sour cream", "cashew cream cheese".
+const TWO_WORD_DAIRY = set('whip whipped sour cream ice condensed evaporated heavy');
 // ...for stock, broth and dashi only: "vegetable stock", "kombu dashi".
 const STOCK_BEFORE = set('vegetable veggie mushroom kombu shiitake');
 // ...for steaks, ribs and meatballs only: "cauliflower steak", "corn ribs", "lentil meatballs".
@@ -136,6 +139,9 @@ function read(text, { line = false, either = false } = {}) {
   let f = 0;
   let spared = false;
   let plantStock = -2; // where the last "vegetable stock" was, so "vegetable stock/broth" is one thing
+  // Where a line first says it's dairy-free ("dairy free vanilla ice cream", "non-dairy sour
+  // cream"): the dairy words after it are the plant versions.
+  const noDairy = line ? t.findIndex((w, i) => w === 'nondairy' || (w === 'dairy' && (t[i + 1] === 'free' || t[i - 1] === 'non'))) : -1;
   // What one word would flag, before anything beside it is looked at.
   const bitsOf = (w, i) => {
     let b = 0;
@@ -173,6 +179,12 @@ function read(text, { line = false, either = false } = {}) {
     if (w === 'chestnut' && before === 'water') return true;
     // "dairy-free butter", "egg-free mayo"
     if (before === 'free' && (before2 === 'dairy' || before2 === 'egg' || before2 === 'meat')) return true;
+    // "non-dairy yogurt", "nondairy creamer"
+    if (DAIRY_W.has(w) && ((before === 'dairy' && before2 === 'non') || before === 'nondairy')) return true;
+    if (DAIRY_W.has(w) && noDairy >= 0 && noDairy < i) return true;
+    // "coconut whip cream", "oat sour cream", "cashew cream cheese". In ingredient lines only:
+    // a recipe called "Pecan Ice Cream" or "Coconut Ice Cream" is usually made with cream.
+    if (line && DAIRY_W.has(w) && DAIRY_BEFORE.has(before2) && TWO_WORD_DAIRY.has(before)) return true;
     // "coconut milk", "peanut butter" (still nuts: those are counted below)
     if (DAIRY_W.has(w) && DAIRY_BEFORE.has(before)) return true;
     if (STOCK_W.has(w) || w === 'dashi') {
@@ -298,7 +310,8 @@ export function itemFlags(ids, item) {
   const own = id.split('-');
   const all = ids.flatMap((x) => x.split('-'));
   const has = (s) => own.some((t) => s.has(t));
-  const plant = own.some((t) => ITEM_PLANT.has(t));
+  // "non-dairy-yogurt" is a plant yogurt: dairy in its id says what it isn't.
+  const plant = own.some((t) => ITEM_PLANT.has(t)) || /^non-dairy\b|\bdairy-free\b/.test(id);
   let f = 0;
   if (item.section === 'meat') f |= MEAT;
   if (item.section === 'seafood') f |= FISH;

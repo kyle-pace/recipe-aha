@@ -74,6 +74,13 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
+### 2026-12-16: A pescatarian diet, and a line that says diet filters are a best guess
+
+- **Decision (asked for in #aha, 2026-12-16):** add pescatarian (no meat, fish and seafood welcome) next to vegetarian and vegan, and say on the search page itself, not only on About, that diet and "no ..." filters can be wrong.
+- **Web:** "Pescatarian" in the Diet menu, `?diet=pescatarian`, and "pescatarian" or "pescetarian" typed in the box (search-core `understand`; Ask and the MCP server take it too). Whenever a diet or something left out is in the search, one line under "Narrow it": "Diet and “no …” filters are a best guess from each recipe’s ingredient list. Check the recipe, especially for allergies." with a link to About.
+- **App:** later. Rebundle the search (`App/update-search.sh`) for the parsing and the rule, then add Pescatarian to the Diet picker and the same line by the chips.
+- **How they relate:** *later*, then *same*: the same diet values in links, and the same words.
+
 ### 2026-12-14: The app's home ideas, tips and search words come from recipeaha.com
 
 - **Decision (Kyle, 2026-12-14):** the home chips, the "You can search for" tips and the app's search word lists should change without an app release.
@@ -452,6 +459,8 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Filters: cuisine, time, sites | Yes | Yes | |
 | Filter: course | Yes | Yes | App added in 0.6.0 |
 | Vegetarian | Yes | Yes | |
+| Pescatarian | Yes (2026-12-16) | Not yet | See the decision log, 2026-12-16 |
+| "Diet filters are a best guess" line beside the results | Yes (2026-12-16) | Not yet | Same words on both sides |
 | Vegan, "no dairy" and other groups | Yes | Yes | App: Diet and Leave out in the Edit sheet |
 | Leave out an ingredient | Yes | Yes | |
 | Videos from creators' channels | Yes | Yes | Web (2026-12-06): Recipes and Videos tabs, and a row of recipe videos after the fourth recipe. App: six under the recipes with "Show all N videos", played in an in-app browser; tabs and the row later |

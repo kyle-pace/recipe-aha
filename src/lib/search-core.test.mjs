@@ -323,6 +323,36 @@ test('vegetarian and vegan searches leave out meat, fish, dairy and eggs named a
   assert.ok(find({ diet: 'vegan' }).length > 500);
 });
 
+test('a pescatarian search keeps fish and seafood and leaves out meat', () => {
+  const meat = /\b(chicken|beef|pork|bacon|lamb|sausage|meatballs?)\b/i;
+  const plant = /vegan|vegetarian|mock|eggplant|lentil|chickpea|zucchini|mushroom|veggie|“|"/i;
+  for (const q of ['fried chicken', 'pork', 'meatballs']) {
+    const leaked = find({ q, diet: 'pescatarian' }).filter((h) => meat.test(h.r.name) && !plant.test(h.r.name));
+    assert.deepEqual(names(leaked), [], `pescatarian "${q}"`);
+  }
+  // Fish stays in, so it finds more than vegetarian and fewer than no diet at all.
+  const salmon = find({ q: 'salmon', diet: 'pescatarian' }).length;
+  assert.ok(salmon > 20 && salmon > find({ q: 'salmon', diet: 'vegetarian' }).length);
+  const pesc = find({ diet: 'pescatarian' }).length;
+  assert.ok(pesc > find({ diet: 'vegetarian' }).length && pesc < find({}).length);
+  // A fish and pork recipe is out: "no meat" covers pork.
+  assert.ok(!find({ q: 'shrimp', diet: 'pescatarian' }).some((h) => /\bpork\b/i.test(h.r.name)));
+  // The page counts with keepsDiet; it agrees with the search.
+  const all = find({ q: 'fish' });
+  const keeps = keepsDiet(ready, 'pescatarian');
+  assert.equal(all.filter((h) => keeps(h.r)).length, find({ q: 'fish', diet: 'pescatarian' }).length);
+});
+
+test('"pescatarian" in a search is the diet', () => {
+  for (const q of ['pescatarian dinner', 'pescetarian dinner', 'dinner for pescatarians']) {
+    const u = said(q);
+    assert.equal(u.diet, 'pescatarian', q);
+    assert.ok(!/pesc/.test(u.q), q);
+  }
+  // A stricter word wins: "vegetarian" is already pescatarian.
+  assert.equal(said('vegetarian pescatarian soup').diet, 'vegetarian');
+});
+
 test('a recipe with no ingredient list is not offered as vegetarian or free of anything', () => {
   const none = ready.recipes.filter((r) => r.flags === 255);
   const veg = new Set(find({ diet: 'vegetarian' }).map((h) => h.r.i));

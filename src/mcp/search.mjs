@@ -14,6 +14,7 @@ import {
   groupFor,
   ingredientFor as coreIngredientFor,
   ingredientsIn,
+  isDiet,
   closeWords,
   prepare as corePrepare,
   queryFor,
@@ -117,7 +118,7 @@ const shuffle = (a) => {
  *                "from Kenji", "with tofu and eggs"; `understood` says what was taken from it.
  *   ingredients  things to cook with; a recipe must use at least one, more is better
  *   without      ingredients to leave out, or dairy, eggs, nuts, shellfish, pork, meat, seafood
- *   diet         "vegetarian" or "vegan" (a best guess from names and ingredient lists)
+ *   diet         "pescatarian", "vegetarian" or "vegan" (a best guess from names and ingredient lists)
  *   course       main, side, soup, starter, breakfast, dessert, bread, sauce or drink
  *   cuisine, max_minutes, creator
  *   new_only     only recipes published in the week up to the latest crawl
@@ -200,8 +201,8 @@ export function searchRecipes(ready, opts = {}) {
   }
   if (byName.length)
     notes.push(`Could not check ingredient lists for: ${byName.join('; ')}. Recipes with the word in their name were left out; others may still use it, so check the recipe.`);
-  if (opts.diet === 'vegetarian' || opts.diet === 'vegan') f.diet = opts.diet;
-  if (f.diet) notes.push(`${f.diet === 'vegan' ? 'Vegan' : 'Vegetarian'} is a best guess from recipe names and ingredient lists; check the recipe.`);
+  if (isDiet(opts.diet)) f.diet = opts.diet;
+  if (f.diet) notes.push(`${f.diet[0].toUpperCase()}${f.diet.slice(1)} is a best guess from recipe names and ingredient lists; check the recipe.`);
   if (f.without.some((p) => p >= ready.real)) notes.push('Leaving out a whole group (dairy, eggs, nuts, shellfish, pork) is a best guess from recipe names and ingredient lists, not an allergy check.');
 
   if (opts.cuisine) {
@@ -429,7 +430,7 @@ const ID = /^[a-z0-9][a-z0-9-]{0,59}$/;
  * left out. With two or more known, recipes that use only one of them are left out too.
  * Same ranking as an ingredient search: more of them first, then fewer other things to buy.
  *   with   2 to 25 catalog ids ("ground-pork", "napa-cabbage")
- *   diet   "vegetarian" or "vegan"
+ *   diet   "pescatarian", "vegetarian" or "vegan"
  *   limit  1 to 24, default 12
  */
 export function recipesWith(ready, opts = {}) {
@@ -438,7 +439,7 @@ export function recipesWith(ready, opts = {}) {
   const pos = new Map(index.ing.map((g, p) => [g[0], p]));
   const f = { q: '', with: ids.filter((id) => pos.has(id)).map((id) => pos.get(id)), without: [], notWords: [], sites: new Set(), diet: '' };
   if (f.with.length < 2) return { total: 0, recipes: [], known: f.with.map((p) => index.ing[p][0]) };
-  if (opts.diet === 'vegetarian' || opts.diet === 'vegan') f.diet = opts.diet;
+  if (isDiet(opts.diet)) f.diet = opts.diet;
   const meat = new Set(index.diet?.vegetarian || []);
   const limit = Math.min(Math.max(Number(opts.limit) || 12, 1), 24);
   const hits = search(ready, f, { top: 80 }).filter((h) => h.used.length >= 2);
