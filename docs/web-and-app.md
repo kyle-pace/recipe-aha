@@ -74,6 +74,13 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
+### 2026-12-16: "Narrow it" names a cuisine only when it's a real share of the results
+
+- **Decision (Kyle, 2026-12-16: "these narrow it filters seem kinda random"):** a cuisine is offered under the count only when at least a sixth of the results are that cuisine, so it says what the results are rather than picking three of many.
+- **Web:** `narrowFacets` in `src/lib/page-state.mjs`.
+- **App:** has no "Narrow it" line; its quick changes are chosen differently.
+- **How they relate:** *web only*.
+
 ### 2026-12-16: A pescatarian diet, and a line that says diet filters are a best guess
 
 - **Decision (asked for in #aha, 2026-12-16):** add pescatarian (no meat, fish and seafood welcome) next to vegetarian and vegan, and say on the search page itself, not only on About, that diet and "no ..." filters can be wrong.

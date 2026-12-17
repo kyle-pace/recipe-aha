@@ -145,9 +145,15 @@ test('"Narrow it" offers cuisines, a time and vegetarian from the results, and o
   assert.deepEqual(said(narrowFacets([...Array(5).fill({ cuisine: '', min: 50 }), ...Array(5).fill({ cuisine: '', min: 90 })])), ['1 hour or less (5)']);
   // A short list needs no narrowing.
   assert.deepEqual(narrowFacets(rows.slice(6), { vegetarian: 1 }), []);
-  // At most three cuisines, biggest first.
-  const many = ['A', 'A', 'A', 'B', 'B', 'C', 'D', 'E'].map((cuisine) => ({ cuisine, min: null }));
+  // At most three cuisines, biggest first, and each a real share of the results.
+  const many = ['A', 'A', 'A', 'A', 'B', 'B', 'B', 'C', 'C', 'C', 'D', 'D', 'D', 'E'].map((cuisine) => ({ cuisine, min: null }));
   assert.deepEqual(narrowFacets(many).map((f) => f.value), ['A', 'B', 'C']);
+  // A cuisine that is a small part of the results isn't offered: "Colombian (4)" of 159 tacos.
+  const tacos = [...Array(84).fill({ cuisine: 'Mexican', min: 20 }), ...Array(4).fill({ cuisine: 'Colombian', min: 20 }), ...Array(71).fill({ cuisine: '', min: 50 })];
+  assert.deepEqual(narrowFacets(tacos).map((f) => f.label), ['Mexican', '30 minutes or less']);
+  // A broad list spread over many cuisines offers none.
+  const spread = Array.from({ length: 120 }, (_, i) => ({ cuisine: `C${i % 12}`, min: null }));
+  assert.deepEqual(narrowFacets(spread), []);
 });
 
 test('completions finish what is typed, starts first, and mark where the typed part sits', () => {
