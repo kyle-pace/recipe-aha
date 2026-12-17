@@ -7,7 +7,7 @@
 
 export const REPORT_KEY = 'recipe-aha-report';
 
-/** Keep what the report is about. `ctx`: { from, kind?, search?, recipe?: {key,name,link,source}, page? } */
+/** Keep what the report is about. `ctx`: { from, kind?, search?, recipe?: {key,name,link,source}, page?, problem? } */
 export function rememberReport(ctx, storage = globalThis.sessionStorage) {
   try {
     storage.setItem(REPORT_KEY, JSON.stringify({ ...ctx, at: Date.now() }));

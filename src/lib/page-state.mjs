@@ -161,7 +161,10 @@ export function coverLabel(used, total) {
 
 /**
  * Ways to narrow the results on the page, from the results themselves: up to three
- * cuisines, "30 minutes or less" (or an hour), and vegetarian. `rows` is each result's
+ * cuisines, "30 minutes or less" (or an hour), and vegetarian. A cuisine is offered only
+ * when it's at least a sixth of the results (Kyle, 2026-12-16: the list "seems kinda
+ * random"; "Colombian (4)" under 159 tacos, or Indian, Japanese and Greek under every
+ * pescatarian recipe, named three of many rather than what the results are). `rows` is each result's
  * { cuisine, min }; `set` says which filters are already chosen; `vegetarian` is how many
  * a vegetarian search would keep. A way that keeps everything or nothing isn't offered,
  * and a short list gets none.
@@ -174,7 +177,7 @@ export function narrowFacets(rows, { set = {}, vegetarian = 0, least = 6 } = {})
   if (!set.cuisine) {
     const by = new Map();
     for (const r of rows) if (r.cuisine) by.set(r.cuisine, (by.get(r.cuisine) || 0) + 1);
-    const top = [...by.entries()].filter(([, n]) => useful(n)).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+    const top = [...by.entries()].filter(([, n]) => useful(n) && n >= total / 6).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
     for (const [c, n] of top.slice(0, 3)) out.push({ kind: 'cuisine', value: c, label: c, n });
   }
   if (!set.time) {

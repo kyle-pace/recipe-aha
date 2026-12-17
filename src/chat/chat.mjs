@@ -15,7 +15,7 @@
 // This file has no network code: `callModel` is passed in (src/chat/anthropic.mjs in the
 // Worker, a fake in the tests).
 
-import { groupFor, ingredientFor, ingredientsIn, queryFor, search, searchVideos, words } from '../lib/search-core.mjs';
+import { groupFor, ingredientFor, ingredientsIn, isDiet, queryFor, search, searchVideos, words } from '../lib/search-core.mjs';
 import { creatorFor, cuisineFor } from '../mcp/search.mjs';
 
 export const LIMITS = {
@@ -52,7 +52,7 @@ export function toolsFor(ready) {
     query: { type: 'string', description: "Words for a dish the person named, matched in recipe and video names: 'mapo tofu', 'fried rice'. Empty unless they named a dish. Never ingredients, cuisines or course words." },
     ingredients: { type: 'array', items: { type: 'string' }, maxItems: 8, description: "Things to cook with, one per item, by plain name: ['salmon', 'kimchi', 'onion']. A recipe must use at least one; more is better." },
     without: { type: 'array', items: { type: 'string' }, maxItems: 8, description: `Ingredients to leave out, by name: ['peanuts', 'mushrooms']. Or a whole group${groups.length ? `, one of: ${groups.join(', ')}` : ''} ("no dairy" is ['dairy']). A best guess from names and ingredient lists.` },
-    diet: { type: 'string', enum: ['vegetarian', 'vegan'], description: 'A best guess from ingredient lists.' },
+    diet: { type: 'string', enum: ['pescatarian', 'vegetarian', 'vegan'], description: 'A best guess from ingredient lists. Pescatarian: no meat, fish and seafood are fine.' },
     course: { type: 'string', enum: COURSES.filter((id) => (index.courses || []).some(([c]) => c === id)), description: "Which part of a meal. 'side' covers sides and salads; 'sauce' covers sauces and pantry staples. Recipes no site labels are left out when a course is set." },
     cuisine: { type: 'string', enum: index.cuisines.map(([c]) => c), description: 'A cuisine the index has. Many recipes have no cuisine and are left out when one is set.' },
     max_minutes: { type: 'integer', minimum: 5, maximum: 600, description: 'Only recipes ready in at most this many minutes. Recipes with no time are left out.' },
@@ -91,7 +91,7 @@ Building the search:
 - query: empty unless the person names a dish ("mapo tofu", "fried rice", "dumplings"). Never add a dish they didn't name, and never put an ingredient, a cuisine or a course word there.
 - course: course words go here, not in query. "A comforting soup" is course soup with an empty query; "dessert", "breakfast", "a side", "a salad" (side), "an appetizer" (starter), "a sauce", "a drink" and "bread" work the same way.
 - cuisine: a named cuisine ("korean", "thai food") goes here, never in query.
-- diet: "no meat" or "meatless" is vegetarian.
+- diet: "no meat" or "meatless" is vegetarian. "Pescatarian", or no meat but fish is fine, is pescatarian.
 - without: what to leave out, by name. Whole groups can be left out with one word: "dairy", "eggs", "nuts", "shellfish", "pork", "meat", "seafood" ("no dairy" or "dairy-free" is ["dairy"]; don't list milk, cheese and butter yourself). Say it is a best guess, not an allergy check. There is no gluten-free filter: say so.
 - max_minutes: only when they ask for quick (30) or give a time.
 - creator: only when they ask for one, by the name in the creator list ("Pailin" is Hot Thai Kitchen, "Nagi" is RecipeTin Eats, "Deb" is Smitten Kitchen). Some creators are videos only: their results are YouTube videos, and you say so.
@@ -221,7 +221,7 @@ export function pageQuery(ready, s = {}) {
   if (withoutIds.length) p.set('without', withoutIds.join(','));
   const not = [...notWords.flatMap((w) => words(w).slice(0, 1)), ...(Array.isArray(s.not_words) ? s.not_words : [])];
   if (not.length) p.set('not', [...new Set(not)].join(','));
-  if (s.diet === 'vegetarian' || s.diet === 'vegan') p.set('diet', s.diet);
+  if (isDiet(s.diet)) p.set('diet', s.diet);
   if (s.new_only === true && index.fresh?.length) p.set('new', '1');
   if (SHOW.includes(s.show)) p.set('show', s.show);
   // "Sides to go with bulgogi": the dish rides along so the page can say what the sides are for.
@@ -266,7 +266,7 @@ export function stateFor(ready, query) {
     cuisine: index.cuisines.some(([c]) => c === cuisine) ? cuisine : '',
     course: (index.courses || []).some(([id]) => id === course) ? course : '',
     fresh: p.get('new') === '1' && Boolean(index.fresh?.length),
-    diet: diet === 'vegetarian' || diet === 'vegan' ? diet : '',
+    diet: isDiet(diet) ? diet : '',
     show: SHOW.includes(show) ? show : '',
   };
   f.sidesFor = f.course === 'side' ? plainText(p.get('sidesFor') || '', 60) : '';

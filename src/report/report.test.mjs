@@ -2,7 +2,7 @@
 // (report.mjs), and how it talks to Jira (jira.mjs) against a pretend Jira.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readReport, summaryFor, descriptionFor, cleanSearch, cleanPage, cleanEmail, MAX_NOTE, KINDS, REQUEST_TYPES, LABELS } from './report.mjs';
+import { readReport, summaryFor, descriptionFor, cleanSearch, cleanPage, cleanEmail, MAX_NOTE, KINDS, REQUEST_TYPES, LABELS, searchWords } from './report.mjs';
 import { fileRequest, JIRA, forgetTypes } from './jira.mjs';
 
 test('a report from the search page is read and tidied', () => {
@@ -181,4 +181,8 @@ test('a label that will not stick, or types that will not load, never stop a req
   });
   const res = await fileRequest({ summary: 's', description: 'd', requestType: 'Share feedback', label: 'feedback' }, { email: 'k', token: 't', fetcher });
   assert.deepEqual(res, { ok: true, key: 'AHA-6' });
+});
+
+test('a search reads as words, ids included: "without dairy, ground pork"', () => {
+  assert.equal(searchWords('q=curry&without=any-dairy,ground-pork&diet=pescatarian'), '“curry”, without dairy, ground pork, diet pescatarian');
 });

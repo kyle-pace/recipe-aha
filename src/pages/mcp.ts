@@ -114,7 +114,7 @@ function createServer(origin: string) {
         'What the index holds: names, links, ingredient names, total time, cuisine and course. What it does not hold: the method, amounts, servings, nutrition, ratings, spice level, equipment or difficulty, so it cannot filter on those; say so rather than guessing. ' +
         'Labels are sparse: about a third of recipes have no cuisine, an eighth no course and a twelfth no time, and filtering on one leaves those recipes out. If a filtered search finds little, try it again without the cuisine, course or time. ' +
         'Some creators (see list_sources: those with videos and no recipes) are YouTube channels only; their results are videos, which carry no ingredients, time or cuisine. ' +
-        'Vegetarian, vegan and `without` (an ingredient by name, or a group: dairy, eggs, nuts, shellfish, pork, meat, seafood) are best guesses from recipe names and ingredient lists: for an allergy, tell the person to check the recipe. Gluten cannot be filtered. ' +
+        'Pescatarian, vegetarian, vegan and `without` (an ingredient by name, or a group: dairy, eggs, nuts, shellfish, pork, meat, seafood) are best guesses from recipe names and ingredient lists: for an allergy, tell the person to check the recipe. Gluten cannot be filtered. ' +
         'Plain phrases in `query` ("quick vegetarian pad thai") are turned into filters; `understood` in the answer says which. When nothing matches, `relaxed` says what each single loosening would find. ' +
         'Always give the link so the person can read the recipe on the original site, and say which site it is from. Do not write out a recipe as if it came from these results.',
     },
@@ -134,7 +134,7 @@ function createServer(origin: string) {
         query: z.string().max(200).optional().describe("Words for the dish, for example 'mapo tofu' or 'noodle soup'. Spelling is fixed for you (`corrected` says how). Not for ingredients you have: put those in `ingredients`."),
         ingredients: strings.optional().describe("Things to cook with, one per item, by plain name: ['chicken thighs', 'bok choy', 'tofu']. A recipe must use at least one."),
         without: strings.optional().describe("What to leave out: ingredients by name (['peanuts', 'mushrooms']) or a whole group: 'dairy', 'eggs', 'nuts', 'shellfish', 'pork', 'meat', 'seafood'. A best guess from names and ingredient lists, not an allergy check; `leaving_out` and `notes` in the answer say what was really left out. There is no gluten filter."),
-        diet: z.enum(['vegetarian', 'vegan']).optional().describe('Leave out recipes with meat or seafood (vegetarian), and also dairy, eggs and honey (vegan). A best guess from recipe names and ingredient lists, not a guarantee.'),
+        diet: z.enum(['pescatarian', 'vegetarian', 'vegan']).optional().describe('Leave out recipes with meat (pescatarian: fish and seafood stay in), with meat or seafood (vegetarian), and also with dairy, eggs and honey (vegan). A best guess from recipe names and ingredient lists, not a guarantee.'),
         cuisine: z.string().max(60).optional().describe("A cuisine as listed by list_sources, for example 'Chinese', 'Thai', 'Japanese'. Recipes with no cuisine label are left out."),
         course: z
           .enum(COURSES)

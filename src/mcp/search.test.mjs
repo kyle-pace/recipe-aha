@@ -37,11 +37,12 @@ const index = {
   courses: [['main', 'Mains', 1], ['side', 'Sides and salads', 1]],
   diet: { vegetarian: [0, 1], vegan: [0, 1] },
   ing,
+  // Flags (position 12) as scripts/diet.mjs gives them: 129 is meat and pork.
   recipes: [
-    [0, 'Mapo Tofu', '/mapo-tofu/', 30, 'Chinese', [0, 2, 3], [0, 2, 3], 'x.jpg', 'sichuan', 5],
+    [0, 'Mapo Tofu', '/mapo-tofu/', 30, 'Chinese', [0, 2, 3], [0, 2, 3], 'x.jpg', 'sichuan', 5, '', '', 129],
     [0, 'Vegan Mapo Tofu', '/vegan-mapo-tofu/', 25, 'Chinese', [2, 3], [2, 3], 'x.jpg', '', 0],
-    [0, 'Red Braised Pork Belly', '/pork-belly/', 90, 'Chinese', [1, 0, 3], [1, 3], 'x.jpg', 'hong shao rou', 0],
-    [1, 'Pad See Ew', '/pad-see-ew/', 20, 'Thai', [5, 0], [5, 0], 'x.jpg', 'stir fried noodles', 0, 'main'],
+    [0, 'Red Braised Pork Belly', '/pork-belly/', 90, 'Chinese', [1, 0, 3], [1, 3], 'x.jpg', 'hong shao rou', 0, '', '', 129],
+    [1, 'Pad See Ew', '/pad-see-ew/', 20, 'Thai', [5, 0], [5, 0], 'x.jpg', 'stir fried noodles', 0, 'main', '', 129],
     [1, 'Stir-Fried Bok Choy', '/bok-choy/', 10, 'Thai', [4], [4], '', '', 0, 'side', '2026-11-09'],
   ],
 };

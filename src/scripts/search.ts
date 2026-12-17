@@ -68,7 +68,7 @@ type Index = {
   /** Common dish phrases from recipe names, most common first (scripts/phrases.mjs). */
   phrases?: string[];
   /** Ingredient positions a vegetarian or vegan search leaves out. */
-  diet?: { vegetarian: number[]; vegan: number[] };
+  diet?: { vegetarian: number[]; vegan: number[]; pescatarian?: number[] };
   /** Things to leave out that aren't one ingredient ("dairy"): [id, name, flag, ...other names]. */
   groups?: [string, string, number, ...string[]][];
   /** After load() this also holds those groups, after the real ingredients, so a tag can be either. */
@@ -152,7 +152,7 @@ const state = {
   show: '' as '' | 'recipes' | 'videos', // both, or just one kind
   without: [] as number[], // ingredients to leave out ("no pork")
   notWords: [] as string[], // words to leave out by title, for things that aren't one ingredient ("no peas")
-  diet: '' as '' | 'vegetarian' | 'vegan',
+  diet: '' as '' | core.Diet,
   sort: '' as '' | 'quickest' | 'newest', // the order results come in; '' is best match
   keep: '' as '' | 'saved' | 'list' | 'collection', // only recipes saved on this device, the ones a shared link lists, or a Discover shelf's
   listKeys: [] as string[], // the recipe keys a shared link lists (#list= in the address), or a Discover shelf holds
@@ -517,6 +517,15 @@ function metaLine(r: Recipe, from = 'results'): string {
   return `${bits.length ? `${esc(bits.join(', '))}, from ` : 'From '}${who}.`;
 }
 
+/**
+ * In a recipe's Ingredients: what to say if it's wrong, worded for what the search left out
+ * ("Not pescatarian? Tell us", "Has dairy? Tell us"), since that's what most often turns out
+ * wrong. Kyle (2026-12-16) wanted it, but not beside Save on every result.
+ */
+function reportProblem(): string {
+  return state.diet ? `Not ${state.diet}?` : state.without.length ? `Has ${ingName(state.without[0])}?` : '';
+}
+
 /** "Save" under a recipe keeps it on this device; "Saved" takes it off again. */
 function saveButton(r: Recipe, from: string): string {
   const on = stored.read('saved').includes(r.key);
@@ -548,7 +557,7 @@ function sidesLine(r: Recipe, from: string): string {
 function ingredientsLine(r: Recipe, position: number, from: string): string {
   if (!r.own.length) return '';
   const names = r.own.map((p) => esc(ingName(p)));
-  return `<details class="ings" data-ings="${esc(r.key)}" data-pos="${position}" data-from="${from}"><summary>Ingredients<span class="visually-hidden"> in ${esc(r.name)}</span></summary><p>${andList(names)}, plus pantry basics. Amounts and steps are on ${esc(r.src.name)}.</p><p class="ings-report"><a href="/contact/" data-report="${esc(r.key)}" data-report-src="${esc(r.src.name)}">Something wrong with this recipe?</a></p></details>`;
+  return `<details class="ings" data-ings="${esc(r.key)}" data-pos="${position}" data-from="${from}"><summary>Ingredients<span class="visually-hidden"> in ${esc(r.name)}</span></summary><p>${andList(names)}, plus pantry basics. Amounts and steps are on ${esc(r.src.name)}.</p><p class="ings-report">${reportProblem() ? `<a href="/contact/" data-report="${esc(r.key)}" data-report-src="${esc(r.src.name)}" data-problem="${esc(reportProblem())}">${esc(reportProblem())} Tell us</a>` : `<a href="/contact/" data-report="${esc(r.key)}" data-report-src="${esc(r.src.name)}">Something wrong with this recipe?</a>`}</p></details>`;
 }
 
 /** "Uses ginger and tofu, plus 3 more things" / "Uses ginger, not tofu" */
@@ -641,6 +650,7 @@ function render() {
     moreBtn.hidden = true;
     // A note belongs to the search it was for; back home, it goes with the results.
     $('note').hidden = true;
+    $('diet-note').hidden = true;
     statusEl.innerHTML = '';
     lastHits = [];
     lastVideos = 0;
@@ -749,6 +759,8 @@ function render() {
   if (notice) statusEl.insertAdjacentHTML('afterbegin', `${esc(notice)} `);
   spoken = notice = '';
   renderNote();
+  // A diet or something left out is a best guess from ingredient lists: say so beside it.
+  $('diet-note').hidden = !(state.diet || state.without.length || state.notWords.length);
   renderNarrow(hits, loose);
   // Below the results, and slow to work out the first time (it learns the index's dishes):
   // drawn once the results are on screen, so a search link shows its recipes sooner.
@@ -1058,6 +1070,7 @@ document.addEventListener('click', (e) => {
     page: '/',
     search: location.search.replace(/^\?/, ''),
     ...(key ? { recipe: { key, name: named?.textContent?.trim() || '', link: named?.href || '', source: a.dataset.reportSrc || '' } } : {}),
+    ...(a.dataset.problem ? { problem: a.dataset.problem.replace(/\?$/, '.') } : {}),
   });
 });
 
@@ -1344,7 +1357,7 @@ function buildFilters() {
   $('f-course-options').innerHTML = [['', 'Any course'], ...(data.courses || []).map(([id, label]) => [id, label])]
     .map(([id, label]) => `<label><input type="radio" name="course" value="${esc(id)}"> ${esc(label)} <span class="count"></span></label>`)
     .join('');
-  $('f-diet-options').innerHTML = [['', 'Any diet'], ['vegetarian', 'Vegetarian'], ['vegan', 'Vegan']]
+  $('f-diet-options').innerHTML = [['', 'Any diet'], ['pescatarian', 'Pescatarian'], ['vegetarian', 'Vegetarian'], ['vegan', 'Vegan']]
     .map(([v, label]) => `<label><input type="radio" name="diet" value="${v}"> ${label} <span class="count"></span></label>`)
     .join('');
   $('f-order-options').innerHTML = ORDERS.map(
@@ -2398,7 +2411,7 @@ function parse(p: URLSearchParams, hash = ''): Asked {
     time: snapTime(t, TIMES),
     without: positions('without'),
     notWords: (p.get('not') || '').split(',').map((w) => w.trim().toLowerCase()).filter(Boolean),
-    diet: diet === 'vegetarian' || diet === 'vegan' ? diet : '',
+    diet: core.isDiet(diet) ? diet : '',
     sort: sort === 'quickest' || sort === 'newest' ? sort : '',
     keep: listKeys.length ? 'list' : shelf ? 'collection' : p.get('saved') === '1' ? 'saved' : '',
     listKeys: shelf ? shelf.keys.filter((k) => keyIndex.has(k)) : listKeys,

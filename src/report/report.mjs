@@ -151,7 +151,9 @@ export function searchWords(search) {
     ['time', 'under minutes:'],
     ['collection', 'shelf'],
   ]) {
-    if (p.get(k)) parts.push(`${label} ${p.get(k)}`);
+    // Ids read as words: "without any-dairy,ground-pork" is "without dairy, ground pork".
+    const v = (k === 'with' || k === 'without') && p.get(k) ? p.get(k).split(',').map((id) => id.replace(/^any-/, '').replace(/-/g, ' ')).join(', ') : p.get(k);
+    if (v) parts.push(`${label} ${v}`);
   }
   if (p.get('saved')) parts.push('saved recipes');
   if (p.get('new')) parts.push('new this week');

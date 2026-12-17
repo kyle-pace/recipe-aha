@@ -74,6 +74,21 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
+### 2026-12-16: "Narrow it" names a cuisine only when it's a real share of the results
+
+- **Decision (Kyle, 2026-12-16: "these narrow it filters seem kinda random"):** a cuisine is offered under the count only when at least a sixth of the results are that cuisine, so it says what the results are rather than picking three of many.
+- **Web:** `narrowFacets` in `src/lib/page-state.mjs`.
+- **App:** has no "Narrow it" line; its quick changes are chosen differently.
+- **How they relate:** *web only*.
+
+### 2026-12-16: A pescatarian diet, and a line that says diet filters are a best guess
+
+- **Decision (asked for in #aha, 2026-12-16):** add pescatarian (no meat, fish and seafood welcome) next to vegetarian and vegan, and say on the search page itself, not only on About, that diet and "no ..." filters can be wrong.
+- **Web:** "Pescatarian" in the Diet menu, `?diet=pescatarian`, and "pescatarian" or "pescetarian" typed in the box (search-core `understand`; Ask and the MCP server take it too). Whenever a diet or something left out is in the search, one line under "Narrow it": "Diet and “no …” filters are a best guess from each recipe’s ingredient list. Check the recipe, especially for allergies." with a link to About and "Found a wrong one? Tell us", which opens the contact form on "Report a search result that’s wrong" with the search filled in (Kyle, 2026-12-16). In each recipe's Ingredients, its report link is worded for what was left out ("Not pescatarian? Tell us", "Has dairy? Tell us") and starts the message with the problem; Kyle tried it beside Save on every result and found it too much.
+- **App:** later. Rebundle the search (`App/update-search.sh`) for the parsing and the rule, then add Pescatarian to the Diet picker and the same line by the chips.
+- **How they relate:** *later*, then *same*: the same diet values in links, and the same words.
+- **Also decided (Kyle, 2026-12-16):** "a recipe with optional veg broth can be veg". Diets now go by each recipe's flags alone, which already leave a cook's choice ("chicken or vegetable broth") unflagged; the index's diet lists were hiding those recipes. The app gets this with the rebundle.
+
 ### 2026-12-14: The app's home ideas, tips and search words come from recipeaha.com
 
 - **Decision (Kyle, 2026-12-14):** the home chips, the "You can search for" tips and the app's search word lists should change without an app release.
@@ -452,6 +467,8 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Filters: cuisine, time, sites | Yes | Yes | |
 | Filter: course | Yes | Yes | App added in 0.6.0 |
 | Vegetarian | Yes | Yes | |
+| Pescatarian | Yes (2026-12-16) | Not yet | See the decision log, 2026-12-16 |
+| "Diet filters are a best guess" line beside the results | Yes (2026-12-16) | Not yet | Same words on both sides |
 | Vegan, "no dairy" and other groups | Yes | Yes | App: Diet and Leave out in the Edit sheet |
 | Leave out an ingredient | Yes | Yes | |
 | Videos from creators' channels | Yes | Yes | Web (2026-12-06): Recipes and Videos tabs, and a row of recipe videos after the fourth recipe. App: six under the recipes with "Show all N videos", played in an in-app browser; tabs and the row later |
