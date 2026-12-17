@@ -246,7 +246,7 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
           {/* The app (2026-12-13): a plain link on a phone, where Safari also shows its own
                banner. On a wide screen Apple's badge under the ideas takes its place. */}
           {APP.live && <a class="lucky app-link" href="/app/" data-app-link="home">iPhone app</a>}
-          <button class="lucky" type="button" data-prefs-open aria-haspopup="dialog">Settings</button>
+          <button class="cog" type="button" data-prefs-open aria-haspopup="dialog" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" fill="none" stroke="currentColor" stroke-width="2"></path><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg><span class="visually-hidden" data-prefs-label>Settings</span><span class="cog-on" hidden></span></button>
         </p>
       </form>
 
@@ -329,7 +329,7 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
         <p class="acts">
           <button class="lucky" type="button" id="lucky-results">Surprise me</button>
           <button class="lucky" type="button" id="share">Share this search</button>
-          <button class="lucky" type="button" data-prefs-open aria-haspopup="dialog">Settings</button>
+          <button class="cog" type="button" data-prefs-open aria-haspopup="dialog" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" fill="none" stroke="currentColor" stroke-width="2"></path><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg><span class="visually-hidden" data-prefs-label>Settings</span><span class="cog-on" hidden></span></button>
           <button class="clear-all" type="button" id="clear-all" hidden>Start over</button>
           <a class="lucky report-link" href="/contact/">Report a problem</a>
         </p>
@@ -1873,6 +1873,40 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
     padding: var(--space-3) calc(var(--space-4) + var(--space-2)) calc(var(--space-3) + env(safe-area-inset-bottom));
     border-top: 1px solid var(--line);
     background: var(--bg-raised);
+  }
+
+  /* Settings opens from a cog (Kyle, 2026-12-17), with a tomato dot while any is set. */
+  .cog {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .cog:hover {
+    background: var(--scallion-fill);
+  }
+
+  .cog .cog-on {
+    position: absolute;
+    top: 0.45rem;
+    right: 0.45rem;
+    width: 0.6rem;
+    height: 0.6rem;
+    border: 2px solid var(--bg);
+    border-radius: 50%;
+    background: var(--accent-ink);
+  }
+
+  .acts .cog {
+    vertical-align: middle;
   }
 
   /* Settings: the same sheet, from the bottom on a phone; a box in the middle on a wide screen. */

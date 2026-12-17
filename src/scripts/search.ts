@@ -2890,7 +2890,10 @@ function prefsOnForm(): Prefs {
 function showPrefs(p: Prefs) {
   for (const el of prefsForm.querySelectorAll<HTMLInputElement>('input')) el.checked = el.name === 'pref-diet' ? el.value === p.diet : p.out.includes(el.value);
   $<HTMLButtonElement>('prefs-clear').disabled = !hasPrefs(p);
-  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-prefs-open]')) b.textContent = hasPrefs(p) ? 'Settings (on)' : 'Settings';
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-prefs-open]')) {
+    b.querySelector('[data-prefs-label]')!.textContent = hasPrefs(p) ? 'Settings, on' : 'Settings';
+    b.querySelector<HTMLElement>('.cog-on')!.hidden = !hasPrefs(p);
+  }
 }
 
 function savePrefs(p: Prefs) {
