@@ -107,7 +107,8 @@ const AFTER = {
   duck: set('sauce'),
   goat: set('cheese milk yogurt butter'),
   tonkatsu: set('sauce'),
-  butter: set('bean lettuce'),
+  butter: set('bean lettuce flavor flavored'),
+  honey: set('mango dew crisp'),
   fish: set('fragrant mint shaped'),
   steak: set('sauce seasoning rub'),
   eel: set('sauce'),
@@ -138,6 +139,7 @@ function read(text, { line = false, either = false } = {}) {
   const t = words(String(text ?? '').replace(/[-/]/g, ' '));
   let f = 0;
   let spared = false;
+  let sparedBits = 0; // what the excused words would have flagged
   let plantStock = -2; // where the last "vegetable stock" was, so "vegetable stock/broth" is one thing
   // Where a line first says it's dairy-free ("dairy free vanilla ice cream", "non-dairy sour
   // cream"): the dairy words after it are the plant versions.
@@ -216,6 +218,7 @@ function read(text, { line = false, either = false } = {}) {
     if (!b) return 0;
     if (excused(w, i)) {
       if (b & VEG_BITS) spared = true;
+      sparedBits |= b;
       return 0;
     }
     return b;
@@ -239,7 +242,7 @@ function read(text, { line = false, either = false } = {}) {
   // Nuts are checked on their own, so "peanut butter" and "almond milk" still count.
   for (const w of t) if (NUT_W.has(w) && !(w === 'chestnut' && t[t.indexOf(w) - 1] === 'water')) f |= NUTS;
   if (/\bnut[\s-]free\b/i.test(String(text))) f &= ~NUTS;
-  return { flags: f, spared };
+  return { flags: f, spared, sparedBits };
 }
 
 /** The flags for a piece of text: a recipe's name, or an ingredient line the catalog didn't match. */
@@ -258,9 +261,16 @@ export function wordFlags(text, opts) {
  */
 export function lineFlags(line, item = null) {
   if (item == null) return wordFlags(line, { line: true });
-  const { flags, spared } = read(line, { line: true, either: !(item & VEG_BITS) });
-  if (item & VEG_BITS) return spared && !(flags & VEG_BITS) ? item & ~VEG_BITS : item;
-  return item | (flags & VEG_BITS);
+  const { flags, spared, sparedBits } = read(line, { line: true, either: !(item & VEG_BITS) });
+  // A plant version of dairy or eggs the catalog filed as the real thing ("vegan cream
+  // cheese", "coconut cream", "non-dairy milk"): the line's words win here too.
+  const plant = sparedBits & ~flags & (DAIRY | EGG);
+  // Dairy, eggs, honey and nuts the catalog's match missed count too ("cooking oil + ghee"
+  // matched cooking oil), unless the line offers a choice ("oil or ghee", "ghee / oil"): the cook's call.
+  const choice = /[a-z]\s*\/\s*[a-z]/i.test(String(line)) || words(String(line).replace(/-/g, ' ')).includes(OR);
+  const also = choice ? 0 : flags & ~VEG_BITS;
+  if (item & VEG_BITS) return ((spared && !(flags & VEG_BITS) ? item & ~VEG_BITS : item) & ~plant) | also;
+  return (item & ~plant) | (flags & VEG_BITS) | also;
 }
 
 /** A recipe's name. One that calls itself vegan or vegetarian isn't flagged for the meat it imitates. */

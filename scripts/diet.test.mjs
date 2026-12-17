@@ -77,6 +77,20 @@ test('catalog items are flagged by their shelf, their id and their parents', () 
   assert.equal(lineFlags('coconut whip cream'), 0);
   assert.equal(lineFlags('1 cup sour cream'), DAIRY);
   assert.equal(lineFlags('heavy cream, or dairy-free milk'), DAIRY);
+  // Matched to the dairy item, but the line says it's a plant version (2026-12-16: "Baked
+  // Vegan Cheesecake" and "Vegan Mac and Cheese" were left out of vegan searches).
+  assert.equal(lineFlags('8 oz vegan cream cheese', DAIRY), 0);
+  assert.equal(lineFlags('1 can coconut cream', DAIRY), 0);
+  assert.equal(lineFlags('2 tbsp vegan butter', DAIRY), 0);
+  assert.equal(lineFlags('2 tbsp butter', DAIRY), DAIRY);
+  assert.equal(lineFlags('cream cheese and coconut milk', DAIRY), DAIRY);
+  // Dairy the match missed (2026-12-16: "Plain Brinji Rice" was offered with no dairy).
+  assert.equal(lineFlags('3 tbsp Cooking oil + ghee', 0), DAIRY);
+  assert.equal(lineFlags('2 tsp Cooking Oil or Ghee', 0), 0);
+  assert.equal(lineFlags('ghee / oil', 0), 0);
+  assert.equal(lineFlags('2 honey mangos', 0), 0);
+  assert.equal(lineFlags('butter flavor shortening', 0), 0);
+  assert.equal(lineFlags('8 oz egg noodles', 0), EGG);
   assert.equal(itemFlags(['oyster-sauce'], { section: 'international' }), FISH | SHELLFISH);
   assert.equal(itemFlags(['vegetarian-oyster-sauce'], { section: 'international' }), 0);
   assert.equal(itemFlags(['fish-sauce'], { section: 'international' }), FISH);
