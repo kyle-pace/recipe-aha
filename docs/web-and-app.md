@@ -83,8 +83,9 @@ it rather than adding a contradicting one below it.
 
 ### 2026-12-17: Settings for a diet and things to always leave out
 
-- **Decision (Kyle in #aha, 2026-12-17):** "simple settings... so someone can choose something and have it persist as long as the cookie session is active. lets do web first". The settings are a diet and things to always leave out (dairy, eggs, nuts, shellfish, pork). Light and dark were already in kp-design's display settings, so they aren't repeated.
-- **Web:** a cog (Kyle: "more of like a cog"), at the end of the links under the home search box and beside "Share this search" in results, opens a sheet; a tomato dot on it while any setting is on (a box in the middle on a wide screen). The choices live in a session cookie, `recipe-aha-settings` (`src/lib/prefs.mjs`), so they last across tabs until the browser closes; the server never reads it. Every search started from nothing (typed from home, Start over, a link) begins with them, as tags that can be taken off that search; Back, Forward and a reload keep a search as it was left. Changing the settings with a search on screen changes that search to match.
+- **Decision (Kyle in #aha, 2026-12-17):** "simple settings... so someone can choose something and have it persist as long as the cookie session is active. lets do web first". A cog and a popup on the search page came first; Kyle wanted something more like other sites, and picked a Settings page like DuckDuckGo's and Google's with a Yummly-style "Using your preferences" line on results. Then: "a way for setting the settings as 'permanent' when filtering on the page as well".
+- **Web:** `/settings/` (`src/pages/settings.astro`), "Settings" in the header and under the home search box. Diet; Always leave out (dairy, eggs, nuts, shellfish, pork, plus up to 12 typed words like "cilantro"); Display opens kp-design's display panel (light or dark and the rest, already there). Kept the moment they change, in a session cookie, `recipe-aha-settings` (`src/lib/prefs.mjs`), so they last across tabs until the browser closes; the server never reads it. Every search uses them on top of its own filters, not as its tags. A line over the results says "Using your settings: vegan, no nuts. Turn off for this search · Edit settings" (`&mine=0` in the address when off). "Any diet" in the Diet menu sets no diet for that search (`&diet=any`). When a search picked a diet or a "no …" the settings don't have, the same line offers "Save to settings", which moves them from the search's tags into the settings.
+- **Events:** "Changed Settings" (`changed_from`: settings, search; `diet`; `leave_out_count`), and "Changed Filter" with `filter_name: settings` (`filter_value`: off, on).
 - **App:** later, after Kyle has tried the web.
 - **How they relate:** *later*.
 
@@ -477,7 +478,7 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Pescatarian | Yes (2026-12-16) | Not yet | See the decision log, 2026-12-16 |
 | "Diet filters are a best guess" line beside the results | Yes (2026-12-16) | Not yet | Same words on both sides |
 | Vegan, "no dairy" and other groups | Yes | Yes | App: Diet and Leave out in the Edit sheet |
-| Settings: a diet and things to always leave out | Yes (2026-12-17, session cookie) | Not yet | See the decision log, 2026-12-17 |
+| Settings: a diet and things to always leave out | Yes (2026-12-17, `/settings/`, session cookie) | Not yet | See the decision log, 2026-12-17 |
 | Leave out an ingredient | Yes | Yes | |
 | Videos from creators' channels | Yes | Yes | Web (2026-12-06): Recipes and Videos tabs, and a row of recipe videos after the fourth recipe. App: six under the recipes with "Show all N videos", played in an in-app browser; tabs and the row later |
 | Ways to back each creator | Yes (creator pages) | Yes (Creators tab) | Same `support` data |

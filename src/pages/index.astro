@@ -136,6 +136,7 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
           <a href={EXPLORE_LISTED ? '/explore/' : '/browse/'} data-head="browse">Browse</a>
           <a href="/watch/" data-head="watch">Watch</a>
           <a href="/creators/" data-head="creators">Creators</a>
+          <a href="/settings/">Settings</a>
         </nav>
       </header>
 
@@ -246,7 +247,7 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
           {/* The app (2026-12-13): a plain link on a phone, where Safari also shows its own
                banner. On a wide screen Apple's badge under the ideas takes its place. */}
           {APP.live && <a class="lucky app-link" href="/app/" data-app-link="home">iPhone app</a>}
-          <button class="cog" type="button" data-prefs-open aria-haspopup="dialog" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" fill="none" stroke="currentColor" stroke-width="2"></path><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg><span class="visually-hidden" data-prefs-label>Settings</span><span class="cog-on" hidden></span></button>
+          <a class="lucky" href="/settings/">Settings</a>
         </p>
       </form>
 
@@ -298,23 +299,6 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
         </div>
       </dialog>
 
-      <!-- Settings (2026-12-17): a diet and things to always leave out, kept until the browser
-           closes (a session cookie, src/lib/prefs.mjs). Each search started from nothing
-           begins with them; search.ts fills in the choices. -->
-      <dialog class="sheet prefs" id="prefs" aria-labelledby="prefs-title" aria-describedby="prefs-lead">
-        <h2 id="prefs-title" tabindex="-1" autofocus>Settings</h2>
-        <p class="prefs-lead" id="prefs-lead">Every search you start uses these until you close your browser. Take one off a search with its ×.</p>
-        <form id="prefs-form" class="sheet-body" onsubmit="return false">
-          <fieldset><legend>Diet</legend><div class="options" id="prefs-diet"></div></fieldset>
-          <fieldset><legend>Always leave out</legend><div class="options" id="prefs-out"></div></fieldset>
-        </form>
-        <p class="prefs-note">A best guess from each recipe’s ingredients, so check the recipe, especially for allergies.</p>
-        <div class="sheet-foot">
-          <button class="clear-all" type="button" id="prefs-clear">Clear settings</button>
-          <button class="sheet-show" type="button" id="prefs-done">Done</button>
-        </div>
-      </dialog>
-
       <!-- The count, and at its far end the three things to do with a search. They wrap
            under the count together when there isn't room beside it. -->
       <!-- Recipes and videos, each with its count (2026-12-06, in place of the Show filter).
@@ -329,7 +313,6 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
         <p class="acts">
           <button class="lucky" type="button" id="lucky-results">Surprise me</button>
           <button class="lucky" type="button" id="share">Share this search</button>
-          <button class="cog" type="button" data-prefs-open aria-haspopup="dialog" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" fill="none" stroke="currentColor" stroke-width="2"></path><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg><span class="visually-hidden" data-prefs-label>Settings</span><span class="cog-on" hidden></span></button>
           <button class="clear-all" type="button" id="clear-all" hidden>Start over</button>
           <a class="lucky report-link" href="/contact/">Report a problem</a>
         </p>
@@ -337,6 +320,9 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
 
       <!-- "Narrow it: Chinese (8), 30 minutes or less (5)." Words, not chips; only when they'd narrow something. -->
       <p class="narrow" id="narrow" hidden></p>
+
+      <!-- "Using your settings: vegan, no nuts" (2026-12-17), when /settings/ has any; search.ts writes it. -->
+      <p class="mine-line" id="mine-line" hidden></p>
 
       <!-- Whenever a diet or something left out is in the search (2026-12-16: say the filters may be wrong). -->
       <p class="diet-note" id="diet-note" hidden>
@@ -1156,6 +1142,7 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
   .status :global(button),
   .empty :global(button),
   .narrow :global(button),
+  .mine-line :global(button),
   .related :global(button),
   .kept :global(p button),
   .start :global(button) {
@@ -1182,6 +1169,7 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
   .start :global(button),
   .empty :global(button),
   .narrow :global(button),
+  .mine-line :global(button),
   .related :global(button),
   .status :global(button) {
     min-height: 0;
@@ -1875,63 +1863,6 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
     background: var(--bg-raised);
   }
 
-  /* Settings opens from a cog (Kyle, 2026-12-17), with a tomato dot while any is set. */
-  .cog {
-    position: relative;
-    display: inline-grid;
-    place-items: center;
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: none;
-    color: var(--ink);
-    cursor: pointer;
-  }
-
-  .cog:hover {
-    background: var(--scallion-fill);
-  }
-
-  .cog .cog-on {
-    position: absolute;
-    top: 0.45rem;
-    right: 0.45rem;
-    width: 0.6rem;
-    height: 0.6rem;
-    border: 2px solid var(--bg);
-    border-radius: 50%;
-    background: var(--accent-ink);
-  }
-
-  .acts .cog {
-    vertical-align: middle;
-  }
-
-  /* Settings: the same sheet, from the bottom on a phone; a box in the middle on a wide screen. */
-  .prefs-lead,
-  .prefs-note {
-    margin: 0 0 var(--space-3);
-    padding: 0 var(--space-2);
-    color: var(--ink-muted);
-    font-size: var(--step--1);
-  }
-
-  @media (min-width: 48rem) {
-    .prefs {
-      inset: 0;
-      max-width: 28rem;
-      margin: auto;
-      border-bottom: 1px solid var(--line);
-      border-radius: 0.75rem;
-    }
-
-    .prefs .sheet-foot {
-      padding-bottom: var(--space-3);
-    }
-  }
-
   .sheet-foot .clear-all:disabled {
     color: var(--ink-muted);
     text-decoration: none;
@@ -2483,6 +2414,21 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
     font-size: var(--step--1);
     line-height: 1.5;
     color: var(--ink);
+  }
+
+  /* "Using your settings: vegan, no nuts. Turn off for this search · Edit settings" */
+  .mine-line {
+    max-width: 44rem;
+    margin: 0 0 var(--space-3);
+    font-size: var(--step--1);
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  .mine-line :global(a) {
+    color: var(--ink);
+    text-decoration-color: var(--field-rule);
+    text-underline-offset: 0.2em;
   }
 
   .diet-note a {

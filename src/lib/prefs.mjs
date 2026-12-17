@@ -1,9 +1,11 @@
-// The search page's settings (Kyle, 2026-12-17: "simple settings... have it persist as long
-// as the cookie session is active"): a diet and the things to always leave out. Each search
-// someone starts begins with them, as tags they can take off that one search. They're kept
-// in a session cookie, so they last across tabs until the browser closes. The site never
-// reads the cookie on its server; only the page does.
-import { isDiet } from './search-core.mjs';
+// The search's settings, set on /settings/ (Kyle, 2026-12-17: "simple settings... have it
+// persist as long as the cookie session is active"): a diet, groups to always leave out and
+// any other words to leave out ("cilantro"). Every search uses them unless they're turned
+// off for that search. They're kept in a session cookie, so they last across tabs until the
+// browser closes. The site never reads the cookie on its server; only the page does.
+
+// The diets search-core knows (DIETS there), written out so /settings/ doesn't load the search.
+const isDiet = (d) => ['pescatarian', 'vegetarian', 'vegan'].includes(d);
 
 export const PREFS_COOKIE = 'recipe-aha-settings';
 
@@ -16,9 +18,24 @@ export const PREF_OUT = [
   ['any-pork', 'Pork'],
 ];
 const OUT_IDS = new Set(PREF_OUT.map(([id]) => id));
+/** At most this many typed words, each at most WORD_MAX long. */
+export const WORDS_MAX = 12;
+const WORD_MAX = 40;
+
+/** A typed thing to leave out, tidied: lower case, letters, spaces, hyphens and apostrophes. '' when nothing's left. */
+export function prefWord(text = '') {
+  return text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}' -]+/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, WORD_MAX)
+    .trim();
+}
+const wordsOf = (list) => [...new Set(list.map(prefWord).filter(Boolean))].slice(0, WORDS_MAX);
 
 /**
- * The settings in a document.cookie string: { diet: '' | 'pescatarian' | 'vegetarian' | 'vegan', out: group ids }.
+ * The settings in a document.cookie string: { diet: '' | 'pescatarian' | 'vegetarian' | 'vegan', out: group ids, words: other things to leave out }.
  * Anything unknown is dropped.
  */
 export function readPrefs(cookie = '') {
@@ -36,19 +53,22 @@ export function readPrefs(cookie = '') {
   return {
     diet: isDiet(diet) ? diet : '',
     out: [...new Set((p.get('out') || '').split(',').filter((id) => OUT_IDS.has(id)))],
+    words: wordsOf((p.get('not') || '').split(',')),
   };
 }
 
 /** The cookie that keeps these settings, or clears it when there are none. No Max-Age: it ends with the browser session. */
-export function prefsCookie({ diet = '', out = [] }, secure = true) {
+export function prefsCookie({ diet = '', out = [], words = [] }, secure = true) {
   const p = new URLSearchParams();
   if (isDiet(diet)) p.set('diet', diet);
   const kept = out.filter((id) => OUT_IDS.has(id));
   if (kept.length) p.set('out', kept.join(','));
+  const ws = wordsOf(words);
+  if (ws.length) p.set('not', ws.join(','));
   const value = p.toString();
   const attrs = `; Path=/; SameSite=Lax${secure ? '; Secure' : ''}`;
   return value ? `${PREFS_COOKIE}=${encodeURIComponent(value)}${attrs}` : `${PREFS_COOKIE}=${attrs}; Max-Age=0`;
 }
 
 /** Whether any setting is on. */
-export const hasPrefs = (p) => !!(p.diet || p.out.length);
+export const hasPrefs = (p) => !!(p.diet || p.out.length || p.words.length);
