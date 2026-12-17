@@ -1,5 +1,5 @@
 {
- "run": "2026-12-15T08:37:32.524Z",
+ "run": "2026-12-17T06:38:09.194Z",
  "options": {
   "limit": null,
   "delayMs": 4000
@@ -1436,8 +1436,8 @@
    "id": "regionalfoodjapan",
    "name": "Regional Food Japan",
    "result": "ok",
-   "count": 34,
-   "previous": 84
+   "count": 84,
+   "previous": 34
   },
   "chinesehealthycook": {
    "id": "chinesehealthycook",
@@ -1986,7 +1986,6 @@
  "alerts": [
   "balkanlunchbox: failed (HTTP 202 for https://balkanlunchbox.com/sitemap_index.xml)",
   "camilamade: failed (HTTP 403 for https://camilamade.com/sitemap_index.xml)",
-  "chipabythedozen: failed (HTTP 403 for https://chipabythedozen.com/sitemap_index.xml)",
-  "regionalfoodjapan: recipe count dropped from 84 to 34"
+  "chipabythedozen: failed (HTTP 403 for https://chipabythedozen.com/sitemap_index.xml)"
  ]
 }
