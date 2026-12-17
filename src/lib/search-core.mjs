@@ -1091,11 +1091,15 @@ function leftOut(ready, f) {
     if (p >= ready.real) mask |= ready.groups[p - ready.real][2];
     else pos.add(p);
   }
+  // A diet goes by the flags alone. They hold every matched ingredient's own flags, and they
+  // know what the index's diet lists can't: that "chicken or vegetable broth" leaves the
+  // choice to the cook (Kyle, 2026-12-16: "a recipe with optional veg broth can be veg"), or
+  // that "plant based butter" matched butter. The lists stay in the index for older apps.
   if (isDiet(f.diet)) {
-    // Pescatarian leaves out meat and keeps fish and seafood. Its list is newer than the
-    // other two; an index without it still has every recipe's flags, which cover the same.
-    for (const p of ready.index.diet?.[f.diet] || []) pos.add(p);
     mask |= DIET_MASK[f.diet];
+    // An index with no flags anywhere (older, or a small test one) has only the lists.
+    ready.flagged ??= ready.recipes.some((r) => r.flags);
+    if (!ready.flagged) for (const p of ready.index.diet?.[f.diet] || ready.index.diet?.vegetarian || []) pos.add(p);
   }
   return { pos, mask, any: pos.size > 0 || mask > 0 };
 }

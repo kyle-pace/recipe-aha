@@ -80,6 +80,7 @@ it rather than adding a contradicting one below it.
 - **Web:** "Pescatarian" in the Diet menu, `?diet=pescatarian`, and "pescatarian" or "pescetarian" typed in the box (search-core `understand`; Ask and the MCP server take it too). Whenever a diet or something left out is in the search, one line under "Narrow it": "Diet and “no …” filters are a best guess from each recipe’s ingredient list. Check the recipe, especially for allergies." with a link to About.
 - **App:** later. Rebundle the search (`App/update-search.sh`) for the parsing and the rule, then add Pescatarian to the Diet picker and the same line by the chips.
 - **How they relate:** *later*, then *same*: the same diet values in links, and the same words.
+- **Also decided (Kyle, 2026-12-16):** "a recipe with optional veg broth can be veg". Diets now go by each recipe's flags alone, which already leave a cook's choice ("chicken or vegetable broth") unflagged; the index's diet lists were hiding those recipes. The app gets this with the rebundle.
 
 ### 2026-12-14: The app's home ideas, tips and search words come from recipeaha.com
 

@@ -15,6 +15,7 @@ import {
   ingredientFor as coreIngredientFor,
   ingredientsIn,
   isDiet,
+  keepsDiet,
   closeWords,
   prepare as corePrepare,
   queryFor,
@@ -440,7 +441,6 @@ export function recipesWith(ready, opts = {}) {
   const f = { q: '', with: ids.filter((id) => pos.has(id)).map((id) => pos.get(id)), without: [], notWords: [], sites: new Set(), diet: '' };
   if (f.with.length < 2) return { total: 0, recipes: [], known: f.with.map((p) => index.ing[p][0]) };
   if (isDiet(opts.diet)) f.diet = opts.diet;
-  const meat = new Set(index.diet?.vegetarian || []);
   const limit = Math.min(Math.max(Number(opts.limit) || 12, 1), 24);
   const hits = search(ready, f, { top: 80 }).filter((h) => h.used.length >= 2);
   return {
@@ -452,7 +452,7 @@ export function recipesWith(ready, opts = {}) {
       minutes: h.r.min ?? null,
       image: h.r.img || null,
       // No meat or fish in its name or its ingredient lines, matched or not (scripts/diet.mjs).
-      veg: !(h.r.flags & 3) && ![...h.r.pos].some((p) => meat.has(p)),
+      veg: keepsDiet(ready, 'vegetarian')(h.r),
       uses: h.used.map((p) => index.ing[p][1]),
       also_needs: h.r.own.filter((p) => !covers(ready, f.with, p)).length,
     })),

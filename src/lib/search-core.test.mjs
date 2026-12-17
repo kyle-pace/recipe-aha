@@ -313,7 +313,7 @@ test('an ingredient’s own name wins over another item’s other name', () => {
 test('vegetarian and vegan searches leave out meat, fish, dairy and eggs named anywhere', () => {
   const meat = /\b(chicken|beef|pork|bacon|lamb|shrimp|prawns?|salmon|tuna|sausage|meatballs?)\b/i;
   // "Eggplant meatballs" and the like are named for what they stand in for.
-  const plant = /vegan|vegetarian|mock|eggplant|lentil|chickpea|zucchini|mushroom|veggie|“|"/i;
+  const plant = /vegan|vegetarian|mock|eggplant|lentil|chickpea|zucchini|mushroom|veggie|of the woods|“|"/i;
   for (const q of ['fried chicken', 'chicken', 'pork', 'salmon', 'meatballs']) {
     const leaked = find({ q, diet: 'vegetarian' }).filter((h) => meat.test(h.r.name) && !plant.test(h.r.name));
     assert.deepEqual(names(leaked), [], `vegetarian "${q}"`);
