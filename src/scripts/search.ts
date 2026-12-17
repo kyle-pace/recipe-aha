@@ -518,13 +518,12 @@ function metaLine(r: Recipe, from = 'results'): string {
 }
 
 /**
- * Beside Save: report this recipe, worded for what the search left out ("Not pescatarian?",
- * "Has dairy?"), since that's what most often turns out wrong (Kyle, 2026-12-16). Opens the
- * report form with the recipe and the search; the words go in sessionStorage, not the link.
+ * In a recipe's Ingredients: what to say if it's wrong, worded for what the search left out
+ * ("Not pescatarian? Tell us", "Has dairy? Tell us"), since that's what most often turns out
+ * wrong. Kyle (2026-12-16) wanted it, but not beside Save on every result.
  */
-function reportLink(r: Recipe): string {
-  const problem = state.diet ? `Not ${state.diet}?` : state.without.length ? `Has ${ingName(state.without[0])}?` : 'Report';
-  return ` <a href="/contact/" class="report-it" data-report="${esc(r.key)}" data-report-src="${esc(r.src.name)}" data-problem="${esc(problem)}">${esc(problem)}<span class="visually-hidden"> ${problem === 'Report' ? '' : 'Report '}${esc(r.name)}</span></a>`;
+function reportProblem(): string {
+  return state.diet ? `Not ${state.diet}?` : state.without.length ? `Has ${ingName(state.without[0])}?` : '';
 }
 
 /** "Save" under a recipe keeps it on this device; "Saved" takes it off again. */
@@ -558,7 +557,7 @@ function sidesLine(r: Recipe, from: string): string {
 function ingredientsLine(r: Recipe, position: number, from: string): string {
   if (!r.own.length) return '';
   const names = r.own.map((p) => esc(ingName(p)));
-  return `<details class="ings" data-ings="${esc(r.key)}" data-pos="${position}" data-from="${from}"><summary>Ingredients<span class="visually-hidden"> in ${esc(r.name)}</span></summary><p>${andList(names)}, plus pantry basics. Amounts and steps are on ${esc(r.src.name)}.</p><p class="ings-report"><a href="/contact/" data-report="${esc(r.key)}" data-report-src="${esc(r.src.name)}">Something wrong with this recipe?</a></p></details>`;
+  return `<details class="ings" data-ings="${esc(r.key)}" data-pos="${position}" data-from="${from}"><summary>Ingredients<span class="visually-hidden"> in ${esc(r.name)}</span></summary><p>${andList(names)}, plus pantry basics. Amounts and steps are on ${esc(r.src.name)}.</p><p class="ings-report">${reportProblem() ? `<a href="/contact/" data-report="${esc(r.key)}" data-report-src="${esc(r.src.name)}" data-problem="${esc(reportProblem())}">${esc(reportProblem())} Tell us</a>` : `<a href="/contact/" data-report="${esc(r.key)}" data-report-src="${esc(r.src.name)}">Something wrong with this recipe?</a>`}</p></details>`;
 }
 
 /** "Uses ginger and tofu, plus 3 more things" / "Uses ginger, not tofu" */
@@ -613,7 +612,7 @@ function row(h: Hit, position: number, terms: unknown[], from = 'results', suppo
   return `<article class="row">
     <div class="text">
       <h${level}><a href="${esc(r.url)}" data-pos="${position}" data-src-id="${esc(r.src.id)}" data-key="${esc(r.key)}" data-from="${from}">${esc(r.name)}</a></h${level}>
-      <p class="meta">${metaLine(r, from)} ${saveButton(r, from)}${reportLink(r)}</p>${usesLine(h, terms)}${ingredientsLine(r, position, from)}${sidesLine(r, from)}${support}
+      <p class="meta">${metaLine(r, from)} ${saveButton(r, from)}</p>${usesLine(h, terms)}${ingredientsLine(r, position, from)}${sidesLine(r, from)}${support}
     </div>
     <div class="photo">${photo}</div>
   </article>`;
@@ -1071,7 +1070,7 @@ document.addEventListener('click', (e) => {
     page: '/',
     search: location.search.replace(/^\?/, ''),
     ...(key ? { recipe: { key, name: named?.textContent?.trim() || '', link: named?.href || '', source: a.dataset.reportSrc || '' } } : {}),
-    ...(a.dataset.problem && a.dataset.problem !== 'Report' ? { problem: a.dataset.problem.replace(/\?$/, '.') } : {}),
+    ...(a.dataset.problem ? { problem: a.dataset.problem.replace(/\?$/, '.') } : {}),
   });
 });
 
