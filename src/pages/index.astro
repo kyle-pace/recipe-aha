@@ -321,7 +321,7 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
 
       <!-- Whenever a diet or something left out is in the search (2026-12-16: say the filters may be wrong). -->
       <p class="diet-note" id="diet-note" hidden>
-        Diet and “no …” filters are a best guess from each recipe’s ingredient list. Check the recipe, especially for allergies.{' '}
+        <strong>Diet and “no …” filters are a best guess</strong> from each recipe’s ingredient list. Check the recipe, especially for allergies.{' '}
         <a href="/about/#good">How they work</a>
       </p>
 
@@ -2394,11 +2394,19 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
     font-size: var(--step--1);
   }
 
+  /* Set off like the pick: a raised panel with a chili rule on the left, in ink, so it
+     reads as a warning and not as fine print (Kyle, 2026-12-16: "does not stand out enough"). */
   .diet-note {
     max-width: 44rem;
-    margin: calc(-1 * var(--space-2)) 0 var(--space-4);
+    margin: 0 0 var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--chili);
+    border-radius: 0.5rem;
+    background: var(--bg-raised);
     font-size: var(--step--1);
-    color: var(--ink-muted);
+    line-height: 1.5;
+    color: var(--ink);
   }
 
   .diet-note a {
