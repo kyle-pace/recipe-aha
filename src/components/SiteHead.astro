@@ -10,7 +10,7 @@ import { EXPLORE_LISTED } from '../lib/site';
 
 // `wide` lines it up with the wider creator pages (src/styles/creators.css) instead of the reading column.
 // `current` marks the place this page belongs to.
-const { wide = false, current } = Astro.props as { wide?: boolean; current?: 'browse' | 'watch' | 'creators' };
+const { wide = false, current } = Astro.props as { wide?: boolean; current?: 'browse' | 'watch' | 'creators' | 'settings' };
 ---
 
 <div class:list={['site-head', { wide }]}>
@@ -19,6 +19,7 @@ const { wide = false, current } = Astro.props as { wide?: boolean; current?: 'br
     <a href={EXPLORE_LISTED ? '/explore/' : '/browse/'} data-head="browse" aria-current={current === 'browse' ? 'page' : undefined}>Browse</a>
     <a href="/watch/" data-head="watch" aria-current={current === 'watch' ? 'page' : undefined}>Watch</a>
     <a href="/creators/" data-head="creators" aria-current={current === 'creators' ? 'page' : undefined}>Creators</a>
+    <a href="/settings/" aria-current={current === 'settings' ? 'page' : undefined}>Settings</a>
   </nav>
 </div>
 

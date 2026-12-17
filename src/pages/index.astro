@@ -136,6 +136,7 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
           <a href={EXPLORE_LISTED ? '/explore/' : '/browse/'} data-head="browse">Browse</a>
           <a href="/watch/" data-head="watch">Watch</a>
           <a href="/creators/" data-head="creators">Creators</a>
+          <a href="/settings/">Settings</a>
         </nav>
       </header>
 
@@ -246,6 +247,7 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
           {/* The app (2026-12-13): a plain link on a phone, where Safari also shows its own
                banner. On a wide screen Apple's badge under the ideas takes its place. */}
           {APP.live && <a class="lucky app-link" href="/app/" data-app-link="home">iPhone app</a>}
+          <a class="lucky" href="/settings/">Settings</a>
         </p>
       </form>
 
@@ -277,6 +279,10 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
           })();
         </script>
       </div>
+
+      <!-- "Using your settings: vegan, no nuts" (2026-12-17), when /settings/ has any, and "Save to
+           settings" for a search's own diet or "no …"; right under the filters (Kyle). search.ts writes it. -->
+      <p class="mine-line" id="mine-line" hidden></p>
 
       {FILTERS.map(([id, label]) => (
         <div class="pop" id={`f-${id}`} popover role="dialog" aria-label={label}>
@@ -318,12 +324,6 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
 
       <!-- "Narrow it: Chinese (8), 30 minutes or less (5)." Words, not chips; only when they'd narrow something. -->
       <p class="narrow" id="narrow" hidden></p>
-
-      <!-- Whenever a diet or something left out is in the search (2026-12-16: say the filters may be wrong). -->
-      <p class="diet-note" id="diet-note" hidden>
-        <strong>Diet and “no …” filters are a best guess</strong> from each recipe’s ingredient list. Check the recipe, especially for allergies.{' '}
-        <a href="/about/#good">How they work</a> · <a href="/contact/">Found a wrong one? Tell us</a>
-      </p>
 
       <p class="note" id="note" hidden></p>
 
@@ -1137,6 +1137,7 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
   .status :global(button),
   .empty :global(button),
   .narrow :global(button),
+  .mine-line :global(button),
   .related :global(button),
   .kept :global(p button),
   .start :global(button) {
@@ -1163,6 +1164,7 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
   .start :global(button),
   .empty :global(button),
   .narrow :global(button),
+  .mine-line :global(button),
   .related :global(button),
   .status :global(button) {
     min-height: 0;
@@ -2394,22 +2396,16 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
     font-size: var(--step--1);
   }
 
-  /* Set off like the pick: a raised panel with a chili rule on the left, in ink, so it
-     reads as a warning and not as fine print (Kyle, 2026-12-16: "does not stand out enough"). */
-  .diet-note {
+  /* "Using your settings: vegan, no nuts. Turn off for this search · Edit settings" */
+  .mine-line {
     max-width: 44rem;
-    margin: 0 0 var(--space-4);
-    padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--line);
-    border-left: 4px solid var(--chili);
-    border-radius: 0.5rem;
-    background: var(--bg-raised);
+    margin: var(--space-3) 0 0;
     font-size: var(--step--1);
     line-height: 1.5;
     color: var(--ink);
   }
 
-  .diet-note a {
+  .mine-line :global(a) {
     color: var(--ink);
     text-decoration-color: var(--field-rule);
     text-underline-offset: 0.2em;

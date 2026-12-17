@@ -38,6 +38,7 @@ import { snapTime, timeWords, underBox, cleanQ, completions, coverLabel, dishNam
 import { KEEP, dropFrom, moveOldLists, keysFromHash, listHash, putFirst, readList, recentKey, rememberOpened, rememberSearch, searchLabel } from '../lib/kept.mjs';
 import { relatedDishes } from '../lib/related.mjs';
 import { rememberReport } from '../lib/report-context.mjs';
+import { PREF_OUT, hasPrefs, prefWord, prefsCookie, readPrefs, type Prefs } from '../lib/prefs.mjs';
 import { loadIndex, loadQuick, type Quick } from './index-load.ts';
 import { openVideo } from './player';
 
@@ -158,6 +159,8 @@ const state = {
   listKeys: [] as string[], // the recipe keys a shared link lists (#list= in the address), or a Discover shelf holds
   collection: '', // the Discover shelf a search is held to (&collection= in the address)
   exact: false, // search the words as typed, without fixing typos
+  anyDiet: false, // "Any diet" picked over the settings' diet, for this search (&diet=any)
+  mine: true, // the person's settings (/settings/) apply; false once turned off for this search (&mine=0)
   list: false, // a comma just made an ingredient tag, so what's typed next carries on the list
   shown: PAGE,
   picked: -1, // a recipe picked at random, by index into recipes
@@ -410,12 +413,12 @@ const covers = (chosen: number[], p: number) => core.covers(ready!, chosen, p);
 type Skip = 'site' | 'time' | 'cuisine' | 'course';
 
 function search(opts: { q?: string; with?: number[]; skip?: Skip; loose?: boolean; typing?: boolean } = {}): Hit[] {
-  return kept(core.search(ready!, state, opts), state);
+  return kept(core.search(ready!, withPrefs(state), opts), state);
 }
 
 function searchVideos(opts: { q?: string; skip?: Skip } = {}): VideoRow[] {
   // Saved recipes and shared lists hold recipes only.
-  return state.keep ? [] : (core.searchVideos(ready!, state, opts) as VideoRow[]);
+  return state.keep ? [] : (core.searchVideos(ready!, withPrefs(state), opts) as VideoRow[]);
 }
 
 /** The recipe keys a search is held to: the saved ones, or a shared link's list. Null when it isn't. */
@@ -431,9 +434,135 @@ function kept(hits: Hit[], s: { keep: string; listKeys: string[] }): Hit[] {
 
 /** How many recipes the search would find with something about it changed. */
 function countWith(over: Partial<typeof state>): number {
-  const s = { ...state, ...over };
+  const s = withPrefs({ ...state, ...over });
   return s.keep ? kept(core.search(ready!, s), s).length : core.search(ready!, s, { count: true });
 }
+
+// ---------------------------------------------------------------------------------------
+// Settings (/settings/, src/lib/prefs.mjs): a diet and things to always leave out, kept in a
+// session cookie. Every search uses them on top of its own filters, without making them the
+// search's tags, unless they're turned off for that search (state.mine, &mine=0 in the
+// address). A line over the results says which are in use. Read again whenever the page
+// comes back into view, since they're changed on another page.
+
+let prefs: Prefs = readPrefs(document.cookie);
+let prefsSeen = '';
+let prefsParts: { without: number[]; notWords: string[] } = { without: [], notWords: [] };
+
+/** The settings' leave-outs as the search takes them: groups by id, typed words read like "no cilantro". */
+function prefLeaveOuts() {
+  const key = JSON.stringify(prefs);
+  if (key === prefsSeen) return prefsParts;
+  const without: number[] = [];
+  const notWords: string[] = [];
+  for (const id of prefs.out) {
+    const x = ingById.get(id);
+    if (x != null) without.push(x);
+  }
+  for (const w of prefs.words) {
+    const u = core.understand(ready!, `no ${w}`);
+    without.push(...u.without);
+    notWords.push(...u.notWords);
+    // Not something "no …" reads as leaving out: left out by the recipe's name instead.
+    if (!u.without.length && !u.notWords.length) notWords.push(w);
+  }
+  prefsSeen = key;
+  return (prefsParts = { without: [...new Set(without)], notWords: [...new Set(notWords)] });
+}
+
+const prefsOn = (s: { mine: boolean } = state) => s.mine && !!ready && hasPrefs(prefs);
+/** Videos left out by the settings: not on the Videos tab when it's asked for, nor once they're turned off for the search. */
+const noVideos = () => prefs.videos === false && state.mine && state.show !== 'videos';
+
+/** A search with the settings added, when they apply: its own diet wins, and leave-outs add up. */
+function withPrefs<T extends { mine: boolean; anyDiet?: boolean; diet: '' | core.Diet; without: number[]; notWords: string[] }>(s: T): T {
+  if (!prefsOn(s)) return s;
+  const o = prefLeaveOuts();
+  return { ...s, diet: s.diet || (s.anyDiet ? '' : prefs.diet), without: [...new Set([...s.without, ...o.without])], notWords: [...new Set([...s.notWords, ...o.notWords])] };
+}
+
+/**
+ * What this search picked itself (a diet, things left out) that the settings don't have yet:
+ * what "Save to settings" would add (Kyle, 2026-12-17: a way to make the page's filters "permanent").
+ */
+function unsaved(): Prefs {
+  const diet = state.diet && state.diet !== prefs.diet ? state.diet : '';
+  const out: string[] = [];
+  const words: string[] = [];
+  for (const p of state.without) {
+    const id = data.ing[p][0];
+    if (PREF_OUT.some(([g]) => g === id)) !prefs.out.includes(id) && out.push(id);
+    else words.push(prefWord(ingName(p)));
+  }
+  words.push(...state.notWords.map(prefWord));
+  return { diet, out, words: [...new Set(words)].filter((w) => w && !prefs.words.includes(w)), videos: true };
+}
+
+const prefLabels = (p: Prefs) => [
+  ...(p.diet ? [p.diet] : []),
+  ...p.out.map((id) => `no ${PREF_OUT.find(([g]) => g === id)![1].toLowerCase()}`),
+  ...p.words.map((w) => `no ${w}`),
+  ...(p.videos === false ? ['no videos'] : []),
+];
+
+/**
+ * The line over the results: "Using your settings: vegan, no nuts, no cilantro", or that
+ * they're off for this search, and "Save to settings" for what this search picked itself.
+ */
+function renderMine() {
+  const el = $('mine-line');
+  const extra = isBlank() || !state.mine ? null : unsaved();
+  const offer = !!extra && hasPrefs(extra);
+  el.hidden = isBlank() || (!hasPrefs(prefs) && !offer);
+  if (el.hidden) return;
+  const using = prefLabels({ ...prefs, diet: state.diet || state.anyDiet ? '' : prefs.diet });
+  const saveIt = offer
+    ? `<strong>${hasPrefs(prefs) ? 'Also keep' : 'Keep'} ${esc(prefLabels(extra!).map((l) => (l === extra!.diet && prefs.diet ? `${l} (instead of ${prefs.diet})` : l)).join(', '))} for every search?</strong> <button type="button" data-mine="save">Save to settings</button>`
+    : '';
+  el.innerHTML = !hasPrefs(prefs)
+    ? saveIt
+    : state.mine
+      ? `<strong>Using your settings:</strong> ${esc(using.join(', ') || 'none in this search, which picked its own diet')}. <button type="button" data-mine="off">Turn off for this search</button> · <a href="/settings/">Edit settings</a>${saveIt ? `<br>${saveIt}` : ''}`
+      : `<strong>Your settings are off</strong> for this search. <button type="button" data-mine="on">Turn them back on</button> · <a href="/settings/">Edit settings</a>`;
+}
+
+$('mine-line').addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-mine]');
+  if (!b || !data) return;
+  const what = b.dataset.mine!;
+  if (what === 'save') {
+    // Into the settings, and out of the search's own tags: the settings line names them now.
+    const extra = unsaved();
+    prefs = readPrefs(
+      prefsCookie({ diet: extra.diet || prefs.diet, out: [...prefs.out, ...extra.out], words: [...prefs.words, ...extra.words], videos: prefs.videos }).split(';')[0],
+    );
+    document.cookie = prefsCookie(prefs, location.protocol === 'https:');
+    if (extra.diet && prefs.diet === state.diet) state.diet = '';
+    state.anyDiet = false;
+    state.without = state.without.filter((p) => !prefLeaveOuts().without.includes(p));
+    state.notWords = state.notWords.filter((w) => !prefLeaveOuts().notWords.includes(w));
+    spoken = 'Saved to your settings. Every search uses them until you close your browser.';
+    track('Changed Settings', { changed_from: 'search', diet: prefs.diet || 'any', leave_out_count: prefs.out.length + prefs.words.length });
+  } else {
+    state.mine = what === 'on';
+    spoken = state.mine ? 'Your settings are on again.' : 'Your settings are off for this search.';
+  }
+  state.shown = PAGE;
+  render();
+  writeUrl(true);
+  if (what !== 'save') track('Changed Filter', { filter_name: 'settings', filter_value: what, result_count: lastHits.length });
+  ($('mine-line').querySelector<HTMLElement>('[data-mine]') || qInput).focus();
+});
+
+// Back from /settings/, or this tab shown again after changing them in another: search again with what's set now.
+function prefsMaybeChanged() {
+  const now = readPrefs(document.cookie);
+  if (JSON.stringify(now) === JSON.stringify(prefs)) return;
+  prefs = now;
+  if (data) render();
+}
+addEventListener('pageshow', prefsMaybeChanged);
+document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && prefsMaybeChanged());
 
 // ---------------------------------------------------------------------------------------
 // What's kept on this device (src/lib/kept.mjs): recent searches, recipes opened lately and
@@ -523,7 +652,8 @@ function metaLine(r: Recipe, from = 'results'): string {
  * wrong. Kyle (2026-12-16) wanted it, but not beside Save on every result.
  */
 function reportProblem(): string {
-  return state.diet ? `Not ${state.diet}?` : state.without.length ? `Has ${ingName(state.without[0])}?` : '';
+  const s = withPrefs(state);
+  return s.diet ? `Not ${s.diet}?` : s.without.length ? `Has ${ingName(s.without[0])}?` : '';
 }
 
 /** "Save" under a recipe keeps it on this device; "Saved" takes it off again. */
@@ -650,7 +780,6 @@ function render() {
     moreBtn.hidden = true;
     // A note belongs to the search it was for; back home, it goes with the results.
     $('note').hidden = true;
-    $('diet-note').hidden = true;
     statusEl.innerHTML = '';
     lastHits = [];
     lastVideos = 0;
@@ -675,11 +804,11 @@ function render() {
   const grouped = state.with.length > 1 && !q.length;
   if (grouped && state.sort) hits = [...hits].sort((a, b) => b.used.length - a.used.length);
   lastHits = hits;
-  const videos = state.show === 'recipes' ? [] : searchVideos();
+  const videos = state.show === 'recipes' || noVideos() ? [] : searchVideos();
   lastVideos = videos.length;
   renderTabs(state.show === 'videos' ? search().length : hits.length, state.show === 'recipes' ? searchVideos().length : videos.length);
   // Only videos could match, and they're still on their way: say so instead of "nothing matches".
-  if (videosPending && !hits.length && state.show !== 'recipes') {
+  if (videosPending && !hits.length && state.show !== 'recipes' && !noVideos()) {
     resultsEl.innerHTML = '';
     moreBtn.hidden = true;
     statusEl.textContent = 'Loading videos…';
@@ -759,8 +888,9 @@ function render() {
   if (notice) statusEl.insertAdjacentHTML('afterbegin', `${esc(notice)} `);
   spoken = notice = '';
   renderNote();
-  // A diet or something left out is a best guess from ingredient lists: say so beside it.
-  $('diet-note').hidden = !(state.diet || state.without.length || state.notWords.length);
+  // (The "best guess" line that stood here from 2026-12-16 went on 2026-12-17: Kyle, "Report a
+  // problem covers it". Settings and About still say it.)
+  renderMine();
   renderNarrow(hits, loose);
   // Below the results, and slow to work out the first time (it learns the index's dishes):
   // drawn once the results are on screen, so a search link shows its recipes sooner.
@@ -787,7 +917,7 @@ type Tag = { key: string; label: string; kind: string };
  * Every tag in the box, in the order it was added. Backspace in an empty box takes the
  * last one off, whatever kind it is ("new this week" and "no pork" included).
  */
-type Asked = Pick<typeof state, 'q' | 'with' | 'sites' | 'time' | 'cuisine' | 'course' | 'fresh' | 'sidesFor' | 'show' | 'without' | 'notWords' | 'diet' | 'sort' | 'keep' | 'listKeys' | 'collection' | 'exact'>;
+type Asked = Pick<typeof state, 'q' | 'with' | 'sites' | 'time' | 'cuisine' | 'course' | 'fresh' | 'sidesFor' | 'show' | 'without' | 'notWords' | 'diet' | 'sort' | 'keep' | 'listKeys' | 'collection' | 'exact' | 'mine' | 'anyDiet'>;
 
 /** The tags a search has, in the page's usual order. */
 function tagsOf(s: Asked): Tag[] {
@@ -918,6 +1048,7 @@ function renderEmpty() {
       n: countFor({ without: [], notWords: [], diet: '' }),
       apply: () => ([state.without, state.notWords, state.diet] = [[], [], '']),
     });
+  if (prefsOn()) fixes.push({ label: 'your settings off', n: countFor({ mine: false }), apply: () => (state.mine = false) });
   if (state.sites.size) fixes.push({ label: 'any creator', n: search({ skip: 'site' }).length, apply: () => state.sites.clear() });
   if (state.time) fixes.push({ label: 'any time', n: search({ skip: 'time' }).length, apply: () => (state.time = 0) });
   if (state.cuisine) fixes.push({ label: 'any cuisine', n: search({ skip: 'cuisine' }).length, apply: () => (state.cuisine = '') });
@@ -988,7 +1119,7 @@ let emptyFixes: (() => void)[] = [];
 
 function renderTabs(recipes: number, videos: number) {
   // The saved view and shared lists never had videos.
-  $('kind-tabs').hidden = !!state.keep;
+  $('kind-tabs').hidden = !!state.keep || noVideos();
   for (const b of document.querySelectorAll<HTMLButtonElement>('[data-kind-tab]'))
     b.setAttribute('aria-pressed', String((b.dataset.kindTab === 'videos') === (state.show === 'videos')));
   $('tab-recipes-n').textContent = recipes.toLocaleString();
@@ -1237,7 +1368,7 @@ function renderNarrow(hits: Hit[], loose: boolean) {
       : narrowFacets(hits.map((h) => h.r), {
           set: state,
           // From the results themselves: the same search with a vegetarian diet keeps exactly these.
-          vegetarian: state.diet || hits.length < 6 ? 0 : vegetarianIn(hits),
+          vegetarian: withPrefs(state).diet || hits.length < 6 ? 0 : vegetarianIn(hits),
         });
   el.hidden = !facets.length;
   if (!facets.length) return;
@@ -1420,7 +1551,11 @@ function filterChanged(el: HTMLInputElement) {
   if (el.name === 'time') state.time = Number(el.value);
   if (el.name === 'cuisine') state.cuisine = el.value;
   if (el.name === 'course') state.course = el.value;
-  if (el.name === 'diet') state.diet = el.value as typeof state.diet;
+  if (el.name === 'diet') {
+    state.diet = el.value as typeof state.diet;
+    // "Any diet" over a diet from the settings: none, for this search.
+    state.anyDiet = !el.value && prefsOn() && !!prefs.diet;
+  }
   if (el.name === 'order') state.sort = el.value as typeof state.sort;
   filtersMoved(el.name, el.name === 'site' ? (el.checked ? el.value : '') : el.value);
 }
@@ -1531,6 +1666,7 @@ $('sheet-show').addEventListener('click', () => sheet.close());
 $('sheet-clear').addEventListener('click', () => {
   state.sites.clear();
   [state.time, state.cuisine, state.course, state.show, state.diet, state.sort] = [0, '', '', '', '', ''];
+  state.anyDiet = false;
   filtersMoved('all', '');
   renderSheet();
   // The button just went quiet (nothing left to clear), so focus moves on.
@@ -1561,7 +1697,7 @@ function updateCounts(id: string) {
   if (id === 'f-order') return; // an order changes no counts
   if (id === 'f-diet') {
     for (const label of pop.querySelectorAll('label'))
-      label.querySelector('.count')!.textContent = countWith({ diet: label.querySelector('input')!.value as typeof state.diet }).toLocaleString();
+      label.querySelector('.count')!.textContent = countWith({ diet: label.querySelector('input')!.value as typeof state.diet, anyDiet: !label.querySelector('input')!.value }).toLocaleString();
     return;
   }
   const kind = id.slice(2) as Skip;
@@ -1604,7 +1740,7 @@ function renderFilterButtons() {
   set('f-time', state.time ? `${fmtTime(state.time)} or less` : '');
   set('f-cuisine', state.cuisine);
   set('f-course', (data.courses || []).find(([id]) => id === state.course)?.[1].toLowerCase() || '');
-  set('f-diet', state.diet);
+  set('f-diet', withPrefs(state).diet);
   set('f-order', state.sort ? ORDERS.find(([v]) => v === state.sort)![1] : '');
   $('f-order-value').textContent = state.sort ? $('f-order-value').textContent : 'best match';
   // By the options' own ids, not through the menus: on a narrow screen they sit in the sheet.
@@ -1613,7 +1749,7 @@ function renderFilterButtons() {
     if (el.name === 'time') el.checked = Number(el.value) === state.time;
     if (el.name === 'cuisine') el.checked = el.value === state.cuisine;
     if (el.name === 'course') el.checked = el.value === state.course;
-    if (el.name === 'diet') el.checked = el.value === state.diet;
+    if (el.name === 'diet') el.checked = el.value === withPrefs(state).diet;
     if (el.name === 'order') el.checked = el.value === state.sort;
   }
   $('clear-all').hidden = isBlank();
@@ -1845,7 +1981,7 @@ function plainOptions(text: string): Option[] {
     hits = search({ q: text, typing: true });
     total = hits.length;
   } else {
-    const few = core.search(ready!, state, { q: text, typing: true, first: 4 });
+    const few = core.search(ready!, withPrefs(state), { q: text, typing: true, first: 4 });
     hits = few;
     total = few.total;
   }
@@ -2282,6 +2418,8 @@ function takeIn(u: Understood) {
   if (u.course) state.course = u.course;
   if (u.show) state.show = u.show;
   state.exact = false;
+  state.mine = true;
+  state.anyDiet = false;
   state.list = false;
   state.q = cleanQ(u.q);
 }
@@ -2383,6 +2521,8 @@ function queryOf(s: Asked): URLSearchParams {
   if (s.keep === 'saved') p.set('saved', '1');
   if (s.keep === 'collection') p.set('collection', s.collection);
   if (s.exact) p.set('exact', '1');
+  if (!s.mine) p.set('mine', '0');
+  if (s.anyDiet && !s.diet) p.set('diet', 'any');
   if (s.sidesFor) p.set('sidesFor', s.sidesFor);
   return p;
 }
@@ -2417,6 +2557,8 @@ function parse(p: URLSearchParams, hash = ''): Asked {
     listKeys: shelf ? shelf.keys.filter((k) => keyIndex.has(k)) : listKeys,
     collection: shelf ? p.get('collection')! : '',
     exact: p.get('exact') === '1',
+    mine: p.get('mine') !== '0',
+    anyDiet: diet === 'any',
     cuisine: data.cuisines.some(([name]) => name === c) ? c : '',
     course,
     fresh: p.get('new') === '1' && !!data.fresh?.length,

@@ -58,6 +58,12 @@ const updated = 'December 13, 2026';
         this site’s data in your browser removes everything. “Copy this list as a link” puts your saved recipes after the # in a
         link, a part of an address that browsers never send to a server; whoever you give the link to can see that list.
       </p>
+      <p id="settings">
+        Your <a href="/settings/">search settings</a> (a diet and things to always leave out) are kept in one cookie,
+        <code>recipe-aha-settings</code>, that ends when you close your browser. Your browser sends it along when it asks this site for
+        a page, as browsers do with every cookie, but the site doesn’t read or keep it; only the page in your browser uses it. Clearing
+        them on the Settings page removes it.
+      </p>
       <p>
         Recipe photos load from each creator’s own site when they come on screen, without telling that site which page you came from. Like
         any website, those sites see your IP address when they send a photo, and they have their own privacy rules. Opening a recipe takes
@@ -94,7 +100,7 @@ const updated = 'December 13, 2026';
         without the search in it: “recipeaha.com/”, not what comes after the question mark. A click is recorded as which button or link
         it was, without the words on it or on the things around it, so a tag you made (“no cilantro”) and your recent searches aren’t
         copied either. It stores no IP address and sets
-        no cookies; a random ID in your browser’s storage tells a return visit from a new one, and basic details like browser type and
+        no cookies (the one above is only for your settings); a random ID in your browser’s storage tells a return visit from a new one, and basic details like browser type and
         screen size come along.
       </p>
       <p>

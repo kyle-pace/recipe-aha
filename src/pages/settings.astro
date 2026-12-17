@@ -1,0 +1,398 @@
+---
+// Settings, at /settings/ (Kyle, 2026-12-17: "simple settings... have it persist as long as the
+// cookie session is active", then, after a cog and a popup on the search page, its own page
+// like DuckDuckGo's and Google's, linked from the header). A diet and things to always leave
+// out, used by every search (src/scripts/search.ts) until the browser closes: a session
+// cookie, src/lib/prefs.mjs. Each change is kept the moment it's made; there's no Save.
+// Display (light or dark, text size and the rest) is kp-design's own panel, opened from here.
+import LabLayout from 'kp-design/layouts/LabLayout.astro';
+import { SITE } from '../lib/site';
+import SiteHead from '../components/SiteHead.astro';
+import { PREF_OUT, WORDS_MAX } from '../lib/prefs.mjs';
+import '../styles/theme.css';
+import '../styles/prose.css';
+
+const DIET_CHOICES = [
+  ['', 'Any', 'Everything'],
+  ['pescatarian', 'Pescatarian', 'No meat; fish and seafood are fine'],
+  ['vegetarian', 'Vegetarian', 'No meat, fish or seafood'],
+  ['vegan', 'Vegan', 'No animal products'],
+];
+---
+
+<LabLayout
+  favicon="/favicon-v5.svg"
+  site={SITE}
+  bar={false}
+  lab={{ name: 'the search', href: '/' }}
+  about="/about/"
+  title="Recipe Aha settings"
+  description="Choose a diet and things to always leave out of Recipe Aha searches."
+  image="/og.png"
+  imageAlt="Recipe Aha: a search box holding ginger and tofu. Recipes from The Woks of Life, Hot Thai Kitchen and more independent cooks."
+  themeColor={{ light: '#fbf5ec', dark: '#1d1714' }}
+>
+  <SiteHead current="settings" />
+  <article class="prose settings" data-page="settings">
+    <h1>Settings</h1>
+    <p class="lead">
+      Every search uses these until you close your browser. You can turn them off for one search from the line above its results.
+    </p>
+
+    <form id="prefs-form" onsubmit="return false">
+      <section aria-labelledby="diet-title">
+        <h2 id="diet-title">Diet</h2>
+        <fieldset class="choices" aria-labelledby="diet-title">
+          {
+            DIET_CHOICES.map(([value, label, hint]) => (
+              <label>
+                <input type="radio" name="diet" value={value} checked={!value} />
+                <span>
+                  <span class="name">{label}</span>
+                  <span class="hint">{hint}</span>
+                </span>
+              </label>
+            ))
+          }
+        </fieldset>
+      </section>
+
+      <section aria-labelledby="out-title">
+        <h2 id="out-title">Always leave out</h2>
+        <fieldset class="choices" aria-labelledby="out-title">
+          {
+            PREF_OUT.map(([id, label]) => (
+              <label>
+                <input type="checkbox" name="out" value={id} />
+                <span class="name">{label}</span>
+              </label>
+            ))
+          }
+        </fieldset>
+
+        <label class="add-label" for="word">Anything else</label>
+        <p class="hint" id="word-hint">An ingredient or a word, like cilantro or olives. Up to {WORDS_MAX}.</p>
+        <div class="add">
+          <input id="word" type="text" autocomplete="off" enterkeyhint="done" maxlength="40" aria-describedby="word-hint" />
+          <button type="button" id="word-add">Add</button>
+        </div>
+        <ul class="words" id="words" aria-label="Also left out"></ul>
+
+        <p class="caveat">
+          These are a best guess from each recipe’s ingredient list, so check the recipe, especially for allergies. <a href="/about/#good"
+            >How they work</a
+          >
+        </p>
+      </section>
+
+      <section aria-labelledby="results-title">
+        <h2 id="results-title">Results</h2>
+        <fieldset class="choices" aria-labelledby="results-title">
+          <label>
+            <input type="checkbox" name="videos" checked />
+            <span>
+              <span class="name">Include videos</span>
+              <span class="hint">Recipe videos from YouTube among the recipes, and the Videos tab</span>
+            </span>
+          </label>
+        </fieldset>
+      </section>
+    </form>
+
+    <p class="saved" id="saved" role="status" aria-live="polite"></p>
+
+    <section aria-labelledby="display-title">
+      <h2 id="display-title">Display</h2>
+      <p>Light or dark, text size, contrast, font and motion. These stay in this browser until you reset them.</p>
+      <p><button type="button" class="plain" popovertarget="site-display-settings">Open display settings</button></p>
+    </section>
+
+    <section aria-labelledby="clear-title">
+      <h2 id="clear-title">Start fresh</h2>
+      <p>
+        <button type="button" class="plain" id="prefs-clear">Clear these settings</button>
+      </p>
+      <p class="small">They’re kept in one cookie that ends when you close your browser. <a href="/privacy/#settings">Privacy</a></p>
+    </section>
+  </article>
+
+  <script>
+    import { hasPrefs, prefWord, prefsCookie, readPrefs, WORDS_MAX, type Prefs } from '../lib/prefs.mjs';
+    import { track } from 'kp-design/analytics';
+
+    const form = document.getElementById('prefs-form') as HTMLFormElement;
+    const wordInput = document.getElementById('word') as HTMLInputElement;
+    const wordsEl = document.getElementById('words')!;
+    const saved = document.getElementById('saved')!;
+    const clear = document.getElementById('prefs-clear') as HTMLButtonElement;
+    let prefs: Prefs = readPrefs(document.cookie);
+
+    const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+    function show() {
+      for (const el of form.querySelectorAll<HTMLInputElement>('input[name=diet], input[name=out]'))
+        el.checked = el.name === 'diet' ? el.value === prefs.diet : prefs.out.includes(el.value);
+      (form.querySelector('input[name=videos]') as HTMLInputElement).checked = prefs.videos;
+      wordsEl.innerHTML = prefs.words
+        .map((w) => `<li><span>${esc(w)}</span><button type="button" data-word="${esc(w)}" aria-label="Stop leaving out ${esc(w)}">×</button></li>`)
+        .join('');
+      wordsEl.hidden = !prefs.words.length;
+      clear.disabled = !hasPrefs(prefs);
+      (document.getElementById('word-add') as HTMLButtonElement).disabled = prefs.words.length >= WORDS_MAX;
+    }
+
+    function save(next: Prefs, said: string) {
+      prefs = readPrefs(prefsCookie(next, location.protocol === 'https:').split(';')[0]);
+      document.cookie = prefsCookie(prefs, location.protocol === 'https:');
+      show();
+      saved.textContent = said;
+      track('Changed Settings', { changed_from: 'settings', diet: prefs.diet || 'any', leave_out_count: prefs.out.length + prefs.words.length, include_videos: prefs.videos });
+    }
+
+    form.addEventListener('change', (e) => {
+      const el = e.target as HTMLInputElement;
+      if (el.name === 'diet') save({ ...prefs, diet: el.value as Prefs['diet'] }, `Saved: ${el.value || 'any diet'}.`);
+      if (el.name === 'out') {
+        const name = el.closest('label')!.textContent!.trim().toLowerCase();
+        const out = el.checked ? [...prefs.out, el.value] : prefs.out.filter((id) => id !== el.value);
+        save({ ...prefs, out }, el.checked ? `Saved: leaving out ${name}.` : `Saved: not leaving out ${name}.`);
+      }
+      if (el.name === 'videos') save({ ...prefs, videos: el.checked }, el.checked ? 'Saved: results include videos.' : 'Saved: results leave videos out.');
+    });
+
+    function addWord() {
+      const w = prefWord(wordInput.value);
+      if (!w) return void (saved.textContent = 'Type an ingredient or a word to leave out.');
+      wordInput.value = '';
+      if (prefs.words.includes(w)) return void (saved.textContent = `Already leaving out ${w}.`);
+      save({ ...prefs, words: [...prefs.words, w] }, `Saved: leaving out ${w}.`);
+    }
+    document.getElementById('word-add')!.addEventListener('click', addWord);
+    wordInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addWord();
+      }
+    });
+
+    wordsEl.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-word]');
+      if (!b) return;
+      const w = b.dataset.word!;
+      save({ ...prefs, words: prefs.words.filter((x) => x !== w) }, `Saved: not leaving out ${w}.`);
+      wordInput.focus();
+    });
+
+    clear.addEventListener('click', () => {
+      save({ diet: '', out: [], words: [], videos: true }, 'Cleared. Searches use no diet or leave-outs, and include videos.');
+      (form.querySelector('input[name=diet]') as HTMLInputElement).focus();
+    });
+
+    // Changed in another tab meanwhile, or Back to this page.
+    addEventListener('pageshow', () => ((prefs = readPrefs(document.cookie)), show()));
+    show();
+  </script>
+</LabLayout>
+
+<style>
+  .lead {
+    margin-top: var(--space-3);
+    color: var(--ink-muted);
+  }
+
+  .settings h2 {
+    margin-top: var(--space-8);
+  }
+
+  .choices {
+    display: grid;
+    gap: var(--space-1);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .choices label {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-3);
+    align-items: center;
+    min-height: 2.75rem;
+    padding: var(--space-1) var(--space-2);
+    border-radius: 0.4rem;
+    cursor: pointer;
+  }
+
+  .choices label:hover,
+  .choices label:has(input:focus-visible) {
+    background: var(--scallion-fill);
+  }
+
+  .choices label:has(input:focus-visible) {
+    box-shadow: inset 4px 0 0 var(--accent-ink);
+  }
+
+  .choices .name {
+    display: block;
+    font-weight: 700;
+  }
+
+  .hint {
+    display: block;
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+  }
+
+  /* Drawn ourselves, as on the search page: Safari paints a native radio as a black disc in dark mode. */
+  .choices input {
+    flex: none;
+    appearance: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    border: 2px solid var(--ink-muted);
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .choices input[type='checkbox'] {
+    border-radius: 0.3rem;
+  }
+
+  .choices input[type='radio']:checked {
+    border-color: var(--accent-ink);
+    background: radial-gradient(circle, var(--accent-ink) 0 38%, transparent 42%);
+  }
+
+  .choices input[type='checkbox']:checked {
+    border-color: var(--accent-ink);
+    background: var(--accent-ink)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fffdf9' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.5 3 3 6-7'/%3E%3C/svg%3E")
+      center / 85% no-repeat;
+  }
+
+  .choices input:focus-visible {
+    outline: 3px solid var(--accent-ink);
+    outline-offset: 2px;
+  }
+
+  .add-label {
+    display: block;
+    margin-top: var(--space-6);
+    font-weight: 700;
+  }
+
+  .add {
+    display: flex;
+    gap: var(--space-2);
+    max-width: 26rem;
+    margin-top: var(--space-2);
+  }
+
+  .add input {
+    flex: 1;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--field-rule);
+    border-radius: 0.5rem;
+    background: var(--bg-raised);
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .add input:focus-visible {
+    outline: 3px solid var(--accent-ink);
+    outline-offset: 1px;
+  }
+
+  .add button {
+    min-height: 2.75rem;
+    padding: 0 var(--space-4);
+    border: 0;
+    border-radius: 0.5rem;
+    background: var(--ink);
+    color: var(--bg);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .add button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .words :global(li) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding-left: var(--space-3);
+    border: 1px solid var(--field-rule);
+    border-radius: 0.4rem;
+    font-weight: 700;
+  }
+
+  .words :global(li)::before {
+    content: 'no ';
+    white-space: pre;
+    font-weight: 400;
+  }
+
+  .words :global(button) {
+    min-width: 2.75rem;
+    min-height: 2.5rem;
+    border: 0;
+    background: none;
+    color: var(--chili);
+    font: inherit;
+    font-size: 1.25em;
+    cursor: pointer;
+  }
+
+  .caveat,
+  .small {
+    margin-top: var(--space-6);
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+  }
+
+  .caveat a,
+  .small a {
+    color: var(--ink);
+  }
+
+  .saved {
+    min-height: 1.6em;
+    margin-top: var(--space-4);
+    font-weight: 700;
+  }
+
+  .plain {
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid var(--field-rule);
+    border-radius: 0.5rem;
+    background: var(--bg-raised);
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .plain:disabled {
+    color: var(--ink-muted);
+    cursor: default;
+  }
+</style>

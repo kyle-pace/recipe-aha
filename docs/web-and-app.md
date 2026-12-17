@@ -81,6 +81,16 @@ it rather than adding a contradicting one below it.
 - **App:** has no "Narrow it" line; its quick changes are chosen differently.
 - **How they relate:** *web only*.
 
+### 2026-12-17: Settings for a diet and things to always leave out
+
+- **Decision (Kyle in #aha, 2026-12-17):** "simple settings... so someone can choose something and have it persist as long as the cookie session is active. lets do web first". A cog and a popup on the search page came first; Kyle wanted something more like other sites, and picked a Settings page like DuckDuckGo's and Google's with a Yummly-style "Using your preferences" line on results. Then: "a way for setting the settings as 'permanent' when filtering on the page as well".
+- **Web:** `/settings/` (`src/pages/settings.astro`), "Settings" in the header and under the home search box. Diet; Always leave out (dairy, eggs, nuts, shellfish, pork, plus up to 12 typed words like "cilantro"); Display opens kp-design's display panel (light or dark and the rest, already there). Kept the moment they change, in a session cookie, `recipe-aha-settings` (`src/lib/prefs.mjs`), so they last across tabs until the browser closes; the server never reads it. Every search uses them on top of its own filters, not as its tags. A line over the results says "Using your settings: vegan, no nuts. Turn off for this search · Edit settings" (`&mine=0` in the address when off). "Any diet" in the Diet menu sets no diet for that search (`&diet=any`). When a search picked a diet or a "no …" the settings don't have, the same line offers "Save to settings", which moves them from the search's tags into the settings.
+- **Videos:** "Include videos" under Results on the settings page (Kyle, 2026-12-17: "a toggle to include videos or not"). Off leaves the video row and the Videos tab out of results; a link to `show=videos` still shows videos.
+- **The best-guess line** over the results (2026-12-16) became one short line the same day (Kyle: "a bit more minimal"), then was taken out ("just leave the line out for now, I think report a problem covers it"). The settings page and About still say diet filters are a best guess; "Report a problem" and each recipe's "Not vegetarian? Tell us" stay.
+- **Events:** "Changed Settings" (`changed_from`: settings, search; `diet`; `leave_out_count`; `include_videos` from the settings page), and "Changed Filter" with `filter_name: settings` (`filter_value`: off, on).
+- **App:** later, after Kyle has tried the web.
+- **How they relate:** *later*.
+
 ### 2026-12-16: A pescatarian diet, and a line that says diet filters are a best guess
 
 - **Decision (asked for in #aha, 2026-12-16):** add pescatarian (no meat, fish and seafood welcome) next to vegetarian and vegan, and say on the search page itself, not only on About, that diet and "no ..." filters can be wrong.
@@ -468,8 +478,9 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Filter: course | Yes | Yes | App added in 0.6.0 |
 | Vegetarian | Yes | Yes | |
 | Pescatarian | Yes (2026-12-16) | Not yet | See the decision log, 2026-12-16 |
-| "Diet filters are a best guess" line beside the results | Yes (2026-12-16) | Not yet | Same words on both sides |
+| "Diet filters are a best guess" line beside the results | No (2026-12-16 to 17, taken out) | Not yet | Kyle: "Report a problem" covers it |
 | Vegan, "no dairy" and other groups | Yes | Yes | App: Diet and Leave out in the Edit sheet |
+| Settings: a diet and things to always leave out | Yes (2026-12-17, `/settings/`, session cookie) | Not yet | See the decision log, 2026-12-17 |
 | Leave out an ingredient | Yes | Yes | |
 | Videos from creators' channels | Yes | Yes | Web (2026-12-06): Recipes and Videos tabs, and a row of recipe videos after the fourth recipe. App: six under the recipes with "Show all N videos", played in an in-app browser; tabs and the row later |
 | Ways to back each creator | Yes (creator pages) | Yes (Creators tab) | Same `support` data |
