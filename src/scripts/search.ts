@@ -471,6 +471,8 @@ function prefLeaveOuts() {
 }
 
 const prefsOn = (s: { mine: boolean } = state) => s.mine && !!ready && hasPrefs(prefs);
+/** Videos left out by the settings: not on the Videos tab when it's asked for, nor once they're turned off for the search. */
+const noVideos = () => prefs.videos === false && state.mine && state.show !== 'videos';
 
 /** A search with the settings added, when they apply: its own diet wins, and leave-outs add up. */
 function withPrefs<T extends { mine: boolean; anyDiet?: boolean; diet: '' | core.Diet; without: number[]; notWords: string[] }>(s: T): T {
@@ -493,13 +495,14 @@ function unsaved(): Prefs {
     else words.push(prefWord(ingName(p)));
   }
   words.push(...state.notWords.map(prefWord));
-  return { diet, out, words: [...new Set(words)].filter((w) => w && !prefs.words.includes(w)) };
+  return { diet, out, words: [...new Set(words)].filter((w) => w && !prefs.words.includes(w)), videos: true };
 }
 
 const prefLabels = (p: Prefs) => [
   ...(p.diet ? [p.diet] : []),
   ...p.out.map((id) => `no ${PREF_OUT.find(([g]) => g === id)![1].toLowerCase()}`),
   ...p.words.map((w) => `no ${w}`),
+  ...(p.videos === false ? ['no videos'] : []),
 ];
 
 /**
@@ -531,7 +534,7 @@ $('mine-line').addEventListener('click', (e) => {
     // Into the settings, and out of the search's own tags: the settings line names them now.
     const extra = unsaved();
     prefs = readPrefs(
-      prefsCookie({ diet: extra.diet || prefs.diet, out: [...prefs.out, ...extra.out], words: [...prefs.words, ...extra.words] }).split(';')[0],
+      prefsCookie({ diet: extra.diet || prefs.diet, out: [...prefs.out, ...extra.out], words: [...prefs.words, ...extra.words], videos: prefs.videos }).split(';')[0],
     );
     document.cookie = prefsCookie(prefs, location.protocol === 'https:');
     if (extra.diet && prefs.diet === state.diet) state.diet = '';
@@ -802,11 +805,11 @@ function render() {
   const grouped = state.with.length > 1 && !q.length;
   if (grouped && state.sort) hits = [...hits].sort((a, b) => b.used.length - a.used.length);
   lastHits = hits;
-  const videos = state.show === 'recipes' ? [] : searchVideos();
+  const videos = state.show === 'recipes' || noVideos() ? [] : searchVideos();
   lastVideos = videos.length;
   renderTabs(state.show === 'videos' ? search().length : hits.length, state.show === 'recipes' ? searchVideos().length : videos.length);
   // Only videos could match, and they're still on their way: say so instead of "nothing matches".
-  if (videosPending && !hits.length && state.show !== 'recipes') {
+  if (videosPending && !hits.length && state.show !== 'recipes' && !noVideos()) {
     resultsEl.innerHTML = '';
     moreBtn.hidden = true;
     statusEl.textContent = 'Loading videos…';
@@ -1118,7 +1121,7 @@ let emptyFixes: (() => void)[] = [];
 
 function renderTabs(recipes: number, videos: number) {
   // The saved view and shared lists never had videos.
-  $('kind-tabs').hidden = !!state.keep;
+  $('kind-tabs').hidden = !!state.keep || noVideos();
   for (const b of document.querySelectorAll<HTMLButtonElement>('[data-kind-tab]'))
     b.setAttribute('aria-pressed', String((b.dataset.kindTab === 'videos') === (state.show === 'videos')));
   $('tab-recipes-n').textContent = recipes.toLocaleString();

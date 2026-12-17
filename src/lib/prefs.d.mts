@@ -6,6 +6,8 @@ export interface Prefs {
   out: string[];
   /** Other things to leave out, as typed and tidied ("cilantro"). */
   words: string[];
+  /** False when results leave videos out. */
+  videos: boolean;
 }
 export const PREFS_COOKIE: string;
 export const PREF_OUT: [id: string, name: string][];

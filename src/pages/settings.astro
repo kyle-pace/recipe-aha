@@ -84,6 +84,19 @@ const DIET_CHOICES = [
           >
         </p>
       </section>
+
+      <section aria-labelledby="results-title">
+        <h2 id="results-title">Results</h2>
+        <fieldset class="choices" aria-labelledby="results-title">
+          <label>
+            <input type="checkbox" name="videos" checked />
+            <span>
+              <span class="name">Include videos</span>
+              <span class="hint">Recipe videos from YouTube among the recipes, and the Videos tab</span>
+            </span>
+          </label>
+        </fieldset>
+      </section>
     </form>
 
     <p class="saved" id="saved" role="status" aria-live="polite"></p>
@@ -97,7 +110,7 @@ const DIET_CHOICES = [
     <section aria-labelledby="clear-title">
       <h2 id="clear-title">Start fresh</h2>
       <p>
-        <button type="button" class="plain" id="prefs-clear">Clear diet and leave-out settings</button>
+        <button type="button" class="plain" id="prefs-clear">Clear these settings</button>
       </p>
       <p class="small">They’re kept in one cookie that ends when you close your browser. <a href="/privacy/#settings">Privacy</a></p>
     </section>
@@ -119,6 +132,7 @@ const DIET_CHOICES = [
     function show() {
       for (const el of form.querySelectorAll<HTMLInputElement>('input[name=diet], input[name=out]'))
         el.checked = el.name === 'diet' ? el.value === prefs.diet : prefs.out.includes(el.value);
+      (form.querySelector('input[name=videos]') as HTMLInputElement).checked = prefs.videos;
       wordsEl.innerHTML = prefs.words
         .map((w) => `<li><span>${esc(w)}</span><button type="button" data-word="${esc(w)}" aria-label="Stop leaving out ${esc(w)}">×</button></li>`)
         .join('');
@@ -132,7 +146,7 @@ const DIET_CHOICES = [
       document.cookie = prefsCookie(prefs, location.protocol === 'https:');
       show();
       saved.textContent = said;
-      track('Changed Settings', { changed_from: 'settings', diet: prefs.diet || 'any', leave_out_count: prefs.out.length + prefs.words.length });
+      track('Changed Settings', { changed_from: 'settings', diet: prefs.diet || 'any', leave_out_count: prefs.out.length + prefs.words.length, include_videos: prefs.videos });
     }
 
     form.addEventListener('change', (e) => {
@@ -143,6 +157,7 @@ const DIET_CHOICES = [
         const out = el.checked ? [...prefs.out, el.value] : prefs.out.filter((id) => id !== el.value);
         save({ ...prefs, out }, el.checked ? `Saved: leaving out ${name}.` : `Saved: not leaving out ${name}.`);
       }
+      if (el.name === 'videos') save({ ...prefs, videos: el.checked }, el.checked ? 'Saved: results include videos.' : 'Saved: results leave videos out.');
     });
 
     function addWord() {
@@ -169,7 +184,7 @@ const DIET_CHOICES = [
     });
 
     clear.addEventListener('click', () => {
-      save({ diet: '', out: [], words: [] }, 'Cleared. Searches use no diet or leave-outs.');
+      save({ diet: '', out: [], words: [], videos: true }, 'Cleared. Searches use no diet or leave-outs, and include videos.');
       (form.querySelector('input[name=diet]') as HTMLInputElement).focus();
     });
 

@@ -1,6 +1,6 @@
 // The search's settings, set on /settings/ (Kyle, 2026-12-17: "simple settings... have it
 // persist as long as the cookie session is active"): a diet, groups to always leave out and
-// any other words to leave out ("cilantro"). Every search uses them unless they're turned
+// any other words to leave out ("cilantro"), and whether results include videos. Every search uses them unless they're turned
 // off for that search. They're kept in a session cookie, so they last across tabs until the
 // browser closes. The site never reads the cookie on its server; only the page does.
 
@@ -35,7 +35,7 @@ export function prefWord(text = '') {
 const wordsOf = (list) => [...new Set(list.map(prefWord).filter(Boolean))].slice(0, WORDS_MAX);
 
 /**
- * The settings in a document.cookie string: { diet: '' | 'pescatarian' | 'vegetarian' | 'vegan', out: group ids, words: other things to leave out }.
+ * The settings in a document.cookie string: { diet: '' | 'pescatarian' | 'vegetarian' | 'vegan', out: group ids, words: other things to leave out, videos: false when results leave videos out }.
  * Anything unknown is dropped.
  */
 export function readPrefs(cookie = '') {
@@ -54,21 +54,23 @@ export function readPrefs(cookie = '') {
     diet: isDiet(diet) ? diet : '',
     out: [...new Set((p.get('out') || '').split(',').filter((id) => OUT_IDS.has(id)))],
     words: wordsOf((p.get('not') || '').split(',')),
+    videos: p.get('videos') !== '0',
   };
 }
 
 /** The cookie that keeps these settings, or clears it when there are none. No Max-Age: it ends with the browser session. */
-export function prefsCookie({ diet = '', out = [], words = [] }, secure = true) {
+export function prefsCookie({ diet = '', out = [], words = [], videos = true }, secure = true) {
   const p = new URLSearchParams();
   if (isDiet(diet)) p.set('diet', diet);
   const kept = out.filter((id) => OUT_IDS.has(id));
   if (kept.length) p.set('out', kept.join(','));
   const ws = wordsOf(words);
   if (ws.length) p.set('not', ws.join(','));
+  if (videos === false) p.set('videos', '0');
   const value = p.toString();
   const attrs = `; Path=/; SameSite=Lax${secure ? '; Secure' : ''}`;
   return value ? `${PREFS_COOKIE}=${encodeURIComponent(value)}${attrs}` : `${PREFS_COOKIE}=${attrs}; Max-Age=0`;
 }
 
 /** Whether any setting is on. */
-export const hasPrefs = (p) => !!(p.diet || p.out.length || p.words.length);
+export const hasPrefs = (p) => !!(p.diet || p.out.length || p.words.length || p.videos === false);
