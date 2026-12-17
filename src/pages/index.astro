@@ -280,6 +280,10 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
         </script>
       </div>
 
+      <!-- "Using your settings: vegan, no nuts" (2026-12-17), when /settings/ has any, and "Save to
+           settings" for a search's own diet or "no …"; right under the filters (Kyle). search.ts writes it. -->
+      <p class="mine-line" id="mine-line" hidden></p>
+
       {FILTERS.map(([id, label]) => (
         <div class="pop" id={`f-${id}`} popover role="dialog" aria-label={label}>
           <fieldset><legend>{label}</legend><div class="options" id={`f-${id}-options`}></div></fieldset>
@@ -320,9 +324,6 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
 
       <!-- "Narrow it: Chinese (8), 30 minutes or less (5)." Words, not chips; only when they'd narrow something. -->
       <p class="narrow" id="narrow" hidden></p>
-
-      <!-- "Using your settings: vegan, no nuts" (2026-12-17), when /settings/ has any; search.ts writes it. -->
-      <p class="mine-line" id="mine-line" hidden></p>
 
       <!-- Whenever a diet or something left out is in the search (2026-12-16: say the filters may be wrong). -->
       <p class="diet-note" id="diet-note" hidden>
@@ -2419,7 +2420,7 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
   /* "Using your settings: vegan, no nuts. Turn off for this search · Edit settings" */
   .mine-line {
     max-width: 44rem;
-    margin: 0 0 var(--space-3);
+    margin: var(--space-3) 0 0;
     font-size: var(--step--1);
     line-height: 1.5;
     color: var(--ink);
