@@ -325,13 +325,6 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
       <!-- "Narrow it: Chinese (8), 30 minutes or less (5)." Words, not chips; only when they'd narrow something. -->
       <p class="narrow" id="narrow" hidden></p>
 
-      <!-- Whenever a diet or something left out is in the search (2026-12-16: say the filters may be
-           wrong; one short line since 2026-12-17, Kyle: "a bit more minimal"). -->
-      <p class="diet-note" id="diet-note" hidden>
-        <strong>Diet filters are a best guess.</strong> Check recipes for allergies.{' '}
-        <a href="/about/#good">How they work</a> · <a href="/contact/">Report a wrong one</a>
-      </p>
-
       <p class="note" id="note" hidden></p>
 
       <section class="picked" id="picked" aria-labelledby="picked-title" hidden tabindex="-1">
@@ -2403,18 +2396,6 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
     font-size: var(--step--1);
   }
 
-  /* One line with a chili rule on the left, in ink (Kyle, 2026-12-16: a panel, "does not
-     stand out enough"; 2026-12-17: "a bit more minimal", so no panel). */
-  .diet-note {
-    max-width: 44rem;
-    margin: 0 0 var(--space-4);
-    padding: 0.1em 0 0.1em var(--space-3);
-    border-left: 3px solid var(--chili);
-    font-size: var(--step--1);
-    line-height: 1.5;
-    color: var(--ink);
-  }
-
   /* "Using your settings: vegan, no nuts. Turn off for this search · Edit settings" */
   .mine-line {
     max-width: 44rem;
@@ -2425,12 +2406,6 @@ const tryFirst = tryable.slice(0, TRY_SHOWN);
   }
 
   .mine-line :global(a) {
-    color: var(--ink);
-    text-decoration-color: var(--field-rule);
-    text-underline-offset: 0.2em;
-  }
-
-  .diet-note a {
     color: var(--ink);
     text-decoration-color: var(--field-rule);
     text-underline-offset: 0.2em;

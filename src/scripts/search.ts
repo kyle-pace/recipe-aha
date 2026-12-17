@@ -780,7 +780,6 @@ function render() {
     moreBtn.hidden = true;
     // A note belongs to the search it was for; back home, it goes with the results.
     $('note').hidden = true;
-    $('diet-note').hidden = true;
     statusEl.innerHTML = '';
     lastHits = [];
     lastVideos = 0;
@@ -889,9 +888,8 @@ function render() {
   if (notice) statusEl.insertAdjacentHTML('afterbegin', `${esc(notice)} `);
   spoken = notice = '';
   renderNote();
-  // A diet or something left out is a best guess from ingredient lists: say so beside it.
-  const asked = withPrefs(state);
-  $('diet-note').hidden = !(asked.diet || asked.without.length || asked.notWords.length);
+  // (The "best guess" line that stood here from 2026-12-16 went on 2026-12-17: Kyle, "Report a
+  // problem covers it". Settings and About still say it.)
   renderMine();
   renderNarrow(hits, loose);
   // Below the results, and slow to work out the first time (it learns the index's dishes):
