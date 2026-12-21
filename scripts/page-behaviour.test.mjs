@@ -232,7 +232,7 @@ check('Surprise me is a die in the box on the home page, named for screen reader
   await phone.context().close();
   const wide = await open('/', { width: 1280, height: 800 });
   assert.ok((await wide.locator('.dice-words').boundingBox()).width > 40);
-  assert.deepEqual(await wide.locator('.home-actions a:visible').allTextContents(), ['Browse', 'Watch', 'Creators', 'Cooking Reference']);
+  assert.deepEqual(await wide.locator('.home-actions a:visible').allTextContents(), ['Browse', 'Watch', 'Creators', 'Cooking Reference', 'Settings']);
   await wide.context().close();
 });
 
@@ -486,7 +486,7 @@ check('search: Recipes and Videos tabs with counts, a row of recipe videos, and 
   assert.equal(after, 4);
   assert.ok((await page.locator('.vrow .vcard').count()) > 0);
   assert.equal(await page.locator('#videos').isVisible(), false);
-  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.top-nav a')].map((a) => a.textContent)), ['Browse', 'Watch', 'Creators']);
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.top-nav a')].map((a) => a.textContent)), ['Browse', 'Watch', 'Creators', 'Settings']);
   await page.click('[data-kind-tab="videos"]');
   assert.match(await page.evaluate(() => location.search), /show=videos/);
   assert.equal(await page.locator('#results > li').count(), 0);

@@ -32,7 +32,7 @@ const said = (text, opts) => {
 // --- words ---------------------------------------------------------------------------
 
 test('singular and plural share a stem: cookie and cookies, pie and pies, leaf and leaves', () => {
-  for (const [a, b] of [['cookie', 'cookies'], ['pie', 'pies'], ['brownie', 'brownies'], ['smoothie', 'smoothies'], ['veggie', 'veggies'], ['leaf', 'leaves'], ['loaf', 'loaves'], ['berry', 'berries'], ['tomato', 'tomatoes'], ['sandwich', 'sandwiches'], ['dish', 'dishes'], ['olive', 'olives'], ['clove', 'cloves'], ['quiche', 'quiches'], ['taco', 'tacos'], ['noodle', 'noodles'], ['idli', 'idlis'], ['stromboli', 'strombolis'], ['pastor', 'pastores'], ['broccoli', 'broccolis'], ['gnocchi', 'gnocchis'], ['farci', 'farcies']])
+  for (const [a, b] of [['cookie', 'cookies'], ['pie', 'pies'], ['brownie', 'brownies'], ['smoothie', 'smoothies'], ['veggie', 'veggies'], ['leaf', 'leaves'], ['loaf', 'loaves'], ['berry', 'berries'], ['tomato', 'tomatoes'], ['sandwich', 'sandwiches'], ['dish', 'dishes'], ['olive', 'olives'], ['clove', 'cloves'], ['quiche', 'quiches'], ['taco', 'tacos'], ['noodle', 'noodles'], ['idli', 'idlis'], ['stromboli', 'strombolis'], ['pastor', 'pastores'], ['broccoli', 'broccolis'], ['gnocchi', 'gnocchis'], ['farci', 'farcies'], ['clafouti', 'clafoutis'], ['crostini', 'crostinis'], ['polvoron', 'polvorones'], ['kolach', 'kolaches']])
     assert.equal(stem(a), stem(b), `${a} / ${b}`);
 });
 
@@ -51,10 +51,10 @@ test('every word in a recipe name that has a plural in another name shares its s
   }
   // A handful of pairs aren't the same word at all ("glass"/"glasses" would be, "mas"/"mass" not).
   // Pairs that are two words, not one word's plural, often from two languages: babi (pork) and babies,
-  // angel and (Los) Angeles, French tarte and chocolat, Indonesian tomat and krispi, German veganes, Hungarian and Balkan kotlet and krem, and a few typos.
+  // angel and (Los) Angeles, French tarte and chocolat, Indonesian tomat and krispi, German veganes, Hungarian and Balkan kotlet and krem, pili pili and the Pilis hills, Patti LaBelle, the end of cempasúchil, and a few typos.
   // They're named here so each new site's names don't trip this check; a word the stemmer really
   // gets wrong shows up as a new pair (2026-12-02: a run went red on two new pairs).
-  const TWO_WORDS = new Set('babi tart angel japan pati leave mani seri thessaloniki chocolat omelett choi sunda krispi tomat arab vegan sabl level kotlet tartin limbu bami krem plan'.split(' '));
+  const TWO_WORDS = new Set('babi tart angel japan pati leave mani seri thessaloniki chocolat omelett choi sunda krispi tomat arab vegan sabl level kotlet tartin limbu bami krem plan pili patti chil'.split(' '));
   const unexpected = apart.filter((pair) => !TWO_WORDS.has(pair.split('/')[0]));
   assert.ok(unexpected.length <= 5, `stem apart: ${unexpected.join(', ')}`);
 });
