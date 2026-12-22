@@ -142,7 +142,7 @@ function createServer(origin: string) {
           .describe("Which part of a meal: 'main', 'side' (sides and salads), 'soup', 'starter', 'breakfast', 'dessert', 'bread', 'sauce' (sauces and pantry) or 'drink'. Recipes no site labels are left out. For sides to go with a dish, ask for course 'side' with the dish's cuisine."),
         max_minutes: z.number().int().min(1).max(1440).optional().describe('Only recipes whose total time is known and at most this many minutes.'),
         creator: z.string().max(80).optional().describe("Only one creator, by name: 'The Woks of Life', 'Kenji', 'Maangchi'. A creator with only a YouTube channel returns videos."),
-        new_only: z.boolean().optional().describe('Only recipes their site says were published in the last week. Sites that give no date are never included. Default false.'),
+        new_only: z.boolean().optional().describe('Only recipes their site says were published in the last week, and videos published that week. Sites that give no date are never included. Default false.'),
         show: z.enum(['both', 'recipes', 'videos']).optional().describe("Written recipes, YouTube videos, or both. Default 'both'."),
         sort: z.enum(['best', 'quickest', 'newest', 'random']).optional().describe("Order: 'best' match (default), 'quickest' first, 'newest' found first, or 'random' for ideas."),
         videos: z.boolean().optional().describe("Set false to leave YouTube videos out (the same as show 'recipes'). Default true."),

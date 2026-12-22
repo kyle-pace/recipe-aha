@@ -3,7 +3,7 @@
 // (built from data/ if it isn't there), with checks loose enough to survive a weekly crawl.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { closeWords, keepsDiet, creatorFor, creatorMatches, ingredientFor, looksLikeAsk, prepare, queryWords, search, searchVideos, stem, understand, viaIngredient, words, queryFor } from './search-core.mjs';
+import { closeWords, keepsDiet, creatorFor, creatorMatches, ingredientFor, looksLikeAsk, prepare, queryWords, search, searchVideos, stem, videoWeek, understand, viaIngredient, words, queryFor } from './search-core.mjs';
 import { soleQuery, sortHits } from './page-state.mjs';
 import { realIndex } from './test-index.mjs';
 import { SLOW_SENTENCES } from './slow-sentences.mjs';
@@ -397,6 +397,22 @@ test('videos have no cooking time, so a time limit shows none; a cuisine goes by
   assert.equal(videos({ q: 'ramen', time: 30 }).length, 0);
   const korean = videos({ q: 'kimchi', cuisine: 'Korean' });
   assert.ok(korean.length > 0 && korean.length < videos({ q: 'kimchi' }).length);
+});
+
+test('new this week keeps the videos published in the week up to the latest crawl, and brings them on its own', () => {
+  const week = videoWeek(index);
+  const inWeek = (v) => {
+    const day = String(v[3] || '').slice(0, 10);
+    return !!day && day >= week[0] && day <= week[1];
+  };
+  const expected = index.videos.rows.filter(inWeek).length;
+  const fresh = videos({ fresh: true });
+  assert.equal(fresh.length, expected);
+  assert.ok(fresh.every(inWeek));
+  assert.ok(videos({ q: 'chicken', fresh: true }).every(inWeek));
+  assert.equal(videos({ fresh: true, time: 30 }).length, 0);
+  assert.deepEqual(videoWeek({ crawled: '2026-12-21' }), ['2026-12-15', '2026-12-21']);
+  assert.equal(videoWeek({}), null);
 });
 
 test('a creator with only a channel shows their videos', () => {

@@ -57,7 +57,7 @@ export function toolsFor(ready) {
     cuisine: { type: 'string', enum: index.cuisines.map(([c]) => c), description: 'A cuisine the index has. Many recipes have no cuisine and are left out when one is set.' },
     max_minutes: { type: 'integer', minimum: 5, maximum: 600, description: 'Only recipes ready in at most this many minutes. Recipes with no time are left out.' },
     creator: { type: 'string', description: `Only one creator, by name, when the person asks for one. The creators here: ${creators.join(', ')}. "Videos only" creators have YouTube videos here and no written recipes.` },
-    new_only: { type: 'boolean', description: 'Only recipes published in the last week ("what\'s new").' },
+    new_only: { type: 'boolean', description: 'Only recipes and videos published in the last week ("what\'s new").' },
     show: { type: 'string', enum: SHOW, description: "Only written recipes ('recipes') or only YouTube videos ('videos'). Leave out for both." },
   };
   tools = [
@@ -334,7 +334,7 @@ export function searchShown(ready, query, limit = 6) {
   if (leaving.length) out.leaving_out = leaving;
   const creator = f.sites.size ? ready.creatorById.get([...f.sites][0]) : null;
   if (creator && !creator.recipes) notes.push(`${creator.name} is here as YouTube videos only, so there are no written recipes to show.`);
-  if ((f.time || f.fresh) && f.show !== 'recipes' && (Q.words.length || creator)) notes.push('Videos have no cooking time or first-seen date, so none are shown with a time limit or new_only.');
+  if (f.time && f.show !== 'recipes' && (Q.words.length || creator)) notes.push('Videos have no cooking time, so none are shown with a time limit.');
 
   if (!hits.length && !vids.length && f.show !== 'videos') {
     const counts = {};

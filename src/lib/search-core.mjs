@@ -1309,16 +1309,21 @@ function mix(hits, byUse, who, top = Infinity) {
  * Videos carry less than recipes, and the search is honest about it: one is left out when
  * its title names something you're leaving out, or meat or fish on a vegetarian search; a
  * cuisine keeps only channels that cook that cuisine and titles that name it; and a time
- * limit or "new this week" shows none, since a video has neither.
+ * limit shows none, since a video has no cooking time. "New this week" keeps the videos
+ * published in the same six days up to the latest crawl as the recipes' `fresh` (and the
+ * weekly push), and on its own brings them, newest first (Kyle, 2026-12-21: the Videos tab
+ * read 0 under New this week; until then it always did).
  */
 export function searchVideos(ready, f, opts = {}) {
   const text = opts.q ?? f.q ?? '';
   const sites = opts.skip === 'site' ? new Set() : sitesOf(f);
   const chosen = f.with || [];
-  if (f.fresh || f.time) return [];
+  if (f.time) return [];
+  const week = f.fresh ? videoWeek(ready.index) : null;
+  if (f.fresh && !week) return [];
   const Q = queryFor(ready, f, opts);
   const terms = Q.terms;
-  if (Q.none || (!terms.length && !sites.size && !(f.show === 'videos' && (chosen.length || f.cuisine || f.course)))) return [];
+  if (Q.none || (!terms.length && !sites.size && !f.fresh && !(f.show === 'videos' && (chosen.length || f.cuisine || f.course)))) return [];
   const out = leftOut(ready, f);
   const notWords = (f.notWords || []).map((w) => words(w)[0]).filter(Boolean);
   // Titles that name an ingredient being left out: "no pork" drops "Crispy Pork Belly".
@@ -1330,6 +1335,10 @@ export function searchVideos(ready, f, opts = {}) {
   for (const v of ready.videos) {
     const row = v.row;
     if (sites.size && !sites.has(v.creator)) continue;
+    if (week) {
+      const day = String(row[3] || '').slice(0, 10);
+      if (!day || day < week[0] || day > week[1]) continue;
+    }
     if (f.course && opts.skip !== 'course' && row[5] !== f.course) continue;
     if (cuisine && opts.skip !== 'cuisine' && channels[row[0]].cuisine !== f.cuisine && !cuisine.every((w) => v.title.includes(w))) continue;
     if (out.any && (v.flags & out.mask || (out.pos.size && hasAny(out.pos, row[4])))) continue;
@@ -1354,6 +1363,17 @@ export function searchVideos(ready, f, opts = {}) {
   }
   hits.sort((a, b) => b.score - a.score || (a.v.row[3] < b.v.row[3] ? 1 : a.v.row[3] > b.v.row[3] ? -1 : 0));
   return mix(hits, false, (h) => h.v.row[0], opts.top).map((h) => h.v.row);
+}
+
+/**
+ * The week "new this week" covers, as ['YYYY-MM-DD', 'YYYY-MM-DD']: the six days up to the
+ * latest crawl, the same as `freshRows()` in scripts/fresh.mjs and the weekly push. Null when
+ * the index doesn't say when it was crawled.
+ */
+export function videoWeek(index) {
+  const crawled = String(index?.crawled || index?.built || '').slice(0, 10);
+  if (!crawled || Number.isNaN(Date.parse(crawled))) return null;
+  return [new Date(Date.parse(crawled) - 6 * 864e5).toISOString().slice(0, 10), crawled];
 }
 
 export { blankUnderstood };

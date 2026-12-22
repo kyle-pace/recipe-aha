@@ -297,7 +297,7 @@ export function searchRecipes(ready, opts = {}) {
     on: 'YouTube',
     ...(v[3] ? { published: String(v[3]).slice(0, 10) } : {}),
   }));
-  if (f.show !== 'recipes' && (f.time || f.fresh) && (Q.words.length || creator)) notes.push('Videos have no cooking time or publish date in the index, so none are listed with a time limit or new_only.');
+  if (f.show !== 'recipes' && f.time && (Q.words.length || creator)) notes.push('Videos have no cooking time in the index, so none are listed with a time limit.');
 
   if (total > offset + recipes.length) notes.push(`Showing ${offset + 1} to ${offset + recipes.length} of ${total} recipes. Pass offset ${offset + recipes.length} for more, or add words, ingredients or filters to narrow it.`);
 

@@ -74,6 +74,13 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
+### 2026-12-21: New this week has videos too
+
+- **Decision (Kyle):** "It's showing new videos this week as 0 which is not correct". The search left out every video under New this week, on the idea that a video has no date; the index has each video's publish day, and the weekly push already counted the week's videos from it.
+- **Web:** `searchVideos()` in `search-core.mjs` keeps, under New this week, the videos published in the same six days up to the latest crawl as the recipes' `fresh` (`videoWeek()`), and New this week alone now brings them, newest first, channels taking turns. The Videos tab counts them. The MCP tool's `new_only` and Ask's do the same, and their notes no longer say videos have no date. A time limit still shows no videos.
+- **App:** the same from the next search rebundle (`App/update-search.sh`): the Videos tab under New this week shows the week's videos.
+- **How they relate:** *same*.
+
 ### 2026-12-16: "Narrow it" names a cuisine only when it's a real share of the results
 
 - **Decision (Kyle, 2026-12-16: "these narrow it filters seem kinda random"):** a cuisine is offered under the count only when at least a sixth of the results are that cuisine, so it says what the results are rather than picking three of many.
@@ -492,7 +499,7 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Remote app config (`/app-config.json`: home ideas, tips, search words) | Serves it | Reads it | App only (2026-12-14) |
 | Sides to go with a main | Yes | Yes | App shows it once per cuisine on the page |
 | Related dishes | Yes | Yes | App bundles `related.mjs` with the search |
-| New this week | Yes (footer) | Yes | App: a quick idea on the home screen (when the week has some), a Browse rail and a filter |
+| New this week | Yes (footer) | Yes | App: a quick idea on the home screen (when the week has some), a Browse rail and a filter. Recipes and videos published that week (videos since 2026-12-21) |
 | Pages for each cuisine, course and ingredient (`/browse/` lists them) | Yes | Browse tab (2026-11-30): cuisines with 5 or more recipes and the popular ingredients have a page of recipes; a course opens Search | See the decision log, 2026-11-30 |
 | Surprise me (a random recipe) | Yes: a die in the home page's box, and in the count line | Yes (findish-app#7, 2026-11-27): a die in the box on the home screen (in the middle of the screen since 2026-12-12) | See the decision log, 2026-11-27. The app has no die over results yet |
 | The week's shelves (collections) | Yes, on `/explore/#shelves` since 2026-11-26 (`/discover/` forwards there) | Yes (findish-app#7, 2026-11-27): "Recipes for this week" in Explore's Cuisines, three shelves and "All" | Built from `/discover.json`, which the app reads as is. The app has no "See all" for one shelf yet; "See all" is the search held to a shelf (`collection=`, keys in `/discover/keys.json`); same shelf ids and event names |
