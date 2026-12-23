@@ -23,12 +23,15 @@ export default defineConfig({
     ...Object.fromEntries(['asian', 'western', 'international', 'fusion', 'european', 'latin', 'italian-japanese-fusion'].map((c) => [`/cuisine/${c}`, '/browse/'])),
     // Labels cleaned up on 2026-12-08 (scripts/cuisine.mjs): a label written another way forwards
     // to the cuisine it joined; one that isn't a cuisine goes to the full list.
-    ...Object.fromEntries(['n', 'na', 'best', 'baked-goodies', 'continental', 'fushion', 'island'].map((c) => [`/cuisine/${c}`, '/browse/'])),
+    ...Object.fromEntries(['n', 'na', 'best', 'baked-goodies', 'continental', 'fushion', 'island', 'other'].map((c) => [`/cuisine/${c}`, '/browse/'])),
     ...Object.fromEntries(Object.entries({
       'middle-east': 'middle-eastern', 'eastern-europe': 'eastern-european', 'western-europe': 'western-european', 'north-africa': 'north-african',
       'south-asia': 'south-asian', 'south-and-central-america': 'latin-american', 'north-america': 'american', 'south-africa': 'south-african',
       ligure: 'ligurian', liguria: 'ligurian', 'italian-riviera': 'ligurian', italiana: 'italian', 'american-italian': 'italian-american',
       'japanese-western': 'japanese', 'japanese-chinese': 'japanese', tamilnadu: 'indian', andhra: 'indian', chettinad: 'indian',
+      // Overlapping pages merged on 2026-12-23.
+      'new-mexico': 'new-mexican', southwest: 'southwestern', 'south-western': 'southwestern', 'southern-food': 'southern', 'southern-us': 'southern',
+      'new-orleans': 'creole', 'united-states': 'american', 'greek-cuisine-politiki-kouzina': 'greek',
     }).map(([from, to]) => [`/cuisine/${from}`, `/cuisine/${to}/`])),
   },
   adapter: cloudflare({ imageService: 'compile' }),

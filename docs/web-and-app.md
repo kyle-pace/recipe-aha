@@ -74,6 +74,13 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
+### 2026-12-23: Overlapping cuisines merged, and the thinnest cuisine pages kept out of Google
+
+- **Decision (Kyle, 2026-12-23, "lets work on 1", from the plan for bringing search traffic back):** one cuisine, one page. New Mexico joins New Mexican; Southwest and South Western join Southwestern; Southern Food and Southern Us join Southern; New Orleans joins Creole; Greek Cuisine (Politiki Kouzina) joins Greek; United States is read like American, so the dish decides; Other is no cuisine.
+- **Web:** `scripts/cuisine.mjs` does it on every build, and the nine old addresses forward (`astro.config.mjs`). A cuisine with fewer than 10 recipes (`LISTED_CUISINE` in `src/lib/browse.ts`) keeps its page and its links here, but asks search engines not to list it and isn't in the sitemap. It joins by itself once it has 10.
+- **App:** nothing to change: it reads cuisines and `cuisineParents` from `index.json`, so it shows the merged list from the next index it downloads. The Google part doesn't apply to it.
+- **How they relate:** *same* for the merges, *web only* for the pages kept out of Google.
+
 ### 2026-12-21: New this week has videos too
 
 - **Decision (Kyle):** "It's showing new videos this week as 0 which is not correct". The search left out every video under New this week, on the idea that a video has no date; the index has each video's publish day, and the weekly push already counted the week's videos from it.
