@@ -11,7 +11,7 @@ import { SITE } from '../lib/site';
 import SiteHead from './SiteHead.astro';
 import { andList, fmtTime, n, pagePath } from '../lib/creators';
 import { cuisinesFor, pairingsFor, signatureIngredients, QUICK_MINUTES, type Browse } from '../lib/browse';
-import { kindsOf, parentOf } from '../lib/browse';
+import { kindsOf, listed, parentOf } from '../lib/browse';
 import { exploreRef, referenceIngredient, REFERENCE } from '../lib/explore';
 import referenceJson from '../../vendor/cooking-reference/cuisines.json';
 import '../styles/explore.css';
@@ -123,6 +123,7 @@ const ld = {
   imageAlt="Recipe Aha! Find a dish from independent cooks worth knowing. An empty search box sits under the words."
   themeColor={{ light: '#fbf5ec', dark: '#1d1714' }}
 >
+  {!listed(b) && <meta slot="head" name="robots" content="noindex, follow" />}
   {banner && <meta slot="head" name="apple-itunes-app" content={banner} />}
   <link slot="head" rel="manifest" href="/manifest.webmanifest" />
   <script slot="head" type="application/ld+json" set:html={jsonForScript(ld)} />

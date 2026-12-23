@@ -433,7 +433,7 @@ writeFileSync(join(dirname(out), 'index-files.json'), JSON.stringify(files));
 // in its own file so the page loads it only when the line shows. (Until 2026-11-16 this also
 // carried a Wikipedia sentence and ingredient notes; Kyle dropped them as filler.)
 // Names the two sides spell differently. The same list is in src/lib/browse.ts; change both.
-const NOTE_CUISINE = { 'chinese american': 'american chinese', 'italian american': 'italian-american', argentinian: 'argentine', persian: 'iranian', taiwanese: 'taiwan', 'indo chinese': 'indian chinese', nyonya: 'peranakan', latin: 'latin american', 'south western': 'southwestern american' };
+const NOTE_CUISINE = { 'chinese american': 'american chinese', 'italian american': 'italian-american', argentinian: 'argentine', persian: 'iranian', taiwanese: 'taiwan', 'indo chinese': 'indian chinese', nyonya: 'peranakan', latin: 'latin american', southwestern: 'southwestern american' };
 const notesFile = join(root, 'vendor/world-cuisine/notes.json');
 if (existsSync(notesFile)) {
   const wc = JSON.parse(readFileSync(notesFile, 'utf8'));

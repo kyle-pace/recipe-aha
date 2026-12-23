@@ -15,6 +15,10 @@ const index: any = indexJson;
 const catalog: any = catalogJson;
 
 export const MIN_CUISINE = 5;
+/** A cuisine with fewer recipes than this keeps its page, but asks search engines to leave it
+ *  out and isn't in the sitemap (2026-12-23): a handful of links is thin to land on from Google.
+ *  It joins by itself once a crawl brings enough. */
+export const LISTED_CUISINE = 10;
 export const MIN_INGREDIENT = 40;
 export const MAX_INGREDIENTS = 200;
 /** How many recipes a page lists before "Search all". */
@@ -263,6 +267,8 @@ export const INGREDIENTS: Browse[] = (index.ing as any[])
   .sort((a, b) => a.name.localeCompare(b.name));
 
 export const ALL: Browse[] = [...CUISINES, ...COURSES, ...INGREDIENTS];
+/** Whether search engines are asked to list a page (LISTED_CUISINE). */
+export const listed = (b: Browse) => b.kind !== 'cuisine' || b.count >= LISTED_CUISINE;
 
 // Sub-cuisines (2026-11-30): the index says which cuisines are a kind of another
 // (`cuisineParents`, from PARENTS in scripts/cuisine.mjs). Only pairs where both have a page.
@@ -331,7 +337,7 @@ export function cuisinesFor(b: Browse, max = 6): Browse[] {
 // filler on 2026-11-16.
 const world: any = worldJson;
 // Names the two sides spell differently. The same list is in scripts/build-index.mjs; change both.
-const NOTE_CUISINE: Record<string, string> = { 'chinese american': 'american chinese', 'italian american': 'italian-american', argentinian: 'argentine', persian: 'iranian', taiwanese: 'taiwan', 'indo chinese': 'indian chinese', nyonya: 'peranakan', latin: 'latin american', 'south western': 'southwestern american' };
+const NOTE_CUISINE: Record<string, string> = { 'chinese american': 'american chinese', 'italian american': 'italian-american', argentinian: 'argentine', persian: 'iranian', taiwanese: 'taiwan', 'indo chinese': 'indian chinese', nyonya: 'peranakan', latin: 'latin american', southwestern: 'southwestern american' };
 export function worldCuisine(name: string): { name: string; page: string } | undefined {
   const k = name.toLowerCase();
   const note = world.cuisines?.[NOTE_CUISINE[k] || k];

@@ -118,9 +118,19 @@ const FOLD = {
   'nepalese': 'Nepali',
   'south korean': 'Korean',
   'austria': 'Austrian',
+  // One cuisine that had two or three browse pages (2026-12-23). The old addresses forward,
+  // astro.config.mjs.
+  'new mexico': 'New Mexican', // MJ's Kitchen writes both
+  'southwest': 'Southwestern', // Laylita's Recipes
+  'south western': 'Southwestern', // RecipeTin Eats
+  'southern food': 'Southern', // The Soul Food Pot
+  'southern us': 'Southern', // MJ's Kitchen
+  'new orleans': 'Creole', // Kenneth Temple, always beside Creole or Cajun
+  'united states': 'American', // so it never decides alone, like American (below)
+  'greek cuisine (politiki kouzina)': 'Greek', // Kopiaste: the Greek cooking of Istanbul
 };
 // Labels that aren't a cuisine: the recipe is left without one.
-const NOT_A_CUISINE = /^(n|na|n\/a|n\/s|none|unknown|island|baked goodies|eggless baking|breads|snacks|appetizers?|fish|diet|vegetarian|festival|experimental|pantry|chutney|local|christmas|easter|holiday( recipes)?|festive|baking|desserts?|dinner|soups?|dog food|vegan|cookies|cakes?|cheesecake|candy|chocolate|donuts|doughnuts|pies?|cupcakes|muffins|scones|smoothies?|drinks|seafood|instant pot|bread|basics|french toast|breakfast|beef|egg|main course|street food|summer( dessert)?|modern|brownies|pudding|ice cream|waffles|barbecue|lemon|steak|campfire|cinnamon rolls|miscellaneous|universal|anime|bbq|tropical!?|any flavour you want!?|gluten[ -]free|best|famous across multiple cuisines|famous all around the world)$/;
+const NOT_A_CUISINE = /^(n|na|n\/a|n\/s|none|other|unknown|island|baked goodies|eggless baking|breads|snacks|appetizers?|fish|diet|vegetarian|festival|experimental|pantry|chutney|local|christmas|easter|holiday( recipes)?|festive|baking|desserts?|dinner|soups?|dog food|vegan|cookies|cakes?|cheesecake|candy|chocolate|donuts|doughnuts|pies?|cupcakes|muffins|scones|smoothies?|drinks|seafood|instant pot|bread|basics|french toast|breakfast|beef|egg|main course|street food|summer( dessert)?|modern|brownies|pudding|ice cream|waffles|barbecue|lemon|steak|campfire|cinnamon rolls|miscellaneous|universal|anime|bbq|tropical!?|any flavour you want!?|gluten[ -]free|best|famous across multiple cuisines|famous all around the world)$/;
 // "Thai-ish", "Greek(ish)", "French-style", "Portuguese inspired", "Mediterranean vibes", "Modern Vietnamese".
 const HEDGE = /(\s*\(ish\)|-ish|[\s-]*esque|[\s-]+(style|syle|inspired|influence|vibes))$/;
 
@@ -326,7 +336,7 @@ export const PARENTS = {
   'Tex-Mex': 'American',
   Cajun: 'American',
   Hawaiian: 'American',
-  'South Western': 'American',
+  Southwestern: 'American',
   Nyonya: 'Malaysian',
   'Japanese American': 'Japanese',
   Okinawan: 'Japanese',

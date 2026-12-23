@@ -139,3 +139,17 @@ test('more labels that are not cuisines, and more spellings (2026-12-09)', () =>
   for (const [label, want] of [['Japanaese', 'Japanese'], ['Hawaian', 'Hawaiian'], ['Morrocan', 'Moroccan'], ['Filippino', 'Filipino'], ['Tex Mex', 'Tex-Mex'],
     ['Italian Rivera', 'Ligurian'], ['Japanese-American', 'Japanese American'], ['Indian – Rajasthani', 'Indian'], ['Bengali Cuisine', 'Indian'], ['Southern Turkish Cusine', 'Turkish']]) assert.equal(foldCuisine(label), want, label);
 });
+
+test('one cuisine written several ways gets one page (2026-12-23)', async () => {
+  for (const [label, want] of [['New Mexico', 'New Mexican'], ['Southwest', 'Southwestern'], ['South Western', 'Southwestern'], ['Southwestern', 'Southwestern'],
+    ['Southern Food', 'Southern'], ['Southern US', 'Southern'], ['New Orleans', 'Creole'], ['United States', 'American'],
+    ['Greek Cuisine (Politiki Kouzina)', 'Greek'], ['Other', '']]) assert.equal(foldCuisine(label), want, label);
+  assert.equal(cuisineOf('New Mexico, Southwestern', '', 'Red Chile Sauce'), 'New Mexican');
+  assert.equal(cuisineOf('United States', '', 'Easy to make Chef’s Salad'), '', 'read like American: never alone');
+  assert.deepEqual(parentsAmong(['American', 'Southwestern']), { Southwestern: 'American' });
+  // Every address that went away forwards somewhere: to the cuisine it joined, or to the full list.
+  const { default: config } = await import('../astro.config.mjs');
+  for (const [from, to] of Object.entries({ 'new-mexico': '/cuisine/new-mexican/', southwest: '/cuisine/southwestern/', 'south-western': '/cuisine/southwestern/',
+    'southern-food': '/cuisine/southern/', 'southern-us': '/cuisine/southern/', 'new-orleans': '/cuisine/creole/', 'united-states': '/cuisine/american/',
+    'greek-cuisine-politiki-kouzina': '/cuisine/greek/', other: '/browse/' })) assert.equal(config.redirects[`/cuisine/${from}`], to, from);
+});
