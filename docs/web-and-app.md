@@ -48,7 +48,8 @@ behavior the site doesn't have, it goes in `search-core.mjs` behind an option, n
    property names to the Recipe Aha Amplitude project. App-only events are in the tracking plan's
    "App" category. Add the event to the tracking plan when it ships, on whichever side ships it.
 7. **Ask is allowed to differ underneath.** The site's Ask uses Claude through `/api/ask`; the
-   app reads the request with Apple's on-device model and falls back to rules. What both must
+   app reads the request with Apple's Private Cloud Compute, then Apple's on-device model, then
+   rules. What both must
    share: Ask only ever turns words into a search, never writes or names a recipe on its own.
 8. **When in doubt, the web goes first.** It ships the same day and is easy to roll back; the app
    catches up in its next TestFlight build. A change that only makes sense in the app can go
@@ -73,6 +74,13 @@ below in the same change:
 A decision isn't finished until both lines are filled in. *Later* is a fine answer; leaving the
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
+
+### 2026-12-29: The app reads sentences with Apple's Private Cloud Compute
+
+- **Decision (Kyle, 2026-12-29, "Cloud first, on-device as backup", and "keep simple queries as non ai search too"):** a sentence typed in the app goes to Apple's larger model on its servers, and to the on-device model when that can't answer. It got 27 of 31 new test searches right; the on-device model got 21 and the old search box 13 (`docs/ask-lab.md` in the app's repo).
+- **Web:** nothing in the search changes, and its Ask stays paused. The privacy page and the app page say where sentences are read; they go live with the app version that does it, not before.
+- **App:** a dish, an ingredient, a cook, and a change the site's `understand()` reads whole ("vegetarian", "without mushrooms", "can it be thai") use no AI. A sentence or a trickier change goes to Private Cloud Compute (iOS 27, online), then the on-device model, then the rules. The search box says where it's being read, and Settings can keep sentences on the device. "Can it be thai" now changes the search showing; it used to start over. "Asked for Recipes" and "Refined Search" send `read_by` (cloud, device, rules).
+- **How they relate:** *app only*: Private Cloud Compute is only for Apple's apps. The site's own reading of plain searches is the same on both.
 
 ### 2026-12-23: Overlapping cuisines merged, and the thinnest cuisine pages kept out of Google
 
@@ -500,7 +508,7 @@ Last checked: 2026-11-21 (web at recipe-search `7774072`, app 0.6.0 after the pa
 | Ways to back each creator | Yes (creator pages) | Yes (Creators tab) | Same `support` data |
 | A page per creator | Yes | Yes (2026-12-08) | App: search, YouTube-only cooks, ways to back them, their recipes and videos; not grouped by region yet |
 | Starred creators ranked first | No | Yes | App only for now: stars live on the device |
-| Ask in your own words | Experiment (`?chat=1`) | Yes | Different engines on purpose (rule 6). Without Apple Intelligence the app reads the sentence with the site's own `understand()`. Since findish-app#10 only sentences (by `looksLikeAsk()`) or changes to a search go to Apple's model |
+| Ask in your own words | Experiment (`?chat=1`) | Yes | Different engines on purpose (rule 6). Without Apple Intelligence the app reads the sentence with the site's own `understand()`. Only sentences (by `looksLikeAsk()`) and changes the rules can't read whole go to a model: Apple's Private Cloud Compute, then on-device (2026-12-29) |
 | Start over (clear the search and every filter) | Yes (`#clear-all`); no event yet | Yes (findish-app#10): the toolbar button (the chip beside Edit moved there 2026-12-08) and nothing found; both send "Cleared Search" | See the decision log, 2026-11-28. Web should send the event later |
 | Moods ("comforting", "light") | No | No (removed 2026-12-14) | The app sets these words aside and says so |
 | Remote app config (`/app-config.json`: home ideas, tips, search words) | Serves it | Reads it | App only (2026-12-14) |

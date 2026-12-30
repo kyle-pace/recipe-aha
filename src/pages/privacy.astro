@@ -12,7 +12,7 @@ import '../styles/theme.css';
 import '../styles/prose.css';
 import { ASSISTANTS_PAGE } from '../lib/assistants';
 
-const updated = 'December 13, 2026';
+const updated = 'December 30, 2026';
 ---
 
 <LabLayout
@@ -133,9 +133,17 @@ const updated = 'December 13, 2026';
     <section aria-labelledby="app">
       <h2 id="app">The Recipe Aha app for iPhone and iPad</h2>
       <p>
-        There’s no account. The app downloads Recipe Aha’s index of recipes from this site and searches it on your device, so what you type
-        stays there. When you describe what you want in your own words, the app reads it with Apple’s on-device model (or simple rules
-        where that isn’t available); it isn’t sent anywhere.
+        There’s no account. The app downloads Recipe Aha’s index of recipes from this site and searches it on your device. A dish,
+        an ingredient, a cook or a simple change like “without mushrooms” never leaves it.
+      </p>
+      <p>
+        When you describe what you want in a sentence, like “something quick with the salmon I have”, an Apple model turns it into a
+        search. On iOS 27 and later with Apple Intelligence, that happens on Apple’s servers, in{' '}
+        <a href="https://security.apple.com/blog/private-cloud-compute/">Private Cloud Compute</a>. The sentence is sent, and if you’re
+        changing a search, what that search is for. Apple says it uses this only to answer the request, never keeps it and can’t see it.
+        It never comes to Recipe Aha. To keep sentences on your device too, turn off “Use Private Cloud Compute” in the app’s Settings.
+        Then, and when you’re offline or on an older system, the app reads them on the device, with Apple’s on-device model or simple
+        rules. Versions of the app from before this change always read them on the device.
       </p>
       <p>
         Kept only on your device: the recipes and videos you save (recipes with their photos, so they open offline), the creators you
@@ -226,7 +234,7 @@ const updated = 'December 13, 2026';
       <h2 id="sharing">Who else is involved</h2>
       <p>
         Nothing is sold, and nothing is shared for advertising. Two services help run the site and the app and only do that job: Cloudflare hosts the site and{' '}
-        <a href="https://amplitude.com">Amplitude</a> holds the anonymous usage, and Atlassian’s Jira holds the messages and problem reports people send. Apple delivers the app, and Apple and Google’s Firebase deliver its notifications to people who turn them on. Apart from the recipe photos and the videos (see <a href="#watch">Watching videos</a>), everything, fonts included, is
+        <a href="https://amplitude.com">Amplitude</a> holds the anonymous usage, and Atlassian’s Jira holds the messages and problem reports people send. Apple delivers the app and reads the sentences people type in its search box (see <a href="#app">the app</a>), and Apple and Google’s Firebase deliver its notifications to people who turn them on. Apart from the recipe photos and the videos (see <a href="#watch">Watching videos</a>), everything, fonts included, is
         served from this site.
       </p>
       <p>
