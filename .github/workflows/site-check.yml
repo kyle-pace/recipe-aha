@@ -5,7 +5,9 @@ name: Site check
 # After every push to main it waits for Cloudflare Workers Builds to put that commit live (up to
 # 20 minutes; a build takes about 5 to 8), then checks: the key pages match the build byte for
 # byte (scripts/stamp-build.mjs writes their fingerprints into /build.json), and a real search
-# returns recipes. Every hour it runs the same check against whatever is live.
+# returns recipes. Every hour it runs the same check against whatever is live, and
+# also asks how the newest commit's build went, whoever pushed it: the crawl's own commits don't
+# start the check above, so a failed build after a crawl went unnoticed for a day (2026-12-28).
 #
 # Why: on 2026-12-13 Seattle Grocery Deals' host served its homepage as an empty file after a
 # green deploy, and nothing noticed for about 90 minutes.
@@ -25,6 +27,7 @@ on:
 permissions:
   contents: read
   actions: read # to see how the last check went
+  checks: read # to see how Cloudflare's build of the newest commit went
 
 concurrency:
   # By kind, so the hourly check never cancels a push's wait for its deploy. A newer push does
@@ -56,12 +59,14 @@ jobs:
           echo "Last check: ${last:-none}"
       - name: Check recipeaha.com
         id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -o pipefail
           if [ "${{ github.event_name }}" = "push" ]; then
             node scripts/site-check.mjs --expect-commit "${{ github.sha }}" --wait 1200 | tee "$RUNNER_TEMP/check.txt"
           else
-            node scripts/site-check.mjs | tee "$RUNNER_TEMP/check.txt"
+            node scripts/site-check.mjs --newest-build | tee "$RUNNER_TEMP/check.txt"
           fi
       - name: Post to Discord
         if: always() && steps.check.outcome != 'skipped' && (steps.check.outcome == 'failure') != (steps.last.outputs.conclusion == 'failure')
