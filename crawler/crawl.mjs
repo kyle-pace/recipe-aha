@@ -15,7 +15,7 @@ import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { robotsForNames } from './lib/robots.mjs';
-import { onSite, readSitemaps, shortSitemap } from './lib/sitemap.mjs';
+import { onSite, readSitemaps, samePage, shortSitemap, unlistedPages } from './lib/sitemap.mjs';
 import { extractRecipe } from './lib/extract.mjs';
 import { needsDate, DATE_REFETCH_LIMIT } from './lib/published.mjs';
 import { parseFeed } from './lib/feed.mjs';
@@ -123,7 +123,8 @@ async function crawlSite(src) {
   // A sitemap far shorter than what we know is read as broken this run, not as deleted posts.
   const short = shortSitemap({
     listed: inSitemap.size,
-    known: Object.keys(state).length,
+    // Recipes already found to be there although the sitemap leaves them out don't make it short.
+    known: Object.entries(state).filter(([u, seen]) => !seen.q || inSitemap.has(u)).length,
     shortLastRun: previousStatus.sources?.[src.id]?.result === 'kept',
   });
   if (short) {
@@ -131,15 +132,24 @@ async function crawlSite(src) {
     return { ...out, result: 'kept', count: recipes.size, note: short };
   }
 
-  // Pages no longer in the sitemap are gone from the site.
-  for (const u of Object.keys(state)) {
-    if (!inSitemap.has(u)) {
-      delete state[u];
-      if (recipes.delete(u)) out.removed++;
-    }
-  }
+  // Pages no longer in the sitemap: forgotten when they held no recipe, and read once more
+  // when they did, since a sitemap can leave out a page that is still there (lib/sitemap.mjs).
+  const forget = (u) => {
+    delete state[u];
+    if (recipes.delete(u)) out.removed++;
+  };
+  for (const [u, seen] of Object.entries(state)) if (seen.q && inSitemap.has(u)) delete seen.q;
+  const missing = unlistedPages({
+    state,
+    listed: inSitemap,
+    hasRecipe: (u) => recipes.has(u),
+    wanted: (u) => robots.allowed(u) && (!include || include.test(u)),
+    daysSince,
+  });
+  missing.drop.forEach(forget);
+  if (missing.check.length) log(`${missing.check.length} recipes the sitemap no longer lists; reading their pages before letting any go`);
 
-  const todo = [];
+  const todo = missing.check.map((u) => ({ u, lastmod: state[u].m, unlisted: true }));
   for (const [u, lastmod] of inSitemap) {
     if (!robots.allowed(u)) continue;
     const seen = state[u];
@@ -163,7 +173,7 @@ async function crawlSite(src) {
   log(`${todo.length} new or changed; fetching ${Math.min(todo.length, limit)}`);
 
   const refused = {};
-  for (const { u, lastmod } of todo.slice(0, limit)) {
+  for (const { u, lastmod, unlisted } of todo.slice(0, limit)) {
     if (Date.now() > deadline) {
       log('time budget used up; the rest waits for the next run');
       out.stoppedEarly = true;
@@ -196,13 +206,14 @@ async function crawlSite(src) {
         pause = next.pause;
         if (next.wait) await sleep(next.wait);
       }
-      if (res.status === 404 || res.status === 410) {
-        delete state[u];
-        if (recipes.delete(u)) out.removed++;
-      }
+      if (res.status === 404 || res.status === 410) forget(u);
       continue;
     }
     afterSuccess(refused);
+    if (unlisted && !samePage(u, res.url)) {
+      forget(u); // the page now leads somewhere else
+      continue;
+    }
     if (!sameSite(res.url, host)) {
       state[u] = { m: lastmod, r: 0, f: today };
       continue;
@@ -216,8 +227,13 @@ async function crawlSite(src) {
     state[u] = { m: lastmod, r: recipe ? 1 : 0, f: today };
     if (!recipe) {
       out.noRecipe++;
-      recipes.delete(u);
+      if (unlisted) forget(u);
+      else recipes.delete(u);
       continue;
+    }
+    if (unlisted) {
+      state[u].q = today; // still there, though the sitemap leaves it out
+      out.unlisted = (out.unlisted || 0) + 1;
     }
     if (recipes.has(u)) out.updated++;
     else out.added++;
