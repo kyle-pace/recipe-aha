@@ -75,6 +75,13 @@ A decision isn't finished until both lines are filled in. *Later* is a fine answ
 other side out without saying so is not. Newest first. When an entry stops being true, change
 it rather than adding a contradicting one below it.
 
+### 2026-12-29: A line typed over results in the app keeps the search
+
+- **Decision (Kyle, 2026-12-29: follow-ups "did not really work"):** what's typed over results changes the search showing unless it plainly starts over.
+- **Web:** no change. Its box holds the words and tags already searched, so people edit them; its Ask, which carries a chat, stays paused.
+- **App:** "show me vegetarian ones", "chicken instead" and "something quicker" change the search. A dish or an ingredient on its own ("chicken") and "what can I make with salmon" start a new one. When it isn't clear, the model decides with the last search in hand.
+- **How they relate:** *app only*: the app's box empties after each search, so it has to work out what the next line is about.
+
 ### 2026-12-29: The app reads sentences with Apple's Private Cloud Compute
 
 - **Decision (Kyle, 2026-12-29, "Cloud first, on-device as backup", and "keep simple queries as non ai search too"):** a sentence typed in the app goes to Apple's larger model on its servers, and to the on-device model when that can't answer. It got 27 of 31 new test searches right; the on-device model got 21 and the old search box 13 (`docs/ask-lab.md` in the app's repo).
