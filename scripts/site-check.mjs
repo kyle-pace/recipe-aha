@@ -1,7 +1,7 @@
 // Checks that recipeaha.com is up and serving its build whole. Run by
 // .github/workflows/site-check.yml after every push to main and every hour.
 //
-//   node scripts/site-check.mjs [--expect-commit <sha>] [--wait <seconds>]
+//   node scripts/site-check.mjs [--expect-commit <sha>] [--wait <seconds>] [--newest-build]
 //
 // 1. Loads /build.json (written by scripts/stamp-build.mjs). With --expect-commit it waits,
 //    up to --wait seconds, for Cloudflare to finish building and serve that commit.
@@ -9,6 +9,11 @@
 //    page served empty, cut short, or left over from another build.
 // 3. Runs a real search (POST /api/search, "chicken") and expects recipes back: catches the
 //    Worker or the recipe index failing even when the pages are fine.
+// 4. With --newest-build (the hourly run), asks GitHub for the newest commit on main and how its
+//    Cloudflare build went: catches a site that is up but no longer updating. The crawl's own
+//    commits don't start the after-push check (GitHub doesn't run workflows for pushes made with
+//    a workflow's token), so without this a crawl whose build fails goes unnoticed, as it did
+//    from 2026-12-28 to 12-30.
 //
 // Prints what it found as JSON on the last line (for the workflow's Discord step) and exits 1
 // when anything is wrong.
@@ -52,6 +57,58 @@ export function stampProblem(stamp, expectCommit) {
   return null;
 }
 
+// How long a commit may take to go live before it counts as stuck. A build takes 5 to 8 minutes.
+export const BUILD_GRACE_MINUTES = 60;
+
+// What's wrong with the newest build of main, in words, or null. `live` is the commit the site is
+// serving and `newest` what newestBuild() found: { sha, title, committed, build }, where `build` is
+// Cloudflare's check on that commit ({ status, conclusion, started, url }) or null if it has none.
+export function buildProblem(live, newest, now = Date.now()) {
+  if (newest.error) return `Newest build: couldn't ask GitHub about it (${newest.error})`;
+  if (newest.sha === live) return null;
+  const { sha, title, build } = newest;
+  const what = `"${title}" (${sha.slice(0, 7)})`;
+  const still = `The live site is still ${String(live || 'unknown').slice(0, 7)}`;
+  const link = build?.url ? ` Build log: <${build.url}>` : '';
+  if (build?.status === 'completed' && ['failure', 'timed_out'].includes(build.conclusion)) {
+    return `The website build failed for ${what}, so its changes aren't live. ${still}.${link}`;
+  }
+  const minutes = (now - Date.parse(build?.started ?? newest.committed)) / 60_000;
+  if (minutes > BUILD_GRACE_MINUTES) {
+    return `${what} still isn't live after ${Math.floor(minutes)} minutes. ${still}.${link}`;
+  }
+  return null;
+}
+
+// Asks GitHub for main's newest commit and Cloudflare's build of it. Never throws. A refusal
+// (4xx) comes back as { error }, because it means this check has stopped working. GitHub being
+// down or unreachable comes back as null: that says nothing about the site, so the next run asks.
+export async function newestBuild({ repo = process.env.GITHUB_REPOSITORY, token = process.env.GH_TOKEN, fetchImpl = fetch } = {}) {
+  const ask = async (path) => {
+    const res = await fetchImpl(`https://api.github.com/repos/${repo}/${path}`, {
+      headers: { accept: 'application/vnd.github+json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { refused: res.status < 500 });
+    return res.json();
+  };
+  try {
+    const commit = await ask('commits/main');
+    const { check_runs: runs } = await ask(`commits/${commit.sha}/check-runs?per_page=100`);
+    const run = runs.find((r) => r.app?.slug === 'cloudflare-workers-and-pages');
+    return {
+      sha: commit.sha,
+      title: commit.commit.message.split('\n')[0],
+      committed: commit.commit.committer.date,
+      build: run ? { status: run.status, conclusion: run.conclusion, started: run.started_at, url: run.details_url } : null,
+    };
+  } catch (e) {
+    if (e.refused) return { error: e.message };
+    console.log(`::warning::Couldn't ask GitHub about the newest build (${e.message ?? e}); the next run asks again.`);
+    return null;
+  }
+}
+
 async function get(path, { json = false, init = {} } = {}) {
   const url = `${SITE}${path}${path.includes('?') ? '&' : '?'}site-check=${Date.now()}`;
   try {
@@ -66,7 +123,7 @@ async function get(path, { json = false, init = {} } = {}) {
 }
 
 // The whole check. `load` and `sleep` are swappable for tests.
-export async function checkSite({ expectCommit = '', waitSeconds = 0, everySeconds = 30, load = get, sleep } = {}) {
+export async function checkSite({ expectCommit = '', waitSeconds = 0, everySeconds = 30, load = get, sleep, newest = null } = {}) {
   sleep ??= (ms) => new Promise((r) => setTimeout(r, ms));
   const deadline = Date.now() + waitSeconds * 1000;
   let stamp, problem;
@@ -78,6 +135,11 @@ export async function checkSite({ expectCommit = '', waitSeconds = 0, everySecon
     await sleep(everySeconds * 1000);
   }
   const problems = problem ? [problem] : [];
+  // Asked after build.json, so a deploy landing in between can only make the live site look older
+  // for one moment, which the grace period covers. Skipped when there's no commit to compare.
+  const latest = newest && stamp.body?.commit ? await newest() : null;
+  const stuck = latest && buildProblem(stamp.body.commit, latest);
+  if (stuck) problems.push(stuck);
   // A stale build.json still lists real pages for that older build, so check them anyway.
   const files = stamp.body?.files ?? {};
   for (const [path, expected] of Object.entries(files)) {
@@ -105,7 +167,7 @@ const args = process.argv.slice(2);
 const opt = (name, fallback = '') => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] ?? fallback : fallback; };
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const result = await checkSite({ expectCommit: opt('expect-commit'), waitSeconds: Number(opt('wait', '0')) });
+  const result = await checkSite({ expectCommit: opt('expect-commit'), waitSeconds: Number(opt('wait', '0')), newest: args.includes('--newest-build') ? newestBuild : null });
   if (result.problems.length) {
     console.error(`::error::recipeaha.com has problems:\n${result.problems.join('\n')}`);
   } else {
