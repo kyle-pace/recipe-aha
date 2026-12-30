@@ -6119,7 +6119,7 @@
       "name": "Camila Made",
       "url": "https://camilamade.com",
       "kind": "site",
-      "vetted": true,
+      "vetted": false,
       "cuisines": [
         "Paraguayan cuisine",
         "Brazilian cuisine"
@@ -6127,9 +6127,9 @@
       "note": "Camila, who grew up in Paraguay near the Brazilian border: a large bilingual home cooking blog with Paraguayan staples (chipa, sopa paraguaya, mbejú) among general recipes.",
       "region": "americas",
       "collect": {
-        "status": "crawl",
-        "checked": "2026-12-12",
-        "reason": "Checked as RecipeAhaBot 2026-12-12: robots.txt allows everyone (it blocks machine-translated language folders), no terms page found, and sampled posts carry recipe data. About 1,200 English posts at the root and a Spanish copy under /es/, so only root posts are read. Kyle kept it in the 2026-12-12 review."
+        "status": "paused",
+        "checked": "2026-12-30",
+        "reason": "Its firewall answers HTTP 403 for its sitemap to the crawler from GitHub Actions: refused on every crawl since it was added, 2026-12-13 to 2026-12-28, so none of its recipes were ever read. Taken off 2026-12-30 (Kyle: a site that blocks several crawls comes off). To bring it back, the site has to allow us; then set vetted to true and status to crawl. Before that, checked as RecipeAhaBot 2026-12-12: robots.txt allows everyone (it blocks machine-translated language folders), no terms page found, and sampled posts carry recipe data. About 1,200 English posts at the root and a Spanish copy under /es/, so only root posts are read. Kyle kept it in the 2026-12-12 review."
       },
       "crawl": {
         "sitemap": "/sitemap_index.xml",
@@ -6143,16 +6143,16 @@
       "name": "Chipa by the Dozen",
       "url": "https://chipabythedozen.com",
       "kind": "site",
-      "vetted": true,
+      "vetted": false,
       "cuisines": [
         "Bolivian cuisine"
       ],
       "note": "Bolivian-American Lizet Bowen's bilingual blog, strongest on eastern Bolivian breads and snacks (cuñapé, sonso, salteñas) plus Andean dishes.",
       "region": "americas",
       "collect": {
-        "status": "crawl",
-        "checked": "2026-12-12",
-        "reason": "Checked as RecipeAhaBot 2026-12-12: robots.txt allows everyone, no terms against crawling, recipe data on sampled posts. English posts are under /en/ and Spanish under /es/, so only /en/ is read. Kyle kept it in the 2026-12-12 review."
+        "status": "paused",
+        "checked": "2026-12-30",
+        "reason": "Its firewall answers HTTP 403 for its sitemap to the crawler from GitHub Actions: refused on every crawl since it was added, 2026-12-13 to 2026-12-28, so none of its recipes were ever read. Taken off 2026-12-30 (Kyle: a site that blocks several crawls comes off). To bring it back, the site has to allow us; then set vetted to true and status to crawl. Before that, checked as RecipeAhaBot 2026-12-12: robots.txt allows everyone, no terms against crawling, recipe data on sampled posts. English posts are under /en/ and Spanish under /es/, so only /en/ is read. Kyle kept it in the 2026-12-12 review."
       },
       "crawl": {
         "sitemap": "/sitemap_index.xml",
