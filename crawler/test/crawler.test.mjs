@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { robotsFor, robotsForNames } from '../lib/robots.mjs';
-import { parseSitemap, readSitemaps, shortSitemap } from '../lib/sitemap.mjs';
+import { parseSitemap, readSitemaps, samePage, shortSitemap, unlistedPages } from '../lib/sitemap.mjs';
 import { extractRecipe, firstName } from '../lib/extract.mjs';
 import { sourcesOf, overlaps, ahead, mergeStatus, turn } from '../lib/turns.mjs';
 import { ingredientName } from '../lib/ingredients.mjs';
@@ -55,8 +55,35 @@ test('sitemap: a sitemap far shorter than what we know removes nothing the first
   assert.match(shortSitemap({ listed: 0, known: 442 }), /listed 0 of the 442 pages/);
   assert.ok(shortSitemap({ listed: 390, known: 442 }), 'under 90% is held back');
   assert.equal(shortSitemap({ listed: 400, known: 442 }), null, 'a few posts taken down is believed');
-  assert.equal(shortSitemap({ listed: 0, known: 442, shortLastRun: true }), null, 'short two runs in a row is believed');
+  assert.equal(shortSitemap({ listed: 0, known: 442, shortLastRun: true }), null, 'short two runs in a row is read as usual');
   assert.equal(shortSitemap({ listed: 0, known: 12 }), null, 'a small site is not held back');
+});
+
+test('sitemap: a recipe it stops listing is checked before it goes', () => {
+  // Pura Vida Moms, 2026-12-28: 28 published recipes left out of the sitemap were removed.
+  const state = {
+    'https://x.com/listed/': { r: 1 },
+    'https://x.com/missing/': { r: 1 },
+    'https://x.com/checked/': { r: 1, q: '2026-12-20' },
+    'https://x.com/checked-long-ago/': { r: 1, q: '2026-10-01' },
+    'https://x.com/travel-post/': { r: 0 },
+    'https://x.com/es/not-wanted/': { r: 1 },
+  };
+  const got = unlistedPages({
+    state,
+    listed: new Map([['https://x.com/listed/', null]]),
+    hasRecipe: (u) => state[u].r === 1,
+    wanted: (u) => !u.includes('/es/'),
+    daysSince: (d) => (Date.parse('2026-12-28') - Date.parse(d)) / 86400000,
+  });
+  assert.deepEqual(got.check, ['https://x.com/missing/', 'https://x.com/checked-long-ago/']);
+  assert.deepEqual(got.drop, ['https://x.com/travel-post/', 'https://x.com/es/not-wanted/']);
+});
+
+test('sitemap: a page that sends us elsewhere is not the same page', () => {
+  assert.ok(samePage('https://x.com/a/', 'https://www.x.com/a'));
+  assert.ok(!samePage('https://x.com/a/', 'https://x.com/'));
+  assert.ok(!samePage('https://x.com/a/', 'https://other.com/a/'));
 });
 
 test('sitemap: include pattern keeps only recipe pages', async () => {
